@@ -30,6 +30,8 @@ result "nodeprep_build" "$(( $? == 0 ))"
 out=$("$work/nodeprep" 2>&1)
 rc=$?
 result "the binary reports" "$(( rc == 0 ))" "rc=$rc"
+"$work/nodeprep" --need-gib 330 --max-slab-gib 25 > /dev/null 2>&1
+result "  ...and takes the thresholds a pass is given" "$(( $? == 0 ))"
 printf '%s\n' "$out" > "$work/real_check.txt"
 out=$(nodeprep_report "$work/real_check.txt" 2>&1)
 [[ $out == *"fewest first:"* && $out == *"median: "* ]]
@@ -114,7 +116,7 @@ check "a missing binary warns and carries on" "$work/missing" \
 
 check "a pass asks for --reclaim and the DDR need" "$work/nodeprep" \
       'nodeprep: 2 node(s) in' STUB_OUTPUT="$work/canned.txt" STUB_ARGS="$work/args.txt"
-[[ $(cat "$work/args.txt") == *"$work/nodeprep --reclaim --need-gib 330" ]]
+[[ $(cat "$work/args.txt") == *"$work/nodeprep --reclaim --need-gib 330 --max-slab-gib 25" ]]
 result "  ...with these arguments" "$(( $? == 0 ))" "$(cat "$work/args.txt")"
 check "a check says so" "$work/nodeprep" \
       'nodeprep: 2 node(s) measured (ABACUS_NODEPREP=check: nothing reclaimed) in' \
@@ -160,11 +162,11 @@ margins() {
     result "$name" "$([[ $rc == 0 && $out == "$want" ]] && echo 1 || echo 0)" "rc=$rc, output:"$'\n'"$out"
 }
 T=$'\t'
-want2="h1.net${T}ok${T}0.0455${T}tightest: node 1 has 345.0 GiB of the 330 needed
-h2.net${T}short${T}-0.3250${T}memnode 2 has 40.5 GiB and needs 60
-h3.net${T}short${T}-0.0606${T}node 0 has 310.0 GiB and needs 330
-h4.net${T}unknown${T}-${T}no nodeprep result
-h5.net${T}unknown${T}0.4242${T}no result for memnode 2; tightest: node 0 has 470.0 GiB of the 330 needed"
+want2="h1.net${T}ok${T}0.0455${T}tightest: node 1 has 345.0 GiB of the 330 needed${T}3.0
+h2.net${T}short${T}-0.3250${T}memnode 2 has 40.5 GiB and needs 60${T}3.0
+h3.net${T}short${T}-0.0606${T}node 0 has 310.0 GiB and needs 330${T}3.0
+h4.net${T}unknown${T}-${T}no nodeprep result${T}-
+h5.net${T}unknown${T}0.4242${T}no result for memnode 2; tightest: node 0 has 470.0 GiB of the 330 needed${T}3.0"
 margins "a pass: short, unknown and ok hosts, the last pass counting, a killed pass measured" "$work/canned2.txt" "$want2"
 
 # The same nodes as a check finds them, where h1's socket 1 was already whole: the same answer.
@@ -177,20 +179,48 @@ margins "a pass: short, unknown and ok hosts, the last pass counting, a killed p
 margins "a check's numbers read the same" "$work/canned4.txt" "$want2"
 
 margins "with no need set nothing is short, and a missing result still counts" "$work/canned2.txt" \
-        "h1.net${T}ok${T}-${T}no need set
-h2.net${T}ok${T}-${T}no need set
-h3.net${T}unknown${T}-${T}no result for memnode 2
-h4.net${T}unknown${T}-${T}no nodeprep result
-h5.net${T}unknown${T}-${T}no result for memnode 2" ABACUS_NODEPREP_NEED_DDR_GIB=0 ABACUS_NODEPREP_NEED_HBM_GIB=0
+        "h1.net${T}ok${T}-${T}no need set${T}3.0
+h2.net${T}ok${T}-${T}no need set${T}3.0
+h3.net${T}unknown${T}-${T}no result for memnode 2${T}3.0
+h4.net${T}unknown${T}-${T}no nodeprep result${T}-
+h5.net${T}unknown${T}-${T}no result for memnode 2${T}3.0" ABACUS_NODEPREP_NEED_DDR_GIB=0 ABACUS_NODEPREP_NEED_HBM_GIB=0
 
 # Both short: every short NUMA node is named, DDR before HBM.
 { found h1 node 0 150.0; found h1 node 1 470.0; found h1 memnode 2 57.0; found h1 memnode 3 63.9; } > "$work/canned5.txt"
 margins "every short NUMA node is named, the margin the least" "$work/canned5.txt" \
-        "h1.net${T}short${T}-0.5455${T}node 0 has 150.0 GiB and needs 330, memnode 2 has 57.0 GiB and needs 60
-h2.net${T}unknown${T}-${T}no nodeprep result
-h3.net${T}unknown${T}-${T}no nodeprep result
-h4.net${T}unknown${T}-${T}no nodeprep result
-h5.net${T}unknown${T}-${T}no nodeprep result"
+        "h1.net${T}short${T}-0.5455${T}node 0 has 150.0 GiB and needs 330, memnode 2 has 57.0 GiB and needs 60${T}3.0
+h2.net${T}unknown${T}-${T}no nodeprep result${T}-
+h3.net${T}unknown${T}-${T}no nodeprep result${T}-
+h4.net${T}unknown${T}-${T}no nodeprep result${T}-
+h5.net${T}unknown${T}-${T}no nodeprep result${T}-"
+
+# Kernel slab: h1's socket 1 keeps 51.0 GiB through its second pass, h2's drops to 21.0 on its second,
+# and h3, short as well, stays short.  The most slab on any DDR socket is the last field.
+slabbed() {  # slabbed <host> <number> <phase> <GiB in 2 MiB blocks> <SReclaimable> <SUnreclaim>
+    printf "%s node %s %-8s free 500.0, in >= 2 MiB blocks %s, smaller 9.0; file LRU 1.0, SReclaimable %s, KReclaimable 30.0, SUnreclaim %s, Shmem 0.5, others' anon 1.0\n" "$@"
+}
+{
+    blocks h1 node 0 before: 400.0; blocks h1 node 0 after: 460.0
+    slabbed h1 1 before: 300.0 30.0 40.0; slabbed h1 1 after: 340.0 21.0 40.0
+    echo 'h1 node 1 slab:    61.0 of kernel slab, over 25.0; a second pass presses on kernel caches'
+    slabbed h1 1 before: 340.0 21.0 40.0; slabbed h1 1 after: 345.0 11.0 40.0
+    slabbed h2 0 before: 300.0 20.0 30.0; slabbed h2 0 after: 350.0 20.0 30.0
+    echo 'h2 node 0 slab:    50.0 of kernel slab, over 25.0; a second pass presses on kernel caches'
+    slabbed h2 0 before: 350.0 20.0 30.0; slabbed h2 0 after: 420.0 5.0 16.0
+    slabbed h3 0 before: 200.0 20.0 30.0; slabbed h3 0 after: 310.0 20.0 30.0
+} > "$work/canned6.txt"
+margins "a socket still over the slab limit after its second pass makes its node a slab host" "$work/canned6.txt" \
+        "h1.net${T}slab${T}0.0455${T}node 1 holds 51.0 GiB of kernel slab, over 25; tightest: node 1 has 345.0 GiB of the 330 needed${T}51.0
+h2.net${T}ok${T}0.2727${T}tightest: node 0 has 420.0 GiB of the 330 needed${T}21.0
+h3.net${T}short${T}-0.0606${T}node 0 has 310.0 GiB and needs 330${T}50.0
+h4.net${T}unknown${T}-${T}no nodeprep result${T}-
+h5.net${T}unknown${T}-${T}no nodeprep result${T}-"
+margins "ABACUS_NODEPREP_MAX_SLAB_GIB=0 turns the slab limit off" "$work/canned6.txt" \
+        "h1.net${T}ok${T}0.0455${T}tightest: node 1 has 345.0 GiB of the 330 needed${T}51.0
+h2.net${T}ok${T}0.2727${T}tightest: node 0 has 420.0 GiB of the 330 needed${T}21.0
+h3.net${T}short${T}-0.0606${T}node 0 has 310.0 GiB and needs 330${T}50.0
+h4.net${T}unknown${T}-${T}no nodeprep result${T}-
+h5.net${T}unknown${T}-${T}no nodeprep result${T}-" ABACUS_NODEPREP_MAX_SLAB_GIB=0
 
 : > "$work/empty.txt"
 out=$(bash -c 'source "$1/nodeprep.sh"; nodeprep_margins "$2" "$3"' x "$job" "$work/empty.txt" "$work/hosts5" 2>&1)

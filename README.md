@@ -74,6 +74,7 @@ libfabric settings, say) goes to the ranks untouched.
 | `ABACUS_NODEPREP` | `on` | run | before the sims, reclaim each node's leftover page cache (see [Node prep](#node-prep)); `check` only measures each node, for the short-node check; `off` skips both |
 | `ABACUS_NODEPREP_NEED_DDR_GIB` | `330` | run | GiB in whole 2 MiB blocks a DDR socket must have after node prep; a node short of it is never used, and the rest are ranked by how far over it they are when choosing spares (as found, with `check`, which only ranks). `0` turns the check off |
 | `ABACUS_NODEPREP_NEED_HBM_GIB` | `60` | run | the same for an HBM node |
+| `ABACUS_NODEPREP_MAX_SLAB_GIB` | `25` | run | GiB of kernel slab (SReclaimable + SUnreclaim) a DDR socket may keep after node prep; one over it gets a second pass, and a node still over it is among the first spares (see [Node exclusions](#node-exclusions)). `0` turns this off |
 | `ABACUS_GEMM_WARMUP` | `on` | run | at the end of the job, read the files the next job's PBS prologue test loads (see [Prologue warm-up](#prologue-warm-up)); `off` skips it |
 | `ABACUS_GEMM_WARMUP_STAGGER` | `2` | run | whole seconds between the warm-ups of two of our nodes in one rack |
 | `ONESIM_MAX_RESTARTS` | `3` | run | relaunches allowed per sim, however healthy each attempt looked; `0` never relaunches |
@@ -97,16 +98,22 @@ When it sets up the allocation, `multisim.pbs` decides which nodes the sims run 
    hardware: wrong data, or failing under a job. They are left out before node prep.
 2. **Short after node prep**, never used: a node with a DDR socket or an HBM node short of whole 2 MiB
    blocks after the pass (see [Node prep](#node-prep)).
-3. **Suspected slow**, the first spares: the nodes in `job/slow_nodes.txt` (`ABACUS_SLOW_NODES`), sockets
+3. **Holding kernel slab**, the first spares: a node with a DDR socket that keeps more than
+   `ABACUS_NODEPREP_MAX_SLAB_GIB` of kernel slab after node prep, the most slab first. Memory that is
+   fine at the start of a run can run out late in it: in job 9122590 a socket with 123 GiB of slab
+   passed the 330 GiB check by 2.5 GiB, then stalled each step by 4-15 s in compaction once GhostRadius
+   reached 7. Any the spares cannot cover run, named in a warning.
+4. **Suspected slow**, the next spares: the nodes in `job/slow_nodes.txt` (`ABACUS_SLOW_NODES`), sockets
    persistently slower than their peers, earlier lines first. Any the spares cannot cover run, named in a
    warning.
-4. **The least defragmented**, the rest of the spares: the nodes with the least memory in whole blocks
+5. **The least defragmented**, the rest of the spares: the nodes with the least memory in whole blocks
    over what they need, relative to the need, on whichever DDR socket or HBM node is tightest; a node
    missing a result counts as none over. Without node prep's numbers, the last nodes.
 
 `ABACUS_EXCLUDE_NODES` works like 1. When 1 or 2 leave fewer nodes than the sims need, the job ends there,
 before the DAOS mount. So ask for spares with `-n` for the known bad nodes in the allocation and those node
-prep finds short (a few in a 9,000-node job), and for as many of the slow ones as are worth keeping out.
+prep finds short or holding slab (a few each in a 9,000-node job), and for as many of the slow ones as are
+worth keeping out.
 `job/bad_nodes.txt` and `job/slow_nodes.txt` give one short host name per line, with the reason and the job
 that showed it after a `#`. `out/<jobid>/hostfile_extra` lists the spares best first, the order to bring
 them in should a node need replacing.
@@ -120,14 +127,16 @@ de-fragmenting the node.
 
 Doesn't work with non-reclaimable memory, so we also record the amount of memory in non-fragmented
 regions to `out/<jobid>/nodeprep.txt`. A DDR socket that comes out short of
-`ABACUS_NODEPREP_NEED_DDR_GIB` gets a second pass that also shrinks the kernel's reclaimable caches.
+`ABACUS_NODEPREP_NEED_DDR_GIB`, or holding more than `ABACUS_NODEPREP_MAX_SLAB_GIB` of kernel slab, gets a
+second pass that also shrinks the kernel's caches, slab included: in job 9122590 one took a socket's slab
+from 72 to 22 GiB.
 A node still short after that, on a DDR socket or an HBM node (`ABACUS_NODEPREP_NEED_HBM_GIB`), is
 never used (see [Node exclusions](#node-exclusions)); in job 9048965 a node short of HBM stalled 20-205 s
 a step. The rest rank the spares by how far over the need they are.
 
 `ABACUS_NODEPREP=check` fills and frees nothing: it measures every node as it arrived, and its numbers
-only rank the spares, a short node first. Page cache that a check finds counts against a node, since
-only a fill would reclaim it.
+only rank the spares, a short node first. Page cache and reclaimable slab that a check finds count against
+a node, since only a fill would reclaim them.
 
 ## Prologue warm-up
 
