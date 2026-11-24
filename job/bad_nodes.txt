@@ -19,3 +19,5 @@ x4116c2s5b0n0   # 9122590 ranks 6208/6209: memory CE threshold exceeded (336) on
                 #   copies ran 6% slow, then 15-20% from step 949 (12:31), pacing the run
 x4220c6s3b0n0   # 9122590 ranks 5246/5247: card1:gt1 over the i915 correctable_eu_grf (GPU register file) rate
 x4302c7s4b0n0   # 9122590 ranks 8430/8431: PCIe 0000:18:00.0 sd.1 port 1 retraining failed
+x4214c2s4b0n0   # memory CE threshold on CPU0_DIMM_C1 in two prologues (gentle-start jobs 9125065, 9125178);
+                #   ran 9122590 ranks 8652/8653 without slowing it
