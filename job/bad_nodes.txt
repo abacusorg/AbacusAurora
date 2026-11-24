@@ -11,3 +11,11 @@ x4509c4s1b0n0   # step-182 gather: an intermediate
 
 # Failed under a job.
 x4001c1s6b0n0   # 9097298: CXI link flap at 07:38 (ALCF StabilityDB), unreachable by 08:14, which ended the run
+x4705c3s5b0n0   # 9122590 ranks 290/291: CXI link flap at 10:03 EST (ALCF StabilityDB); offlined at job end
+x4512c6s2b0n0   # 9122590 ranks 13222/13223: CXI link flap at 12:11 EST (ALCF StabilityDB); offlined at job end
+
+# Offlined by ALCF's end-of-job checks.
+x4116c2s5b0n0   # 9122590 ranks 6208/6209: memory CE threshold exceeded (336) on CPU0_DIMM_C1; socket 0's host
+                #   copies ran 6% slow, then 15-20% from step 949 (12:31), pacing the run
+x4220c6s3b0n0   # 9122590 ranks 5246/5247: card1:gt1 over the i915 correctable_eu_grf (GPU register file) rate
+x4302c7s4b0n0   # 9122590 ranks 8430/8431: PCIe 0000:18:00.0 sd.1 port 1 retraining failed
