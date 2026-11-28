@@ -15,7 +15,7 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../job" && pwd)/daos.sh"
 
 conts=("$@")
-(( ${#conts[@]} )) || conts=("$DAOS_CONT_OUTPUTS" "$DAOS_CONT_CHECKPOINTS" "$DAOS_CONT_RESOURCES")
+(( ${#conts[@]} )) || conts=("$DAOS_CONT_OUTPUTS" "$DAOS_CONT_RESOURCES" "$DAOS_CONT_CHECKPOINTS" )
 
 daos_login_mount "${conts[@]}"
 
