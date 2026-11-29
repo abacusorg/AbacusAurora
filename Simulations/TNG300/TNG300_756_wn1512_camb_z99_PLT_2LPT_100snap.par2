@@ -1,0 +1,14 @@
+# TNG300 phases at 756^3 (between TNG300-3, 625^3, and TNG300-2, 1250^3), all 100 TNG300 snapshots.
+# Noise: the 1512^3 files cropped to 756^3; ZD_CornerModes = 0 keeps |k| < 378 and drops only the |k| = 378 shell
+# (~1e-10 of the power), which TNG keeps; no current setting keeps it when cropping.
+# Softening: base.def ell/40 = 205/756/40 = 6.78 kpc/h. Run 2026-11-29 on 2 nodes (job 9141781).
+SimName = "TNG300_756_wn1512_camb_z99_PLT_2LPT_100snap"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./TNG300.def"
+
+NP = 756**3
+CPD = 175        # PPC = (756/175)^3 = 81
+ZD_CornerModes = 0

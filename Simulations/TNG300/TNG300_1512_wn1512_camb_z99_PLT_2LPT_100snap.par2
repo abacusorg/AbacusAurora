@@ -1,0 +1,16 @@
+# TNG300 phases at 1512^3 (between TNG300-2, 1250^3, and TNG300-1, 2500^3), all 100 TNG300 snapshots. NOT RUN YET.
+# Noise read at its native size (N0 = N = 1512); ZD_CornerModes = 1 keeps the |k| = 756 shell, as the noise and TNG do.
+# Softening: base.def ell/40 = 205/1512/40 = 3.39 kpc/h.
+# Storage: ~25-30 GB per all-particle slice, ~2.5-3 TB for the 100 outputs.
+# Known issue: expected to exceed the 18-bit MAP multiplicity field (AUX2_MAP_MULT, max 262143) at low z, as the 1280^3
+# runs did at z ~ 0.1 (assertion in timestep.cpp); not fixed on origin/aurora 04b3b7be.
+SimName = "TNG300_1512_wn1512_camb_z99_PLT_2LPT_100snap"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./TNG300.def"
+
+NP = 1512**3
+CPD = 375        # PPC = (1512/375)^3 = 66
+ZD_CornerModes = 1

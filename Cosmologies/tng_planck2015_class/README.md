@@ -16,4 +16,4 @@ h = 0.6774, n_s = 0.9667, sigma_8 = 0.8159, N_ur = 3.046, no massive species.
 Unlike `../tng_planck2015` (TNG's CAMB table, used for shape only), this spectrum's amplitude is
 physical, so ZD_Pk_file_redshift = 1 is used directly. Versus TNG's CAMB table at equal sigma_8 it
 differs by up to 2.1% in shape for k > 0.01 h/Mpc (3.2% below); see `../tng_planck2015_nu/README.md`.
-Used by the TNG300-3 port runs #9 and #16 (`Simulations/tng300_3_port/`).
+Used by the TNG300-3 port runs #9 and #16 (`Simulations/TNG300/tng300_3_port/`, local only).
