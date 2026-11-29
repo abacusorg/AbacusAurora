@@ -1,0 +1,21 @@
+# TNG300 phases at 1252^3, matched to TNG300-2-Dark (1250^3) for a same-resolution DM P(k) comparison, as the
+# 640^3 port did against TNG300-3-Dark. 1252, not 1250: zeldovich_mpi needs N divisible by 4. Noise: the 1512^3 files
+# cropped to 1252^3; ZD_CornerModes = 0 keeps |k| < 626, i.e. every TNG300-2 mode (|k| <= 625, boundary included)
+# plus the sliver 625 < |k| < 626; particle mass 0.5% below TNG300-2's.
+# Softening: 4.0 kpc/h = TNG300-2-Dark SofteningComovingType1 (snapshot header; max physical 2.0), the same convention
+# the 640^3 port used for TNG300-3 (8.0). base.def ell/40 would give 205/1252/40 = 4.1 kpc/h.
+# Outputs: 5 TNG snapshots, as in the 640^3 comparisons: snaps 0, 17, 25, 50, 99 (TNG API redshifts).
+# Run on debug-scaling, 4 nodes, chained 1 h jobs (each halts cleanly and the next resumes).
+SimName = "TNG300_1252_wn1512_camb_z99_PLT_2LPT"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./TNG300.def"
+
+NP = 1252**3
+CPD = 297        # PPC = (1252/297)^3 = 75; odd, does not divide 1252
+ZD_CornerModes = 0
+SofteningLength = 0.004
+
+TimeSliceRedshifts_Subsample = [20.0464909888075, 4.99593346816462, 3.00813107163038, 0.99729422578194, 0.0]
