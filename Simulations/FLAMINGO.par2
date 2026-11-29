@@ -1,7 +1,7 @@
 # Template for the FLAMINGO-phase-matched boxes at AuroraFlagship mass resolution (2026-11-17): FLAMINGO's 1 Gpc volume with
 # NP = 2500^3 (interparticle spacing 0.2724 Mpc/h for h = 0.681; Flagship: 10000/36864 = 0.2713 Mpc/h).
 # Phases: FLAMINGO's Panphasia noise at N0 = 4096 (/flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise, GridRes 2500),
-# read through ZD_WhiteNoiseDirectory below (embedded ICs staged in /dev/shm, deleted after the IC step; ExternalICs = 0).
+# read through ZD_WhiteNoise below (embedded ICs staged in /dev/shm, deleted after the IC step; ExternalICs = 0).
 # Cosmology: #include one of Cosmologies/FLAMINGO_cosm/flamingo_<label>/cosm.def (FLAMINGO_MATCHING.md).
 # The previous 1800^3 FLAMINGO.par2 and its derivatives are in FLAMINGO_1800_local/ (kept locally, not in the repo).
 # Run with abacus/subprojects/zeldovich_mpi/neutrino_validation/production/pbs_flamingo.sh (capacity queue, 16 nodes).
@@ -22,12 +22,12 @@ CPD = 567
 NumZRanks = 4      # 16 nodes x 2 ranks = 8 x 4 domain: ~71 slabs per x-rank, ~142 cells per z-column (cf. LargeTest 7 x 4 on 14 nodes)
 LogVerbosity = -1
 
-# FLAMINGO's phases: unit white noise read by the embedded Zeldovich-MPI (needs zeldovich_mpi >= 05d3019, e.g. abacus
-# aurora-zmpi-bump; older builds ignore these keys and draw Gaussian noise from ZD_Seed). The log must show
-# "Reading external white noise .../output_k_space_slab_y.<y> (layout monofonic); ZD_Seed is unused".
-ZD_WhiteNoiseDirectory = "/flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise"   # output_k_space_slab_y.0..2048, N0 = 4096
-ZD_white_noise_layout = "monofonic"   # z fastest, cropped from N0 = 4096 to 2500; file stem defaults to output_k_space_slab
-ZD_Seed = 0                 # unused with ZD_WhiteNoiseDirectory (required by the parameter parser)
+# FLAMINGO's phases: unit white noise read by the embedded Zeldovich-MPI (needs zeldovich_mpi with ZD_WhiteNoise, 2026-11-23 or
+# later; older builds stop on the unknown key or ignore it). The log must show
+# "Reading external white noise /flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise/output_k_space_slab_y.<y> (layout zfast); ZD_Seed is unused".
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise/output_k_space_slab"   # files output_k_space_slab_y.0..2048, N0 = 4096
+ZD_WhiteNoiseLayout = "zfast"   # monofonIC slabs, z fastest; cropped in k-space from N0 = 4096 to NP^(1/3)
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
 ZD_CornerModes = 1          # keep |k| >= N/2 cube corners, as monofonIC does (FLAMINGO mode set)
 ZD_f_cluster = 1 - @Omega_Smooth@/@Omega_M@   # smooth neutrinos are not displaced
 
@@ -50,4 +50,5 @@ FinalRedshift = 0.0   # to z = 0 for comparison with FLAMINGO snapshots
 TimeSliceRedshifts_Subsample = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.85, 1.9, 1.95, 2.0, 2.05, 2.1, 2.15, 2.2, 2.25, 2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.75, 2.8, 2.85, 2.9, 2.95, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.5, 6.04, 6.63, 7.26, 7.95, 8.7, 9.51, 10.38, 12.26, 15.0]
 TimeSliceRedshifts_Samplers = ["all", "subP8", "all", "subP8", "all", "subP8", "all", "subP8", "all", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8"]
 
-SCR_Checkpoint_Seconds = 10800   # Do very few checkpoints for these sims
+SCR_Checkpoint_Seconds = 2700    # every 45 min (aurora.def default): a hung or killed run loses <= 45 min and the relaunch resumes;
+                                 # 10800 s left 2500^3 runs (2-3 h) with no checkpoint to resume from (jobs 9121550, 9121553)

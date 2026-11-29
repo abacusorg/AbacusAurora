@@ -1,4 +1,4 @@
-ZD_white_noise_layout = "xfast"            # x is the fastest in the array
+ZD_WhiteNoiseLayout = "xfast"              # x is the fastest in the array (the PNG noise generator); each sim sets ZD_WhiteNoise
 ZD_CornerModes = 0
 
 # Just set defaults that will need to get overwritten
