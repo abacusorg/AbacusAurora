@@ -1,6 +1,7 @@
 SimName = "AbacusAurora_FLAMINGO_PlanckNu0p24Var_N1024"
 
-#include "../FLAMINGO_N1024.par2"
+#include "../FLAMINGO.par2"
+#include "../FLAMINGO_N1024.def"
 #include "../../../Cosmologies/abacus_cosm206/cosm.def"
 
 # FLAMINGO PlanckNu0p24Var cosmology (abacus_cosm206), FLAMINGO-matched linear input (CLASS v2.9 + flamingo_prod.pre, z = 1 P_cb; FLAMINGO_MATCHING.md).
