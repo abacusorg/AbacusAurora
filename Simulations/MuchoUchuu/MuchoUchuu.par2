@@ -1,0 +1,54 @@
+# Shared template for the MuchoUchuu-matched boxes (1 Gpc/h, the MuchoUchuu monofonIC phases, any resolution)
+# Each per-box par2 includes:
+#   ../MuchoUchuu.par2                       this file: everything shared (outputs, checkpoints, IC settings, ...)
+#   ../MuchoUchuu_N<NP>.def                  the resolution: NP, CPD, NumZRanks
+#   ../../../Cosmologies/abacus_cosm400/cosm.def   the cosmology (MuchoUchuu ic.conf; total-matter P(k) at z = 2.5, no smooth component)
+# Resolutions (doc.md): MuchoUchuu_N1500.def (Large Res, 1500/343), MuchoUchuu_N3456.def (Base Res, 3456/819).
+# Their setup (ic.conf, this folder): monofonIC, GridRes 4096, BoxLength 1000 Mpc/h, NGENIC seed 63067, 3LPT from z = 24, CLASS at ztarget = 2.5.
+# ZeldovichMPI: the same white noise and linear P(k), but embedded Zeldovich-MPI with PLT, InitialRedshift and the other
+# IC parameters from ../base.def, so phases and linear amplitudes match, not particle positions.
+# Launch with hashrun (code aurora 25e7b5d9 or later for latest ZD_WhiteNoise keys).
+
+## includes
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def (deferred @BoxSize@ lines in base.def are resolved in source order).
+BoxSize = 1000.   # Mpc/h (MuchoUchuu BoxLength = 1000 Mpc/h)
+
+#include "../base.def"
+
+# Custom parameters (NP, CPD and NumZRanks are set in MuchoUchuu_N<NP>.def)
+LogVerbosity = -1
+
+# MuchoUchuu's phases: their monofonIC NGENIC white noise (seed 63067, GridRes 4096), dumped as k-space slabs by ~/monofonic-ngenic
+# (zeldovich_mpi neutrino_validation/muchouchuu_ngenic_noise/) and cropped in k-space to NP^(1/3). NGENIC noise is GridRes-nested,
+# so every retained mode equals the corresponding mode of their 4096^3 field. The log must show
+# "[external noise] reading .../output_k_space_slab_y.<y>, layout zfast (z fastest, transposed), double, N0=4096".
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/muchouchuu_ngenic_N4096/noise/output_k_space_slab"   # files _y.0..2048, N0 = 4096
+ZD_WhiteNoiseLayout = "zfast"
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners, as monofonIC does
+
+LCOrigins = None   # No light cones for this box
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None
+
+FinalRedshift = 0.0
+
+# MapLog nodes at the 50 MuchoUchuu snapshot redshifts (redshift.txt in this folder, z = 13.925 ... 0), replacing base.def's 51.
+# NOTE: redshift.txt matches the published Uchuu (2 Gpc/h) snapshot list to |dz| <= 0.035; confirm it is MuchoUchuu's.
+MapLogRedshifts = [0.000, 0.022, 0.045, 0.093, 0.142, 0.194, 0.248, 0.304, 0.364, 0.425, 0.490, 0.557, 0.628, 0.702, 0.779, 0.859, 0.944, 1.032, 1.124, 1.220, 1.321, 1.425, 1.535, 1.650, 1.771, 1.896, 2.028, 2.165, 2.308, 2.458, 2.614, 2.778, 2.949, 3.127, 3.314, 3.610, 3.929, 4.266, 4.627, 5.150, 5.720, 6.342, 7.026, 7.764, 8.579, 9.471, 10.442, 11.500, 12.661, 13.925]
+
+# DM timeslice subsamples: the usual 11 timeslices from base.def, unchanged (TimeSliceRedshifts_Subsample / _Samplers):
+#   z = 0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0 with subP8, subP64, subP8, subP8, subP8, subP8, subP64, subP8, subP64, subP64, subP64
+# (no z = 0 subsample; z = 0 is a MapLog node). No HBT or Rockstar planned for this box.
+
+SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO boxes
+# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
+SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]

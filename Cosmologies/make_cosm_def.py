@@ -76,6 +76,25 @@ def make_cosm_def(cosm_dir):
     Omega_M = (omega_b + omega_cdm + omega_ncdm_sum) / h**2
     Omega_Smooth = omega_ncdm_sum / h**2
     H0 = h * 100.0
+    pk_redshift = '1.0'
+
+    # Optional per-cosmology overrides, as CLASS.ini comment lines '# cosm.def: <key> = <value>' (only the keys below).
+    # Used for external matches whose N-body code treats the neutrinos differently, e.g. abacus_cosm400 (MuchoUchuu):
+    #   # cosm.def: Omega_Smooth = 0          neutrinos cluster with the CDM (all of Omega_M is in the particles)
+    #   # cosm.def: ZD_Pk_file_redshift = 2.5 CLASS_power is at z = 2.5 (copy the matching z<i>_pk file to CLASS_power)
+    notes = []
+    for l in ini.read_text().splitlines():
+        m = re.match(r'\s*#\s*cosm\.def:\s*(\w+)\s*=\s*(\S+)\s*$', l)
+        if not m:
+            continue
+        key, val = m.groups()
+        if key == 'Omega_Smooth':
+            Omega_Smooth = float(val)
+        elif key == 'ZD_Pk_file_redshift':
+            pk_redshift = str(float(val))
+        else:
+            sys.exit(f"error: {ini}: '# cosm.def:' override of '{key}' is not supported (only Omega_Smooth, ZD_Pk_file_redshift)")
+        notes.append(f"# {key} set by a '# cosm.def:' line in CLASS.ini")
 
     cosm_name = cosm_dir.name  # e.g. abacus_cosm117
     pk = '"$PAR2_DIR$/CLASS_power"'
@@ -104,22 +123,26 @@ def make_cosm_def(cosm_dir):
         f"omega_ncdm = {req('omega_ncdm')}",
         "",
         f"ZD_Pk_filename = {pk}",
-        f"ZD_Pk_file_redshift = 1.0",
+        f"ZD_Pk_file_redshift = {pk_redshift}",
         "",
     ]
+    if notes:
+        lines[-1:-1] = notes
 
     # Which CLASS settings made CLASS_power, read from the CLASS.ini '# Run:' comment
-    # (FLAMINGO_cosm/flamingo_prod.pre for the FLAMINGO-matched c202-c208, abacus_base.pre for c302-c308).
-    # Abacus copies every cosm.def key into the output headers, so this tells the two sets apart there;
-    # Abacus itself does not use it. Cosmologies without a '# Run:' line get no CLASS_settings line.
+    # (FLAMINGO_cosm/flamingo_prod.pre for the FLAMINGO-matched c202-c208, abacus_base.pre for c302-c308,
+    # MuchoUchuu_cosm/muchouchuu_mono.pre for c400). Abacus copies every cosm.def key into the output headers, so this
+    # tells the sets apart there; Abacus itself does not use it. Cosmologies without a '# Run:' line get no CLASS_settings line.
     run_lines = [l for l in ini.read_text().splitlines() if l.lstrip().startswith('# Run:')]
     if run_lines:
-        if 'flamingo_prod.pre' in run_lines[0]:
+        if 'muchouchuu_mono.pre' in run_lines[0]:
+            settings = 'MuchoUchuu'
+        elif 'flamingo_prod.pre' in run_lines[0]:
             settings = 'FLAMINGO'
         elif 'abacus_base.pre' in run_lines[0]:
             settings = 'AbacusAurora'
         else:
-            sys.exit(f"error: {ini}: '# Run:' line names neither flamingo_prod.pre nor abacus_base.pre")
+            sys.exit(f"error: {ini}: '# Run:' line names none of muchouchuu_mono.pre, flamingo_prod.pre, abacus_base.pre")
         lines += [
             "# CLASS settings used for CLASS_power (recorded in the output headers; not used by Abacus):",
             f'CLASS_settings = "{settings}"',

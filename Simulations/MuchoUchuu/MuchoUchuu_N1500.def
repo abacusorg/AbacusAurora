@@ -1,0 +1,6 @@
+# Resolution file for the MuchoUchuu box at NP = 1500^3 ("Large Res" in doc.md; interparticle spacing 0.667 Mpc/h).
+# Included after ../MuchoUchuu.par2 by boxes/AbacusAurora_MuchoUchuu_N1500.par2. Noise: the N0 = 4096 set, cropped to 1500^3.
+NP = 1500**3
+CPD = 343          # 343 = 7^3; PPC = 82.0
+NumZRanks = 2      # P4 capacity nodes x 2 ranks = ~86 slabs per x-rank, ~172 cells per z-column
+                   # 8.4e8 particles/node (FLAMINGO N2500: 9.8e8/node on 16 nodes)

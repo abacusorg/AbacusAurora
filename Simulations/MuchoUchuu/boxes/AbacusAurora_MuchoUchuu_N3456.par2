@@ -1,0 +1,8 @@
+SimName = "AbacusAurora_MuchoUchuu_N3456"
+
+#include "../MuchoUchuu.par2"
+#include "../MuchoUchuu_N3456.def"
+#include "../../../Cosmologies/abacus_cosm400/cosm.def"
+
+# MuchoUchuu cosmology (abacus_cosm400): ic.conf Planck 2018 values, 1 x 0.06 eV inside Omega_m = 0.3111, sigma8 (total matter) = 0.8102;
+# CLASS v2.9 + MuchoUchuu_cosm/muchouchuu_mono.pre, total-matter P(k) at z = 2.5. DRAFT: cosmology to be confirmed with the MuchoUchuu team.

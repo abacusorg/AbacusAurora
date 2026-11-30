@@ -1,0 +1,7 @@
+# Resolution file for the MuchoUchuu box at NP = 3456^3 ("Base Res" in doc.md; interparticle spacing 0.289 Mpc/h, close to
+# AuroraFlagship's 0.271 Mpc/h). Included after ../MuchoUchuu.par2 by boxes/AbacusAurora_MuchoUchuu_N3456.par2.
+# Noise: the N0 = 4096 set, cropped to 3456^3.
+NP = 3456**3
+CPD = 819          # = 3^2 x 7 x 13; PPC = 80.6
+NumZRanks = 4      # 16 capacity nodes x 2 ranks = 8 x 4 domain (~102 slabs per x-rank, ~205 cells per z-column),
+                   # 2.6e9 particles/node (capacity fine up to ~4500^3 on 16 nodes)

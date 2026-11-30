@@ -1,0 +1,46 @@
+# MuchoUchuu CLASS settings. Use INSTEAD of ../abacus_base.pre for the MuchoUchuu-matched input (abacus_cosm400):
+#   ~/class_public/class abacus_cosm400.ini ../MuchoUchuu_cosm/muchouchuu_mono.pre        (AbacusAurora's CLASS, v2.9.0)
+# Copy of ../FLAMINGO_cosm/flamingo_prod.pre (the precision block monofonIC's CLASS plugin passes to CLASS, which is the same in
+# wullm/monofonic src/plugins/transfer_CLASS.cc used by the MuchoUchuu ic.conf, transfer = CLASS), with two changes (2026-11-30):
+#   YHe = 0.245401  monofonIC's default (MuchoUchuu's ic.conf does not set YHe)
+#   z_pk adds 2.5   MuchoUchuu's ztarget: CLASS_power = total-matter P(k) at z = 2.5 (z3_pk.dat), ZD_Pk_file_redshift = 2.5
+# NOT YET CONFIRMED: which CLASS (and so which recombination code) MuchoUchuu's monofonIC used; RECFAST (v2.9 default) is assumed.
+# See ../README.md (abacus_cosm400).
+
+# fixed physics choices (as production)
+recombination = RECFAST       # = CLASS v2.9 default, which production used; set explicitly so it is recorded in <root>.parameters.ini
+Omega_k = 0
+Omega_fld = 0
+Omega_scf = 0
+T_cmb = 2.7255
+YHe = 0.245401
+reio_parametrization = reio_none
+gauge = synchronous
+P_k_ini type = analytic_Pk
+
+# precision (monofonIC 3FA_CLASS plugin, verbatim)
+k_per_decade_for_pk = 100
+k_per_decade_for_bao = 100
+compute damping scale = yes
+tol_perturb_integration = 1.e-8
+tol_background_integration = 1e-9
+hyper_flat_approximation_nu = 7000.
+transfer_neglect_delta_k_S_t0 = 0.17
+transfer_neglect_delta_k_S_t1 = 0.05
+transfer_neglect_delta_k_S_t2 = 0.17
+transfer_neglect_delta_k_S_e = 0.13
+delta_l_max = 1000
+extra metric transfer functions = yes
+
+# outputs (AbacusAurora convention: CLASS_power = z2_pk_cb, CLASS_transfer = z2_tk, i.e. z = 1)
+output = mPk,dTk
+P_k_max_h/Mpc = 50.
+z_pk = 0.0, 1.0, 2.5, 3.0, 7.0, 49.0
+headers = yes
+format = camb
+write parameters = yes
+write warnings = yes
+input_verbose = 1
+background_verbose = 1
+thermodynamics_verbose = 1
+spectra_verbose = 1
