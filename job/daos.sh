@@ -69,7 +69,7 @@ daos_resolve() {
     # directory.  With a container per checkpoint it also hosts the checkpoint root,
     # where Abacus keeps SCR's index and the links into the containers, so `Checkpoints`
     # is not needed at all.
-    if _is_on "${ABACUS_DAOS_CKPT_CONTAINERS:-off}"; then   # the per-checkpoint default
+    if _is_on "${ABACUS_DAOS_CKPT_CONTAINERS:-on}"; then   # the per-checkpoint default
         ABACUS_CHECKPOINT_CONTAINERS=1
         ABACUS_CHECKPOINT_ROOT=$(daos_mountpoint "$DAOS_CONT_OUTPUTS")/$USER
     else

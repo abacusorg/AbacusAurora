@@ -64,13 +64,13 @@ libfabric settings, say) goes to the ranks untouched.
 | `ABACUS_DAOS_RESOURCES` | `on` | submit | with DAOS on, read the derivatives and wisdom from DAOS |
 | `ABACUS_DAOS_POOL` | `AbacusAurora` | submit | the DAOS pool |
 | `ABACUS_DAOS_CONT_CHECKPOINTS`, `_OUTPUTS`, `_RESOURCES` | `Checkpoints`, `Outputs`, `Resources` | submit | the DAOS container names |
-| `ABACUS_DAOS_CKPT_CONTAINERS` | `off` | submit | with DAOS on, give each checkpoint its own container (see [DAOS](#daos)) |
+| `ABACUS_DAOS_CKPT_CONTAINERS` | `on` | submit | with DAOS on, give each checkpoint its own container (see [DAOS](#daos)) |
 | `ABACUS_DAOS_PRELOAD` | `on` | run | with DAOS on, `LD_PRELOAD` the DAOS interception library into the ranks |
 | `ABACUS_MPIRUN_ARGS` | empty | run | extra `mpiexec` arguments; the scripts append `--hostfile`, and with DAOS on `--no-vni` and the preload |
 | `ABACUS_EXCLUDE_NODES` | none | run | short host names, space- or comma-separated, kept out of every sim; they still count toward the request, so ask for spares with `-n` |
 | `ABACUS_BAD_NODES` | `on` | run | never run on the nodes listed in `job/bad_nodes.txt` (see [Node exclusions](#node-exclusions)); `off` uses them like any other |
 | `ABACUS_SLOW_NODES` | `on` | run | make the nodes listed in `job/slow_nodes.txt` the first spares (see [Node exclusions](#node-exclusions)); `off` treats them like any other |
-| `ABACUS_CORE_LIMIT` | `env.sh`'s (unlimited) | run | the ranks' core-dump limit, as for `ulimit -c`; `0` turns core dumps off |
+| `ABACUS_CORE_LIMIT` | `env.sh`'s | run | the ranks' core-dump limit, as for `ulimit -c`; `0` turns core dumps off |
 | `ABACUS_NODEPREP` | `on` | run | before the sims, reclaim each node's leftover page cache (see [Node prep](#node-prep)); `check` only measures each node, for the short-node check; `off` skips both |
 | `ABACUS_NODEPREP_NEED_DDR_GIB` | `330` | run | GiB in whole 2 MiB blocks a DDR socket must have after node prep; a node short of it is never used, and the rest are ranked by how far over it they are when choosing spares (as found, with `check`, which only ranks). `0` turns the check off |
 | `ABACUS_NODEPREP_NEED_HBM_GIB` | `60` | run | the same for an HBM node |
