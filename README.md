@@ -70,7 +70,7 @@ libfabric settings, say) goes to the ranks untouched.
 | `ABACUS_EXCLUDE_NODES` | none | run | short host names, space- or comma-separated, kept out of every sim; they still count toward the request, so ask for spares with `-n` |
 | `ABACUS_BAD_NODES` | `on` | run | never run on the nodes listed in `job/bad_nodes.txt` (see [Node exclusions](#node-exclusions)); `off` uses them like any other |
 | `ABACUS_SLOW_NODES` | `on` | run | make the nodes listed in `job/slow_nodes.txt` the first spares (see [Node exclusions](#node-exclusions)); `off` treats them like any other |
-| `ABACUS_CORE_LIMIT` | `env.sh`'s | run | the ranks' core-dump limit, as for `ulimit -c`; `0` turns core dumps off |
+| `ABACUS_CORE_LIMIT` | `0` (`env.sh`'s) | run | the ranks' core-dump limit, as for `ulimit -c`; `unlimited` turns core dumps on |
 | `ABACUS_NODEPREP` | `on` | run | before the sims, reclaim each node's leftover page cache (see [Node prep](#node-prep)); `check` only measures each node, for the short-node check; `off` skips both |
 | `ABACUS_NODEPREP_NEED_DDR_GIB` | `330` | run | GiB in whole 2 MiB blocks a DDR socket must have after node prep; a node short of it is never used, and the rest are ranked by how far over it they are when choosing spares (as found, with `check`, which only ranks). `0` turns the check off |
 | `ABACUS_NODEPREP_NEED_HBM_GIB` | `60` | run | the same for an HBM node |
@@ -165,7 +165,7 @@ root, shared between users as they are on flare.
 The `Outputs` container is mounted whenever DAOS is on, even with the outputs themselves
 on flare, because it holds the working directory.
 
-With `ABACUS_DAOS_CKPT_CONTAINERS=on`, each checkpoint goes in a container of its own,
+By default (`ABACUS_DAOS_CKPT_CONTAINERS=on`), each checkpoint goes in a container of its own,
 `ckpt-<SimName>-<UTC time>`, which Abacus creates, fills and destroys as checkpoints retire
 (see Abacus's `doc/checkpoints.md`). The checkpoint root, holding SCR's index and the links
 into those containers, moves to `Outputs`, and `Checkpoints` is not mounted. Only a sim's

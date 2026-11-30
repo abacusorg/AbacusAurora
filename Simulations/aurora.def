@@ -97,8 +97,8 @@ SCRDiskCheckpointSlots   = 3      # max prefix slots (having 2 extra allows writ
 SCRCacheStashDir = "/dev/shm/$USER$/stash"    # Turns on not unlinking /dev/shm, reusing instead.  Recommended.
 
 # One DAOS container per checkpoint, destroyed (seconds) rather than deleted (~15 min) when it
-# retires.  Switched per job by ABACUS_DAOS_CKPT_CONTAINERS=on in hashrun's environment (or -E),
-# which also sets the checkpoint root, where SCR's index and the links live.  The pool is the
+# retires.  On unless hashrun's environment (or -E) has ABACUS_DAOS_CKPT_CONTAINERS=off; that
+# switch also sets the checkpoint root, where SCR's index and the links live.  The pool is the
 # job's ABACUS_DAOS_POOL.  Only the checkpoint a run restarts from is mounted.
 CheckpointContainers = $ABACUS_CHECKPOINT_CONTAINERS$
 CheckpointContainerPool = "$_ABACUS_DAOS_POOL$"

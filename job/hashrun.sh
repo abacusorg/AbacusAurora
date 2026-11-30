@@ -22,9 +22,9 @@
 #   --daos       put outputs and checkpoints on DAOS
 #   --force-daos as --daos, but submit without checking the pool: queues a job to run
 #                whenever DAOS comes back up
-# With DAOS, -E ABACUS_DAOS_CKPT_CONTAINERS=on gives each checkpoint its own container
-# (see job/daos.sh).  The pool is $ABACUS_DAOS_POOL in the shell you run this from (e.g.
-# AbacusAurora_run for the flagship); -E cannot change it.
+# With DAOS, each checkpoint gets its own container; -E ABACUS_DAOS_CKPT_CONTAINERS=off
+# puts them all in `Checkpoints` (see job/daos.sh).  The pool is $ABACUS_DAOS_POOL in the
+# shell you run this from (e.g. AbacusAurora_run for the flagship); -E cannot change it.
 # -E ABACUS_NODE_ORDER=block -E ABACUS_NODE_BLOCK=5x4 places each sim's ranks in shuffled
 # blocks of 5 X rows x 4 Z ranks on consecutive nodes instead of in sorted node order
 # (see job/nodeorder.sh).

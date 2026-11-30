@@ -19,12 +19,14 @@
 #                               set that is missing at run time is regenerated from
 #                               scratch on one node, not fetched from flare.
 #   ABACUS_DAOS_PRELOAD=off     don't LD_PRELOAD the interception library
-#   ABACUS_DAOS_CKPT_CONTAINERS=on
-#                               one DAOS container per checkpoint, destroyed when the
-#                               checkpoint retires (Abacus's CheckpointContainers; see
-#                               abacus doc/checkpoints.md).  The checkpoint root, which
-#                               holds SCR's index and the links into the containers, is
-#                               then on Outputs, and `Checkpoints` is not mounted.  Default off.
+#   ABACUS_DAOS_CKPT_CONTAINERS=off
+#                               put every checkpoint in the `Checkpoints` container.  By
+#                               default each checkpoint gets a DAOS container of its own,
+#                               destroyed when the checkpoint retires (Abacus's
+#                               CheckpointContainers; see abacus doc/checkpoints.md); the
+#                               checkpoint root, which holds SCR's index and the links into
+#                               the containers, is then on Outputs, and `Checkpoints` is
+#                               not mounted.
 #
 # Also exported for aurora.def: ABACUS_DAOS_POOL (the pool the containers are made in) and
 # ABACUS_CHECKPOINT_CONTAINERS (1 or 0, from the switch above).
