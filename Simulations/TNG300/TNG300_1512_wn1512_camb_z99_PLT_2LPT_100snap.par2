@@ -1,13 +1,15 @@
-# TNG300 phases at 1512^3 (between TNG300-2, 1250^3, and TNG300-1, 2500^3), all 100 TNG300 snapshots. NOT RUN YET.
+# TNG300 phases at 1512^3 (between TNG300-2, 1250^3, and TNG300-1, 2500^3), all 100 TNG300 snapshots. Job 9141920 (base.def settings) stopped at step 920, z = 0.32,
+# on the uint16 MapLog length limit; revise the snapshot list before rerunning (HighRes.par2 header).
 # Noise read at its native size (N0 = N = 1512); ZD_CornerModes = 1 keeps the |k| = 756 shell, as the noise and TNG do.
-# Softening: base.def ell/40 = 205/1512/40 = 3.39 kpc/h.
+# High resolution (IPS 205/1512 = 0.1356 Mpc/h; Considerations for Aurora.md): HighRes.par2 settings, softening ell/50 = 2.71 kpc/h,
+# MapForestSize = 0.7, Map_AccretionLookahead = 1. (Job 9141920 ran with base.def, ell/40 = 3.39 kpc/h, before this change.)
 # Storage: ~25-30 GB per all-particle slice, ~2.8 TB for the 100 outputs.
 # Memory: ~40 GiB + 0.17 GiB per 1e6 particles per rank (fit to the 756^3 and 1280^3 runs): ~115 GiB/rank on 4 nodes.
 SimName = "TNG300_1512_wn1512_camb_z99_PLT_2LPT_100snap"
 
 #include "../$ABACUS_SITE$.def"
 #include "../../Cosmologies/tng_planck2015/cosm.def"
-#include "../base.def"
+#include "../HighRes.par2"   # High resolution class; includes aurora.def and base.def
 #include "./TNG300.def"
 
 NP = 1512**3
