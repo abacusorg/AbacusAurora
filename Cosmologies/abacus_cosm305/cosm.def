@@ -22,3 +22,6 @@ omega_ncdm = 0.005153610888
 
 ZD_Pk_filename = "$PAR2_DIR$/CLASS_power"
 ZD_Pk_file_redshift = 1.0
+
+# CLASS settings used for CLASS_power (recorded in the output headers; not used by Abacus):
+CLASS_settings = "AbacusAurora"

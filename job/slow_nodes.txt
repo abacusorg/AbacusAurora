@@ -16,6 +16,10 @@ x4504c6s7b0n0   # s1 paced 12% of 9084631; z 4.5 / 4.1 at 1490 MHz
 x4301c2s6b0n0   # s1 paced 11% of 9084631; z 3.8 / 3.7 at 1510 MHz
 x4719c2s4b0n0   # s0 paced 10% of 9084631; z 3.3 / 2.8 at 1610 MHz; 9069711 #15
 x4520c5s0b0n0   # s0 paced 12% of 9084631; z 3.2 / 2.5 at 1630 MHz
+# Paced steps of 9122590 on slow GPUs (directs Gdirects/s against the median; CPU clocks normal):
+x4120c0s7b0n0   # s0+s1 -5% at step 690, -14 to -23% by 754-764; paced most steps from 744
+x4420c1s0b0n0   # s0 -6 to -11%; paced 749
+x4113c7s2b0n0   # s0 -7%; paced 745, 748, 766, 767
 # Slow in three runs (9069711's top 60, and z >= 2.5 in both later jobs):
 x4703c6s4b0n0   # s1 z 3.3 / 3.2 at 1580 MHz; 9069711 #36
 x4015c7s0b0n0   # s0 z 2.8 / 3.2 at 1600 MHz; 9069711 #20

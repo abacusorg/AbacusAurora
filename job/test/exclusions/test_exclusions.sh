@@ -1,7 +1,8 @@
 #!/bin/bash
 # test_exclusions.sh — exercise job/exclusions.sh without PBS: the switches, the tracked lists' format, and
 # each step multisim.pbs takes: leaving the known bad and the short nodes out whatever the spares, ending the
-# job when too few remain, and choosing the spares, the listed slow nodes first, then the least memory.
+# job when too few remain, and choosing the spares: the nodes still holding kernel slab, then the listed slow
+# nodes, then the least memory.
 #
 # Usage: job/test/exclusions/test_exclusions.sh
 # Exits 0 if all cases pass, 1 otherwise.
@@ -149,6 +150,28 @@ cp "$work/h0" "$work/h"
 margins xm1 ok 0.5 a xslow1 ok 0.9 b xm2 short -0.0100 "short as found" xm3 ok 0.3 d xslow2 ok 0.8 e xm4 ok 0.01 f xm5 ok 0.6 g > "$work/mc"
 ABACUS_SLOW_NODES=off run excl_spares "$work/h" 6 "$work/mc"
 result "a check's short host is the first spare" "$([[ $(short "$(tail -n 1 "$work/h")") == xm2 ]] && echo 1 || echo 0)" "$(short "$(lines "$work/h")")"
+
+# Kernel slab: xk2 (90 GiB) and xk1 (40 GiB) come before the slow nodes, and xslow1, both slow and holding
+# slab, is a spare once, for the slab.
+slabm() {  # slabm <host state margin why slab>...: margins with nodeprep_margins' fifth field
+    while (( $# )); do printf '%s\t%s\t%s\t%s\t%s\n' "$1$dom" "$2" "$3" "$4" "$5"; shift 5; done
+}
+hosts xm1 xk1 xslow1 xm2 xk2 xslow2 xm3 > "$work/h"
+slabm xm1 ok 0.5 a 3.0 xk1 slab 0.4 "node 1 holds 40.0 GiB of kernel slab, over 25" 40.0 \
+      xslow1 slab 0.9 "node 0 holds 30.0 GiB of kernel slab, over 25" 30.0 xm2 ok 0.02 b 3.0 \
+      xk2 slab 0.3 "node 1 holds 90.0 GiB of kernel slab, over 25" 90.0 xslow2 ok 0.8 c 3.0 xm3 ok 0.01 d - > "$work/ms"
+cp "$work/h" "$work/hs0"
+run excl_spares "$work/h" 3 "$work/ms"
+result "spares: the hosts holding kernel slab first, most first, then the listed slow nodes" \
+       "$([[ $out == *$'  xk2: kernel slab: node 1 holds 90.0 GiB of kernel slab, over 25\n  xk1: kernel slab: node 1 holds 40.0'*$'\n  xslow1: kernel slab: node 0 holds 30.0'*$'\n  xslow2: slow: slower\n'* \
+                    && $out != *WARNING* ]] && echo 1 || echo 0)" "$out"
+result "  ...and the sims keep their order" "$([[ $(short "$(lines "$work/h")") == "xm1 xm2 xm3 xslow2 xslow1 xk1 xk2" ]] && echo 1 || echo 0)" \
+       "$(short "$(lines "$work/h")")"
+cp "$work/hs0" "$work/h"
+run excl_spares "$work/h" 6 "$work/ms"
+result "with one spare, the most slab takes it; the rest run, each kind counted once in its warning" \
+       "$([[ $(short "$(tail -n 1 "$work/h")") == xk2 && $out == *"WARNING: kernel slab: no spares left for 2 node(s)"* \
+                    && $out == *"WARNING: slow nodes: no spares left for 2 listed node(s)"* && $out == *"caller carries on" ]] && echo 1 || echo 0)" "$out"
 
 cp "$work/h0" "$work/h"
 SLOW=$work/no-such-list run excl_spares "$work/h" 5

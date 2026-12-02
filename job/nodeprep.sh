@@ -8,6 +8,9 @@ NODEPREP_SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/nodeprep.cpp
 # ABACUS_NODEPREP=check), in GiB: a rank took ~300 of DDR (job 9048965), and HBM fills to 64 less HBMReserveGB.  0 turns a check off.
 nodeprep_need_ddr() { echo "${ABACUS_NODEPREP_NEED_DDR_GIB:-330}"; }
 nodeprep_need_hbm() { echo "${ABACUS_NODEPREP_NEED_HBM_GIB:-60}"; }
+# Kernel slab (SReclaimable + SUnreclaim) a DDR socket may keep after the pass, in GiB: one over it gets a
+# second pass, and if still over, its node is a first spare (README: Node exclusions).  0 turns this off.
+nodeprep_max_slab() { echo "${ABACUS_NODEPREP_MAX_SLAB_GIB:-25}"; }
 
 # ABACUS_NODEPREP as reclaim (on, the default), check (measure each node, change nothing) or off.
 nodeprep_mode() {
@@ -42,7 +45,7 @@ nodeprep_run() {  # <binary> <hostfile> <log>
     mode=$(nodeprep_mode) || mode=reclaim
     [[ $mode != off ]] || return 0
     if [[ $mode == reclaim ]]; then
-        args=(--reclaim --need-gib "$(nodeprep_need_ddr)")
+        args=(--reclaim --need-gib "$(nodeprep_need_ddr)" --max-slab-gib "$(nodeprep_max_slab)")
     else
         what="measured (ABACUS_NODEPREP=check: nothing reclaimed) "
     fi
@@ -103,11 +106,12 @@ nodeprep_report() {  # <log>
     (( found )) || echo "WARNING: nodeprep: no per-node results in $1" >&2
 }
 
-# Per host of <hostfile>, tab-separated: host, state (short; unknown: no result for a NUMA node most hosts
-# report; ok), the least (GiB - need)/need over its NUMA nodes, why.  Returns 1 if <log> has no results.
+# Per host of <hostfile>, tab-separated: host, state (short; slab: a DDR socket over nodeprep_max_slab;
+# unknown: no result for a NUMA node most hosts report; ok), the least (GiB - need)/need over its NUMA nodes,
+# why, and the most kernel slab left on one of its DDR sockets in GiB.  Returns 1 if <log> has no results.
 nodeprep_margins() {  # <log> <hostfile>
     grep -q -E ' (mem)?node [0-9]+(:| after:) ' "$1" 2>/dev/null || return 1
-    awk -v need_ddr="$(nodeprep_need_ddr)" -v need_hbm="$(nodeprep_need_hbm)" '
+    awk -v need_ddr="$(nodeprep_need_ddr)" -v need_hbm="$(nodeprep_need_hbm)" -v max_slab="$(nodeprep_max_slab)" '
         function kless(a, b,   x, y) {
             split(a, x, " "); split(b, y, " ")
             if (x[1] != y[1]) return x[1] == "node"
@@ -119,9 +123,14 @@ nodeprep_margins() {  # <log> <hostfile>
             else if ($4 == "after:") n = $3
             else next
             k = $2 " " n
-            for (i = 4; i < NF; i++) if ($i == "blocks") v = $(i + 1) + 0
+            s = 0
+            for (i = 4; i < NF; i++) {
+                if ($i == "blocks") v = $(i + 1) + 0
+                else if ($i == "SReclaimable" || $i == "SUnreclaim") s += $(i + 1)
+            }
             if (!(($1, k) in after)) nkey[k]++
             after[$1, k] = v
+            if ($2 == "node") slab[$1, k] = s
             hosts[$1] = 1
             next
         }
@@ -136,12 +145,14 @@ nodeprep_margins() {  # <log> <hostfile>
         {
             h = $0
             sub(/\..*/, "", h)
-            if (!(h in hosts)) { printf "%s\tunknown\t-\tno nodeprep result\n", $0; next }
-            short = missing = tight = ""
+            if (!(h in hosts)) { printf "%s\tunknown\t-\tno nodeprep result\t-\n", $0; next }
+            short = missing = tight = heavy = ""
             m = "-"
+            smax = -1
             for (i = 1; i <= nk; i++) {
                 k = keys[i]
                 if (!((h, k) in after)) { if (k in expect) missing = missing ", " k; continue }
+                if (((h, k) in slab) && slab[h, k] > smax) { smax = slab[h, k]; sk = k }
                 need = k ~ /^memnode/ ? need_hbm : need_ddr
                 if (need <= 0) continue
                 v = after[h, k]
@@ -150,8 +161,11 @@ nodeprep_margins() {  # <log> <hostfile>
                 if (m == "-" || r < m) { m = r; tight = sprintf("tightest: %s has %.1f GiB of the %g needed", k, v, need) }
             }
             ms = m == "-" ? "-" : sprintf("%.4f", m)
-            if (short != "") printf "%s\tshort\t%s\t%s\n", $0, ms, substr(short, 3)
-            else if (missing != "") printf "%s\tunknown\t%s\tno result for %s%s\n", $0, ms, substr(missing, 3), tight == "" ? "" : "; " tight
-            else printf "%s\tok\t%s\t%s\n", $0, ms, tight == "" ? "no need set" : tight
+            ss = smax < 0 ? "-" : sprintf("%.1f", smax)
+            if (max_slab > 0 && smax > max_slab) heavy = sprintf("%s holds %.1f GiB of kernel slab, over %g", sk, smax, max_slab)
+            if (short != "") printf "%s\tshort\t%s\t%s\t%s\n", $0, ms, substr(short, 3), ss
+            else if (heavy != "") printf "%s\tslab\t%s\t%s%s\t%s\n", $0, ms, heavy, tight == "" ? "" : "; " tight, ss
+            else if (missing != "") printf "%s\tunknown\t%s\tno result for %s%s\t%s\n", $0, ms, substr(missing, 3), tight == "" ? "" : "; " tight, ss
+            else printf "%s\tok\t%s\t%s\t%s\n", $0, ms, tight == "" ? "no need set" : tight, ss
         }' "$1" "$2"
 }

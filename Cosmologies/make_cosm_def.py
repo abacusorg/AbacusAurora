@@ -108,6 +108,24 @@ def make_cosm_def(cosm_dir):
         "",
     ]
 
+    # Which CLASS settings made CLASS_power, read from the CLASS.ini '# Run:' comment
+    # (FLAMINGO_cosm/flamingo_prod.pre for the FLAMINGO-matched c202-c208, abacus_base.pre for c302-c308).
+    # Abacus copies every cosm.def key into the output headers, so this tells the two sets apart there;
+    # Abacus itself does not use it. Cosmologies without a '# Run:' line get no CLASS_settings line.
+    run_lines = [l for l in ini.read_text().splitlines() if l.lstrip().startswith('# Run:')]
+    if run_lines:
+        if 'flamingo_prod.pre' in run_lines[0]:
+            settings = 'FLAMINGO'
+        elif 'abacus_base.pre' in run_lines[0]:
+            settings = 'AbacusAurora'
+        else:
+            sys.exit(f"error: {ini}: '# Run:' line names neither flamingo_prod.pre nor abacus_base.pre")
+        lines += [
+            "# CLASS settings used for CLASS_power (recorded in the output headers; not used by Abacus):",
+            f'CLASS_settings = "{settings}"',
+            "",
+        ]
+
     out = cosm_dir / 'cosm.def'
     out.write_text("\n".join(lines))
     print(f"wrote {out}  (H0={H0:.10g}  Omega_M={Omega_M:f}  Omega_Smooth={Omega_Smooth:f})")

@@ -81,21 +81,26 @@ excl_need() {  # <hostfile> <required> <after>
     return 1
 }
 
-# 3 and 4. Orders <hostfile> as the sims' <required> hosts, then the spares best first (with why, in
-# <hostfile>.spares): the listed slow hosts, then the least over the need in <margins>, else the last.
+# 3, 4 and 5. Orders <hostfile> as the sims' <required> hosts, then the spares best first (with why, in
+# <hostfile>.spares): the hosts <margins> says still hold kernel slab, most first, then the listed slow
+# hosts, then the least over the need in <margins>, else the last.
 excl_spares() {  # <hostfile> <required> [<margins>]
-    local hostfile=$1 required=$2 margins=${3:-} nspare slow="" nslow=0 nrun order
+    local hostfile=$1 required=$2 margins=${3:-} nspare slow="" heavy="" nrun order
     : > "$hostfile.spares"
     nspare=$(( $(wc -l < "$hostfile") - required ))
     (( nspare > 0 )) || return 0
     if [[ $(excl_switch ABACUS_SLOW_NODES 2>/dev/null) == on && -r $SLOWNODES_FILE ]]; then
         slow=$(excl_present "$hostfile" "$SLOWNODES_FILE")
-        [[ -z $slow ]] || nslow=$(wc -l <<< "$slow")
+    fi
+    if [[ -n $margins && -s $margins ]]; then
+        heavy=$(awk -F '\t' 'NR == FNR { here[$0] = 1; next } $2 == "slab" && ($1 in here) { printf "%s\t%d\t%s\t%s\n", $5, FNR, $1, $4 }' \
+                    "$hostfile" "$margins" | sort -t $'\t' -k1,1gr -k2,2n | cut -f 3-)
     fi
     order=$(mktemp) || return 1
     # Candidates in the order they become spares; awk takes the first <nspare> still in <hostfile> and reads
     # to the end, since a reader that stops early would fail the caller's pipefail with SIGPIPE.
     {
+        [[ -z $heavy ]] || awk -F '\t' '{ printf "%s\tkernel slab: %s\n", $1, $2 }' <<< "$heavy"
         [[ -z $slow ]] || awk '{ h = $1; $1 = $2 = ""; sub(/^ +/, ""); printf "%s\tslow: %s\n", h, $0 }' <<< "$slow"
         if [[ -n $margins && -s $margins ]]; then
             awk -F '\t' '{ m = $3 == "-" ? 0 : $3 + 0; if ($2 == "unknown" && m > 0) m = 0
@@ -110,9 +115,15 @@ excl_spares() {  # <hostfile> <required> [<margins>]
     cut -f 1 "$order" > "$order.hosts"
     excl_remove "$hostfile" "$order.hosts"
     cut -f 1 "$hostfile.spares" >> "$hostfile"
-    echo "spares: $nspare, the listed slow nodes first, then the least memory in whole blocks over the need:"
+    echo "spares: $nspare, the nodes still holding kernel slab after node prep first, then the listed slow nodes," \
+         "then the least memory in whole blocks over the need:"
     awk -F '\t' '{ h = $1; sub(/\..*/, "", h); printf "  %s: %s\n", h, $2 }' "$order"
-    nrun=$(( nslow - $(awk -F '\t' '$2 ~ /^slow: / { c++ } END { print c + 0 }' "$order") ))
+    # Counted by host, not by reason: a listed slow host that also holds slab is a spare for the slab.
+    nrun=$(cut -f 1 <<< "$heavy" | awk 'NR == FNR { s[$0] = 1; next } NF && !($1 in s) { c++ } END { print c + 0 }' "$order.hosts" -)
+    if (( nrun > 0 )); then
+        echo "WARNING: kernel slab: no spares left for $nrun node(s) still holding it after node prep; they run" >&2
+    fi
+    nrun=$(cut -d ' ' -f 1 <<< "$slow" | awk 'NR == FNR { s[$0] = 1; next } NF && !($1 in s) { c++ } END { print c + 0 }' "$order.hosts" -)
     if (( nrun > 0 )); then
         echo "WARNING: slow nodes: no spares left for $nrun listed node(s) in this allocation; they run" >&2
     fi

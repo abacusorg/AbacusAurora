@@ -1,0 +1,11 @@
+# Resolution file for the FLAMINGO boxes at NP = 1024^3 (interparticle spacing 0.665 Mpc/h for h = 0.681).
+# Included after ../FLAMINGO.par2 by flamingo_nu_N1024/*.par2. Outputs (79 slices): ~9 GB per all-particle slice, ~0.2 TB per box.
+NP = 1024**3
+CPD = 243          # PPC = 74.9; 243 = 3^5 does not divide 1024
+NumZRanks = 2      # capacity queue, 4 nodes x 2 ranks = 4 x 2 domain: ~61 slabs per x-rank, ~122 cells per z-column, 2.7e8 particles/node
+                   # (a choice, not tested yet; capacity takes up to 16 nodes, but more would make the x-slabs per rank thin)
+# White noise: FLAMINGO's N0 = 4096 set, cropped to 1024^3. It is the noise grid of FLAMINGO's own L1_m8 run (3600^3, GridRes 3600),
+# so these boxes carry exactly m8's modes up to their Nyquist (and read 4x less than the N0 = 8192 set would).
+# Panphasia sets of different GridRes share the same large-scale modes but differ increasingly toward the coarser
+# set's small scales (N4096 vs N8192: ~1e-11 at |k| < 60, up to ~6e-4 at |k| ~ 512 grid units).
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise/output_k_space_slab"   # files output_k_space_slab_y.0..2048, N0 = 4096
