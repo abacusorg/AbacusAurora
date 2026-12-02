@@ -1,5 +1,17 @@
 # Resolution file for the FLAMINGO boxes at NP = 1024^3 (interparticle spacing 0.665 Mpc/h for h = 0.681).
-# Included after ../FLAMINGO.par2 by flamingo_nu_N1024/*.par2. Outputs (79 slices): ~9 GB per all-particle slice, ~0.2 TB per box.
+# Included before ../FLAMINGO.par2 by flamingo_nu_N1024/*.par2. Outputs (79 slices): ~9 GB per all-particle slice, ~0.2 TB per box.
+## includes (before ../FLAMINGO.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first. H0 comes from
+# the cosm.def that the per-sim par2 includes.
+BoxSize = 10*@H0@  # FLAMINGO L = 1000 Mpc, expressed in Mpc/h
+
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large resolution class (IPS 0.665 Mpc/h ~ 0.6667): softening ell/30, TimeStepAccel x2, Large MAP tuning;
+                                   # its PNG FinalRedshift and timeslices are overridden by ../FLAMINGO.par2
+
 NP = 1024**3
 CPD = 243          # PPC = 74.9; 243 = 3^5 does not divide 1024
 NumZRanks = 2      # capacity queue, 4 nodes x 2 ranks = 4 x 2 domain: ~61 slabs per x-rank, ~122 cells per z-column, 2.7e8 particles/node

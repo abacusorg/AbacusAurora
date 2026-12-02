@@ -391,8 +391,9 @@ b = +0.004 to +0.005 for every cosmology (HyRec + pk_ref, as found for c207); ou
 - As for all Aurora cosmologies, Abacus uses CLASS_power at z = 1 (ZD_Pk_file_redshift = 1), with the neutrinos as a smooth component
   (Omega_Smooth = omega_ncdm/h^2). The species split therefore enters only through CLASS_power.
 - Simulations: shared template Simulations/FLAMINGO/FLAMINGO.par2 (FLAMINGO's 1 Gpc box, all 79 FLAMINGO snapshot redshifts with all
-  particles at the 13 full-particle ones) plus a resolution file FLAMINGO_N1024.def / FLAMINGO_N2500.def / FLAMINGO_N5000.def (NP, CPD,
-  NumZRanks, white noise), included by Simulations/FLAMINGO/flamingo_nu_N<NP>/AbacusAurora_FLAMINGO_<model>_N<NP>.par2. Phases: FLAMINGO's
+  particles at the 13 full-particle ones) plus a resolution file FLAMINGO_N1024.def / FLAMINGO_N2500.def / FLAMINGO_N5000.def (site
+  file, BoxSize, base.def + resolution-class template: LargeTemplate.par2 / none (Base) / HighRes.par2; then NP, CPD, NumZRanks, white
+  noise), included before FLAMINGO.par2 by Simulations/FLAMINGO/flamingo_nu_N<NP>/AbacusAurora_FLAMINGO_<model>_N<NP>.par2. Phases: FLAMINGO's
   Panphasia noise, /flare/Abacus/helenshao/ICs/flamingo_panphasia_N4096/noise (FLAMINGO L1_m8's own noise grid; 1024^3 and 2500^3) or
   flamingo_panphasia_N8192 (5000^3). Production runs: NP = 2500^3.
 - D3A vs c000: D3A is FLAMINGO's fiducial, the DES Y3 "3x2pt + All Ext" maximum posterior, not Planck 2018. Compared with c000 it has a higher h

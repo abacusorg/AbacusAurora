@@ -1,7 +1,7 @@
 SimName = "AbacusAurora_FLAMINGO_D3A_N2500_savedICs"
 
-#include "../FLAMINGO.par2"
 #include "../FLAMINGO_N2500.def"
+#include "../FLAMINGO.par2"
 #include "../../../Cosmologies/abacus_cosm207/cosm.def"
 
 # FLAMINGO D3A cosmology (abacus_cosm207) at NP = 2500^3, identical to AbacusAurora_FLAMINGO_D3A_N2500.par2 except that the

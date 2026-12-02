@@ -1,6 +1,19 @@
 # Resolution file for the FLAMINGO boxes at NP = 5000^3, 8x AuroraFlagship mass resolution (interparticle spacing 0.1362 Mpc/h
-# for h = 0.681). Included after ../FLAMINGO.par2 by flamingo_nu_N5000/*.par2. ICs are 32 B x 5000^3 = 4 TB in total, spread over
+# for h = 0.681). Included before ../FLAMINGO.par2 by flamingo_nu_N5000/*.par2. ICs are 32 B x 5000^3 = 4 TB in total, spread over
 # the nodes' /dev/shm. Outputs (79 slices): ~1.1 TB per all-particle slice, ~150 GB per subP8 slice, ~24 TB per box.
+## includes (before ../FLAMINGO.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first. H0 comes from
+# the cosm.def that the per-sim par2 includes.
+BoxSize = 10*@H0@  # FLAMINGO L = 1000 Mpc, expressed in Mpc/h
+
+#include "../HighRes.par2"   # High resolution class (IPS 0.1362 Mpc/h ~ 0.1356): includes aurora.def and base.def; softening ell/50,
+                            # MapForestSize 0.7, Map_AccretionLookahead 1. Its header warns that many subsample epochs at fine
+                            # particle mass can overflow the uint16 MapLog length (FLAMINGO.par2: 117 epochs; the TNG300 1512^3
+                            # run overflowed at z = 0.32 with 77).
+
 NP = 5000**3
 CPD = 1215         # PPC = 70; 1215 = 3^5 x 5 does not divide 5000. Derivatives deriv*_1215_* must be generated before the first run.
 NumZRanks = 15     # prod queue, 270 nodes x 2 ranks = 36 x 15 domain: ~34 slabs per x-rank, 81 cells per z-column, 4.6e8 particles/node
