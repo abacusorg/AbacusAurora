@@ -1,22 +1,17 @@
 # Shared template for the FLAMINGO-phase-matched boxes (FLAMINGO's 1 Gpc volume and Panphasia phases, any resolution).
 # Each per-box par2 includes, in this order:
-#   ../FLAMINGO.par2                  this file: everything shared (outputs, checkpoints, IC settings, ...)
-#   ../FLAMINGO_N<NP>.def             the resolution: NP, CPD, NumZRanks and the white-noise set (ZD_WhiteNoise)
+#   ../FLAMINGO_N<NP>.def             the resolution: site file, BoxSize, base.def + the resolution-class template (Large/High,
+#                                     Considerations for Aurora.md), then NP, CPD, NumZRanks and the white-noise set (ZD_WhiteNoise)
+#   ../FLAMINGO.par2                  this file: everything shared (outputs, checkpoints, IC settings, ...); it comes after the
+#                                     class templates so FLAMINGO's outputs override theirs (LargeTemplate.par2 sets PNG outputs,
+#                                     HighRes.par2 re-includes base.def)
 #   ../../../Cosmologies/abacus_cosm20x/cosm.def   the cosmology (FLAMINGO-matched c202-c208; FLAMINGO_MATCHING.md)
 # Resolutions: FLAMINGO_N1024.def, FLAMINGO_N2500.def (AuroraFlagship mass resolution), FLAMINGO_N5000.def.
 # Phases: FLAMINGO's Panphasia noise (descriptor Flamino_Gpc1), read through ZD_WhiteNoise (set in FLAMINGO_N<NP>.def) with the
 # layout below; ICs are generated inside the run, staged in /dev/shm and deleted after the IC step (ExternalICs = 0).
 # Launch with hashrun (code aurora 25e7b5d9 or later), e.g. via hackAurora/flamingo_runs/submit_and_check_flamingo_N2500.sh.
 
-## includes
-#include "../$ABACUS_SITE$.def"
-
-# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
-# source order, so this assignment has to be registered first. H0 comes from
-# the cosm.def that the per-sim par2 includes.
-BoxSize = 10*@H0@  # FLAMINGO L = 1000 Mpc, expressed in Mpc/h
-
-#include "../base.def"
+# The site file, BoxSize = 10*@H0@ and base.def are included by FLAMINGO_N<NP>.def, before this file.
 
 # Custom parameters (NP, CPD and NumZRanks are set in FLAMINGO_N<NP>.def)
 LogVerbosity = -1

@@ -1,6 +1,16 @@
 # Resolution file for the FLAMINGO boxes at NP = 2500^3, AuroraFlagship mass resolution (interparticle spacing 0.2724 Mpc/h
-# for h = 0.681; Flagship: 10000/36864 = 0.2713 Mpc/h). Included after ../FLAMINGO.par2 by flamingo_nu_N2500/*.par2.
+# for h = 0.681; Flagship: 10000/36864 = 0.2713 Mpc/h). Included before ../FLAMINGO.par2 by flamingo_nu_N2500/*.par2.
 # Outputs (79 slices): ~133 GB per all-particle slice, ~19 GB per subP8 slice, ~3 TB per box.
+## includes (before ../FLAMINGO.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first. H0 comes from
+# the cosm.def that the per-sim par2 includes.
+BoxSize = 10*@H0@  # FLAMINGO L = 1000 Mpc, expressed in Mpc/h
+
+#include "../base.def"   # Base resolution class (IPS 0.2724 Mpc/h ~ 0.2713, AuroraFlagship)
+
 NP = 2500**3
 CPD = 567          # PPC = 85.7 (567 = 3^4 x 7; avoid 625, which divides 2500)
 NumZRanks = 4      # 16 nodes x 2 ranks = 8 x 4 domain: ~71 slabs per x-rank, ~142 cells per z-column (cf. LargeTest 7 x 4 on 14 nodes)

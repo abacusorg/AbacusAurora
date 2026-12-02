@@ -20,18 +20,20 @@
 // When such a fault does get a 2 MiB block, the fill frees every other page of 4 MiB of its own
 // 4 KiB pages in exchange, so the memory left free turns into fragments.
 // A memory-only node (HBM), which has only its page cache, is filled that way.  So is a node with
-// CPUs that ends its pass with less than --need-gib in whole 2 MiB blocks, on a second pass: it
-// shrinks the kernel's reclaimable caches (KReclaimable), which can hold a socket's free memory
-// in fragments, and which the first pass leaves once the file LRU is drained.
+// CPUs that ends its pass with less than --need-gib in whole 2 MiB blocks, or with more than
+// --max-slab-gib of kernel slab (SReclaimable + SUnreclaim), on a second pass: it shrinks the
+// kernel's caches, slab included, which can hold a socket's free memory in fragments, and which
+// the first pass leaves once the file LRU is drained.
 //
 // Each node's pass is a child process with oom_score_adj 1000: an overshoot kills that pass and
 // nothing else, and the parent reports the node as the kernel left it.  Nodes with CPUs go first;
 // the memory-only nodes' page tables come from them.  --reclaim refuses to run outside a PBS job.
 // Without it, nodeprep only reports.
 //
-// Usage: nodeprep [--reclaim] [--threads N] [--keep-file-mib M] [--need-gib G] [--max-seconds S]
+// Usage: nodeprep [--reclaim] [--threads N] [--keep-file-mib M] [--need-gib G] [--max-slab-gib G]
+//                 [--max-seconds S]
 // Prints one line per node per phase, prefixed with the host name; a memory-only node's lines say
-// "memnode".  Sizes are GiB.  --keep-file-mib and --need-gib apply to nodes with CPUs.
+// "memnode".  Sizes are GiB.  --keep-file-mib, --need-gib and --max-slab-gib apply to nodes with CPUs.
 // hashrun.sh builds it and multisim.pbs runs it on every node, both through job/nodeprep.sh.
 #include <pthread.h>
 #include <sched.h>
@@ -502,15 +504,17 @@ void print_result(const char *host, const Result &r) {
 int main(int argc, char **argv) {
     bool reclaim = false;
     int nthreads = 16;
-    double keep_file = 1024.0 * kMiB, need = 0, max_s = 120;
+    double keep_file = 1024.0 * kMiB, need = 0, max_slab = 0, max_s = 120;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--reclaim")) reclaim = true;
         else if (!strcmp(argv[i], "--threads") && i + 1 < argc) nthreads = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--keep-file-mib") && i + 1 < argc) keep_file = atof(argv[++i]) * kMiB;
         else if (!strcmp(argv[i], "--need-gib") && i + 1 < argc) need = atof(argv[++i]) * kGiB;
+        else if (!strcmp(argv[i], "--max-slab-gib") && i + 1 < argc) max_slab = atof(argv[++i]) * kGiB;
         else if (!strcmp(argv[i], "--max-seconds") && i + 1 < argc) max_s = atof(argv[++i]);
         else {
-            fprintf(stderr, "usage: %s [--reclaim] [--threads N] [--keep-file-mib M] [--need-gib G] [--max-seconds S]\n",
+            fprintf(stderr, "usage: %s [--reclaim] [--threads N] [--keep-file-mib M] [--need-gib G] [--max-slab-gib G] "
+                            "[--max-seconds S]\n",
                     argv[0]);
             return 2;
         }
@@ -556,9 +560,15 @@ int main(int argc, char **argv) {
                 r.node = n;
                 reclaim_node(r, nthreads, keep_file, false, max_s);
                 print_result(host, r);
-                if (with_cpus && r.after.free_2m < need) {
-                    printf("%s %s %d short:   %.1f in >= 2 MiB blocks, %.1f needed; a second pass presses on kernel caches\n",
-                           host, kind(n), n, r.after.free_2m / kGiB, need / kGiB);
+                const double slab = r.after.sreclaimable + r.after.sunreclaim;
+                const bool is_short = r.after.free_2m < need, heavy = max_slab > 0 && slab > max_slab;
+                if (with_cpus && (is_short || heavy)) {
+                    if (is_short)
+                        printf("%s %s %d short:   %.1f in >= 2 MiB blocks, %.1f needed; a second pass presses on kernel caches\n",
+                               host, kind(n), n, r.after.free_2m / kGiB, need / kGiB);
+                    else
+                        printf("%s %s %d slab:    %.1f of kernel slab, over %.1f; a second pass presses on kernel caches\n",
+                               host, kind(n), n, slab / kGiB, max_slab / kGiB);
                     fflush(stdout);
                     r = Result();
                     r.node = n;
