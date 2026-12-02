@@ -358,6 +358,8 @@ omegas, N_ur and neutrino species; no h or A_s search), but its CLASS_power is c
 abacus_base.pre, instead of FLAMINGO's production settings, FLAMINGO_cosm/flamingo_prod.pre. Same CLASS binary (~/class_public, v2.9.0).
 c20N vs c30N therefore isolates the effect of the CLASS settings alone. Use c20N to compare with FLAMINGO itself, c30N to compare with
 the rest of the AbacusAurora suite, which uses abacus_base.pre.
+Sims (2026-11-30): Simulations/FLAMINGO/flamingo_abacusclass_N2500/AbacusAurora_FLAMINGO_<model>_AbacusCLASS_N2500.par2, one per
+c30N, each the c20N box of flamingo_nu_N2500/ with only the cosm.def include changed (same FLAMINGO.par2, Panphasia phases, outputs).
 
 | | c202-c208 (FLAMINGO-matched) | c302-c308 (AbacusAurora CLASS settings) |
 | - | --------------------------- | --------------------------------------- |
