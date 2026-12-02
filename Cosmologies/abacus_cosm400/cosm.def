@@ -16,8 +16,8 @@ Omega_DE = 1.0-@Omega_M@
 N_ur = 2.046
 N_ncdm = 1.0
 n_s = 0.9665
-omega_b = 0.0224201458
-omega_cdm = 0.1193533630
+omega_b = 0.022420145751
+omega_cdm = 0.119353363012
 omega_ncdm = 0.000644201361
 
 ZD_Pk_filename = "$PAR2_DIR$/CLASS_power"

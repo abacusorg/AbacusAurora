@@ -131,18 +131,19 @@ def make_cosm_def(cosm_dir):
 
     # Which CLASS settings made CLASS_power, read from the CLASS.ini '# Run:' comment
     # (FLAMINGO_cosm/flamingo_prod.pre for the FLAMINGO-matched c202-c208, abacus_base.pre for c302-c308,
-    # MuchoUchuu_cosm/muchouchuu_mono.pre for c400). Abacus copies every cosm.def key into the output headers, so this
-    # tells the sets apart there; Abacus itself does not use it. Cosmologies without a '# Run:' line get no CLASS_settings line.
+    # MuchoUchuu_cosm/muchouchuu_mono_v3.pre, run with CLASS v3.2, for c400). Abacus copies every cosm.def key into the output
+    # headers, so this tells the sets apart there; Abacus itself does not use it. Cosmologies without a '# Run:' line get no
+    # CLASS_settings line.
     run_lines = [l for l in ini.read_text().splitlines() if l.lstrip().startswith('# Run:')]
     if run_lines:
-        if 'muchouchuu_mono.pre' in run_lines[0]:
+        if 'muchouchuu_mono_v3.pre' in run_lines[0]:
             settings = 'MuchoUchuu'
         elif 'flamingo_prod.pre' in run_lines[0]:
             settings = 'FLAMINGO'
         elif 'abacus_base.pre' in run_lines[0]:
             settings = 'AbacusAurora'
         else:
-            sys.exit(f"error: {ini}: '# Run:' line names none of muchouchuu_mono.pre, flamingo_prod.pre, abacus_base.pre")
+            sys.exit(f"error: {ini}: '# Run:' line names none of muchouchuu_mono_v3.pre, flamingo_prod.pre, abacus_base.pre")
         lines += [
             "# CLASS settings used for CLASS_power (recorded in the output headers; not used by Abacus):",
             f'CLASS_settings = "{settings}"',

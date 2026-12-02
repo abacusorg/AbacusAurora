@@ -1,6 +1,18 @@
-# Resolution file for the MuchoUchuu box at NP = 1500^3 ("Large Res" in doc.md; interparticle spacing 0.667 Mpc/h).
-# Included after ../MuchoUchuu.par2 by boxes/AbacusAurora_MuchoUchuu_N1500.par2. Noise: the N0 = 4096 set, cropped to 1500^3.
+# Resolution file for the MuchoUchuu box at NP = 1500^3: the LARGE class of "Considerations for Aurora.md" (interparticle spacing
+# 1000/1500 = 0.667 Mpc/h, the PNG Large IPS). Included before ../MuchoUchuu.par2 by boxes/AbacusAurora_MuchoUchuu_N1500.par2.
+# Noise: the N0 = 4096 NGENIC set (MuchoUchuu.par2), cropped to 1500^3. Cost ~1.7 node-hours (2e9 particles/node-hour at Large res).
+## includes (before ../MuchoUchuu.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first.
+BoxSize = 1000.   # Mpc/h (MuchoUchuu BoxLength = 1000 Mpc/h)
+
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large resolution class: softening ell/30, TimeStepAccel x2, Map_AccretionLookahead 1, Large MAP tuning;
+                                   # its PNG FinalRedshift and timeslices are overridden by ../MuchoUchuu.par2
+
 NP = 1500**3
 CPD = 343          # 343 = 7^3; PPC = 82.0
-NumZRanks = 2      # P4 capacity nodes x 2 ranks = ~86 slabs per x-rank, ~172 cells per z-column
-                   # 8.4e8 particles/node (FLAMINGO N2500: 9.8e8/node on 16 nodes)
+NumZRanks = 2      # capacity queue, 4 nodes x 2 ranks = 4 x 2 domain: ~86 slabs per x-rank, ~172 cells per z-column,
+                   # 8.4e8 particles/node (FLAMINGO N1024 runs the same 4 x 2 layout; FLAMINGO N2500: 9.8e8/node on 16 nodes)
