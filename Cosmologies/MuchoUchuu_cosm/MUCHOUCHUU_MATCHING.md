@@ -1,0 +1,142 @@
+# MuchoUchuu-matched linear input (abacus_cosm400)
+
+How the linear power spectrum for the AbacusAurora MuchoUchuu boxes was made, with which CLASS, settings and conventions, and how it was
+checked. Last updated 2026-12-02 (AbacusAurora commit 24ab8a4 and later).
+
+## 1. What MuchoUchuu did
+
+MuchoUchuu (1 Gpc/h) made its ICs with monofonIC; its configuration is `Simulations/MuchoUchuu/ic.conf`:
+
+| ic.conf | value |
+| --- | --- |
+| generator | NGENIC, seed 63067, GridRes 4096 |
+| box | BoxLength 1000 Mpc/h |
+| ICs | zstart = 24, LPTorder = 3 |
+| cosmology | ParameterSet = none; Omega_m = 0.3111, Omega_b = 0.048975, H0 = 67.66, n_s = 0.9665, sigma_8 = 0.8102 |
+| transfer | `transfer = CLASS`, `ztarget = 2.5` (CLASS P(k) at z = 2.5, scaled back to zstart with the linear growth factor) |
+| background | `ZeroRadiation = true` (no radiation in the growth factor used for that scaling) |
+
+Everything ic.conf does not set takes monofonIC's defaults: **one massive neutrino of 0.06 eV (deg 1), N_ur = 2.046**, YHe = 0.245401,
+T_cmb = 2.7255, k_p = 0.05. It was decided that the 0.06 eV neutrino was intended, and that the snapshot list
+`Simulations/MuchoUchuu/redshift.txt` (50 snapshots, z = 13.925 to 0) is MuchoUchuu's redshift list.
+
+monofonIC counts the neutrino **inside** Omega_m (unlike SWIFT/FLAMINGO): Omega_c = Omega_m - Omega_b - Omega_nu with
+Omega_nu = m_nu / (93.13861 h^2) = 0.001407205459, so **Omega_c = 0.260717794541**.
+
+## 2. CLASS version and settings
+
+| | |
+| --- | --- |
+| CLASS | **v3.2.0**, the CLASS that monofonIC builds: `wullm/class_public`, branch `monofonic_compatible_dcdm`, commit `6b53c19` ("Change deprecated cpdef to cdef in classy"); pinned by monofonIC's `external/class.cmake` |
+| source used | `~/monofonic/build_class/_deps/class-src` (fetched by our monofonIC build), copied to `~/class_public_v3.2` |
+| build | `make class CC=mpicc OPTFLAG="-fp-model=precise -O3 -march=native" OMPFLAG="-fiopenmp"` (Intel icx via mpicc, frameworks module): the flags monofonIC's CMake used for its CLASS library; HyRec 2020 |
+| binary | `~/class_public_v3.2/class` (not `~/class_public/class`, the v2.9.0 binary of every other Aurora cosmology) |
+| settings | `Cosmologies/MuchoUchuu_cosm/muchouchuu_mono_v3.pre` |
+
+`muchouchuu_mono_v3.pre` is monofonIC's own CLASS control file (`input_class_parameters.ini`, written by monofonIC's CLASS plugin
+`src/plugins/transfer_CLASS.cc` for this ic.conf; copy in `monofonic_check/`) with the cosmology removed (it is in `CLASS.ini`) and Abacus
+outputs added. Verbatim from the plugin: gauge synchronous, extra metric transfer functions, Omega_k = Omega_scf = Omega_fld = 0,
+T_cmb 2.7255, YHe 0.245401, `reio_none`, k_per_decade_for_pk = k_per_decade_for_bao = 100, compute_damping_scale, tol_perturbations_integration
+1e-8, tol_background_integration 1e-9, hyper_flat_approximation_nu 7000, transfer_neglect_delta_k_S_* (0.17, 0.05, 0.17, 0.13), delta_l_max 1000,
+z_max_pk 238.8. **No recombination line**, so v3.2's default (HyRec 2020) applies, as in monofonIC. Changed for Abacus: `output = mPk,dTk`
+(plugin: dTk,vTk), `P_k_max_h/Mpc = 50` (plugin: max(20, the grid's kmax), 44.6 h/Mpc for GridRes 4096), `z_pk = 0, 1, 2.5, 3, 7, 24, 49`
+(plugin: 24, 2.5, 0), file-output keys.
+
+Cosmology (`Cosmologies/abacus_cosm400/CLASS.ini`): omega_b = 0.022420145751, omega_cdm = 0.119353363012 (= Omega h^2 of the values
+above), h = 0.6766, n_s = 0.9665, alpha_s = 0, N_ur = 2.046, N_ncdm = 1, omega_ncdm = 0.000644201361 (= 0.06 eV, CLASS reports m = 0.06 eV),
+deg_ncdm = 1, **A_s = 2.109737124431e-09**.
+
+## 3. A_s
+
+monofonIC passes `sigma8 = 0.8102` to CLASS, and CLASS solves for A_s with **sigma8 of total matter at z = 0**. Run with monofonIC's exact
+inputs (Omega_b, Omega_cdm, m_ncdm = 0.06, sigma8), CLASS v3.2 finds `A_s = 2.10973712443063639487e-09` (sigma8_m = 0.8102,
+sigma8_cb = 0.813689). CLASS.ini gives this A_s directly, as every Aurora cosmology does; that run reproduces the sigma8-input run to 5e-8.
+
+## 4. monofonIC's "matter" is CLASS's delta_tot
+
+monofonIC's CLASS interface (`ClassEngine::getTk` in `class_public/cpp/ClassEngine.cc`) takes the density contrast it uses as "matter" from
+CLASS's source `delta_tot`: the **total** density contrast, which includes photons and massless neutrinos. CLASS's P(k) output (`z*_pk.dat`)
+uses delta_m (cdm + baryons + ncdm only). At z = 2.5 radiation is ~9e-4 of the density and is barely perturbed on these scales, so
+delta_tot ~ (1 - 9e-4) delta_m and **monofonIC's P(k) is 0.18% below CLASS's matter P(k)** at the same A_s (0.998217 at all k > 0.01 h/Mpc).
+This is also why monofonIC prints "Measured sigma_8 for given PS normalisation is 0.809945" instead of 0.8102 (radiation is ~3e-4 at z = 0).
+
+This is a convention of monofonIC, not a difference in physics between the codes: neither MuchoUchuu's N-body code nor Abacus evolves
+radiation (MuchoUchuu: `ZeroRadiation`; Abacus: H^2 = Omega_m a^-3 + Omega_K a^-2 + Omega_X(a), `src/include/Cosmology.cpp`), and both
+treat the input spectrum as that of the clustering matter. MuchoUchuu's ICs therefore carry 0.18% less power than CLASS's P_m for
+sigma8 = 0.8102, and we reproduce that to match them.
+
+## 5. CLASS_power (what Abacus reads)
+
+Matching MuchoUchuu's ICs needs two parts:
+- **A_s = 2.109737e-9**, from CLASS v3.2 (section 3);
+- **CLASS_power = P_m(k) x (delta_tot / delta_m)^2 at z = 2.5** (section 4), with delta_m = (omega_cdm T_cdm + omega_b T_b +
+  omega_ncdm T_ncdm) / (omega_cdm + omega_b + omega_ncdm) from the z = 2.5 transfer functions (the 0.06 eV neutrino is nonrelativistic
+  there) and delta_tot = CLASS's T_tot.
+
+Recipe (from `Cosmologies/abacus_cosm400/`; CLASS writes many files, so run it in a scratch copy and keep only the two outputs):
+
+    ~/class_public_v3.2/class CLASS.ini ../MuchoUchuu_cosm/muchouchuu_mono_v3.pre     # -> abacus_cosm400.00_z*_{pk,tk}.dat
+    python ../MuchoUchuu_cosm/make_c400_class_power.py                                # -> CLASS_power, CLASS_transfer
+    python ../make_cosm_def.py .                                                      # -> cosm.def
+
+- `CLASS_power`: P_m x (delta_tot/delta_m)^2 at z = 2.5 (670 k from 1.04e-5 to 51.1 h/Mpc), from `abacus_cosm400.00_z3_pk.dat` and `_z3_tk.dat`.
+- `CLASS_transfer`: `abacus_cosm400.00_z3_tk.dat` (z = 2.5).
+- `cosm.def`: from `make_cosm_def.py`: H0 = 67.66, **Omega_M = 0.3111, Omega_Smooth = 0** (the neutrino clusters with the CDM, as in
+  MuchoUchuu's dark-matter-only particles), **ZD_Pk_file_redshift = 2.5**, CLASS_settings = "MuchoUchuu". Abacus scales CLASS_power from
+  z = 2.5 to InitialRedshift with its own (radiation-free) growth factor, as monofonIC scales from ztarget to zstart; ZD_f_cluster = 1.
+
+The two scripts do different jobs and both are needed: `make_c400_class_power.py` makes the spectrum file (only c400 needs the delta_tot
+step); `make_cosm_def.py` (shared by all cosmologies) makes the Abacus parameter file from CLASS.ini.
+
+## 6. Validation
+
+| check | result |
+| --- | --- |
+| CLASS_power vs monofonIC's own `input_powerspec.txt` (our monofonIC, this ic.conf; `monofonic_check/`), x (2 pi)^3 (monofonIC writes P/(2 pi)^3), scaled with monofonIC's D+(24)/D+(2.5) = 0.0509181/0.360375, cubic-spline interpolation in log-log | **mean +1.6e-6, max 1.8e-5** over 6e-3 < k < 20 h/Mpc |
+| the same with log-log *linear* interpolation | +-8e-4 at the BAO wiggles: an interpolation artefact, not a difference |
+| A_s-input run vs CLASS's sigma8-input run | 5e-8 |
+| all 197 cosm.def files regenerated after the make_cosm_def.py changes | byte-identical |
+| Abacus 256^3 smoke run (job 9143829, the first c400 version), z = 99 -> 49, vs noise x sqrt(P) | phases r ~ 0.999; correlated power / linear = 1.000 +- 0.001 at k < 0.2 h/Mpc |
+
+Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
+`output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
+default written out (the fork looks up its default set as "Planck2018EE+BAO+SN" but names it "Planck2018EE", so unset parameters are
+garbage). The edited config is `monofonic_check/mono.conf`; GridRes 128 (the P(k) does not depend on it).
+
+## 7. Still to confirm with the MuchoUchuu team
+
+Our reconstruction assumes their monofonIC behaves like ours. Asked of Paco (2026-12-02): their monofonIC log (its first lines give the git
+revision, hence the pinned CLASS and whether it predates monofonIC's 2020-08 NGENIC phase sign flip), `input_class_parameters.ini`,
+`input_powerspec.txt`, and a subsampled DM snapshot or a halo catalog to compare phases, orientation and amplitude.
+
+## 8. History
+
+- 2026-11-30, first version: CLASS v2.9.0 (`~/class_public`) with `muchouchuu_mono.pre`, a copy of `FLAMINGO_cosm/flamingo_prod.pre`
+  (FLAMINGO's monofonIC plugin settings, the same precision block) with YHe = 0.245401 and z_pk adding 2.5, RECFAST (v2.9's default);
+  A_s = 2.109992e-9 from a trial run rescaled to my own sigma8 integral (CLASS v2.9.0's sigma8 input segfaults: uninitialised
+  alpha_idm_dr/beta_idr pointers freed in the shooting; fixed copy in `~/class_public-sigma8fix`). Its P(k) was 0.18% above monofonIC's.
+- 2026-12-02, option 4: CLASS v3.2 as monofonIC; the 0.18% traced to monofonIC's delta_tot, not to A_s; `muchouchuu_mono.pre` removed.
+
+## 9. Files and repositories
+
+| what | where |
+| --- | --- |
+| MuchoUchuu inputs | `Simulations/MuchoUchuu/ic.conf`, `redshift.txt`, `doc.md` |
+| cosmology | `Cosmologies/abacus_cosm400/` (`CLASS.ini`, `CLASS_power`, `CLASS_transfer`, `cosm.def`) |
+| CLASS settings, spectrum script, this file | `Cosmologies/MuchoUchuu_cosm/` (`muchouchuu_mono_v3.pre`, `make_c400_class_power.py`, `MUCHOUCHUU_MATCHING.md`) |
+| monofonIC reference outputs | `Cosmologies/MuchoUchuu_cosm/monofonic_check/` (`mono.conf`, `mono.log`, `input_class_parameters.ini`, `input_powerspec.txt`, `input_transfer.txt`) |
+| cosm.def generator | `Cosmologies/make_cosm_def.py` (c400-motivated additions: section 10) |
+| tables | `Cosmologies/cosmologies.csv`, `neutrino_cosms.csv`, `README.md` (c400 row and section) |
+| CLASS v3.2 | `~/class_public_v3.2` (copy of `wullm/class_public` `monofonic_compatible_dcdm` @ 6b53c19) |
+| monofonIC (CLASS) | `~/monofonic/build_class/monofonIC` (`wullm/monofonic` `output_k_space_slabs` 2de3faa + local header edits) |
+| monofonIC (noise) | `~/monofonic-ngenic` (branch `ngenic-k-space-slabs`: generic k-space slab writer, `[random] k_space_slab_dir`) |
+| white noise | `/flare/Abacus/helenshao/ICs/muchouchuu_ngenic_N4096/noise` (NGENIC seed 63067, N0 4096, 2049 slabs, `noise_sha256.txt`) |
+| noise job and tests | `abacus/subprojects/zeldovich_mpi/neutrino_validation/muchouchuu_ngenic_noise/` |
+| sims | `Simulations/MuchoUchuu/` (`MuchoUchuu_N1500.def` Large class, `MuchoUchuu_N3456.def` Base class, `MuchoUchuu.par2`, `boxes/`) |
+
+## 10. make_cosm_def.py changes made for c400
+
+Both are generic and opt-in; every other cosm.def regenerates byte-identical.
+- `# cosm.def: <key> = <value>` lines in a CLASS.ini override two derived keys (only these): `Omega_Smooth` and `ZD_Pk_file_redshift`.
+  c400 uses `Omega_Smooth = 0` (neutrinos cluster) and `ZD_Pk_file_redshift = 2.5` (CLASS_power at monofonIC's ztarget).
+- The `# Run:` line naming `muchouchuu_mono_v3.pre` sets `CLASS_settings = "MuchoUchuu"` (alongside "FLAMINGO" and "AbacusAurora").

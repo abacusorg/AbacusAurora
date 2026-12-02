@@ -405,7 +405,8 @@ b = +0.004 to +0.005 for every cosmology (HyRec + pk_ref, as found for c207); ou
 
 MuchoUchuu-matched cosmology (c400; 2026-11-30, remade 2026-12-02 with CLASS v3.2; to be confirmed with the MuchoUchuu team):
 For the AbacusAurora comparison with MuchoUchuu (1 Gpc/h, monofonIC ICs; Simulations/MuchoUchuu/ic.conf and doc.md). Same idea as
-c202-c208: reproduce the linear input of the other simulation, with that code's conventions.
+c202-c208: reproduce the linear input of the other simulation, with that code's conventions. Full provenance, recipe and checks:
+MuchoUchuu_cosm/MUCHOUCHUU_MATCHING.md.
 - Parameters. ic.conf: Omega_m = 0.3111, Omega_b = 0.048975, H0 = 67.66, n_s = 0.9665, sigma_8 = 0.8102, transfer = CLASS at ztarget = 2.5,
   ZeroRadiation = true. Not set there, so monofonIC's defaults: one 0.06 eV neutrino (deg 1), N_ur = 2.046, YHe = 0.245401, T_cmb = 2.7255,
   k_p = 0.05. monofonIC counts the neutrino inside Omega_m: Omega_c = Omega_m - Omega_b - Omega_nu, Omega_nu = 0.06/(93.13861 h^2) = 0.001407205,

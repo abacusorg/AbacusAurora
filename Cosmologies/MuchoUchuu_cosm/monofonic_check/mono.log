@@ -1,0 +1,83 @@
+ 
+ The unigrid version of MUSIC-2         .8888b                   dP  a88888b. 
+                                        88   "                   88 d8'   `88 
+  88d8b.d8b. .d8888b. 88d888b. .d8888b. 88aaa  .d8888b. 88d888b. 88 88        
+  88'`88'`88 88'  `88 88'  `88 88'  `88 88     88'  `88 88'  `88 88 88        
+  88  88  88 88.  .88 88    88 88.  .88 88     88.  .88 88    88 88 Y8.   .88 
+  dP  dP  dP `88888P' dP    dP `88888P' dP     `88888P' dP    dP dP  Y88888P' 
+
+ Version: git rev.: 2de3faa+, tag: N/A, branch: output_k_space_slabs
+ This Release build was compiled at 19:08:59 on Nov  4 2026
+ Compiled with GNU C++ version Intel(R) oneAPI DPC++/C++ Compiler 2026.1.0 (2026.1.0.20260617)
+ -------------------------------------------------------------------------------
+ Compile time options : 
+                        Precision : double
+                     Convolutions : Orszag3/2
+                              PLT : PLT corr. off
+ -------------------------------------------------------------------------------
+ CPU vendor string                : Intel(R) Xeon(R) Gold 5320 CPU @ 2.20GHz
+ Available HW threads / task      : 104 (8 used)
+ Total system memory (phys)       : 1030444 Mb
+ Used system memory (phys)        : Max: 663417 Mb, Min: 663417 Mb
+ Available system memory (phys)   : Max: 367027 Mb, Min: 367027 Mb
+ MPI is enabled                   : yes (1 tasks)
+ MPI supports multi-threading     : yes
+ OS/Kernel version                : Linux version 6.4 build 150700
+ FFTW version                     : fftw-3.3.10-generic_simd128-generic_simd256
+ FFTW supports multi-threading    : yes
+ FFTW mode                        : FFTW_ESTIMATE
+ -------------------------------------------------------------------------------
+ Random number generator plugin   : NGENIC
+ -------------------------------------------------------------------------------
+ Cosmological parameters are: 
+  h        = 0.6766          sigma_8  = 0.8102          n_s     = 0.9665          
+  Omega_c  = 0.260718        Omega_b  = 0.048975        Omega_m = tbd 
+  Omega_r  = 0               Omega_nu = 0.00140721      ∑m_nu   = 0.06eV
+  Omega_DE = 0.6889          w_0      = -1              w_a     = 0               
+  alpha_s  = 0               beta_s   = 0               Omega_k = 0               
+  Omega_dcdmdr_0  = 0        Gamma_dcdm   = 0               
+ -------------------------------------------------------------------------------
+ Transfer function plugin         : CLASS
+ CLASS: Using sigma8_ =0.8102 to normalise the transfer function.
+ Computing transfer function via ClassEngine...
+ CLASS took 44.3953 s.
+ CLASS table contains k = 1.04344e-05 to 20.3454 h Mpc-1.
+ Measured sigma_8 for given PS normalisation is 0.809945
+ Linear growth factors: D+_target = 0.360375, D+_start = 0.0509181
+ TF supports distinct CDM+baryons : yes
+ TF maximum wave number           : 20.3454 h/Mpc
+ -------------------------------------------------------------------------------
+ Output plugin                    : generic
+ Using Omega_m = 0.3111
+ Using Omega_c = 0.260718
+ Using Omega_b = 0.048975
+ Using Omega_dm_parts = 0.3111
+ Using Omega_b_parts = 0
+ Wrote power spectrum at a=0.04 to file 'input_powerspec.txt'
+ Wrote input transfer functions at a=0.04 to file 'input_transfer.txt'
+ Using D+ = 0.0509181, vfac = 278.88
+ -------------------------------------------------------------------------------
+ Generating white noise field....
+ -------------------------------------------------------------------------------
+ Generating LPT fields....
+ Computing phi(1) term...................                took 0.115824s
+ Computing phi(2) term...................                took 0.476026s
+ Computing phi(3a) term..................                took 0.771072s
+ Computing phi(3b) term..................                took 0.487058s
+ Computing A(3) term.....................                took 0.952923s
+ -------------------------------------------------------------------------------
+Warning : you are running in testing mode. No ICs, only diagnostic output will be written out!
+
+ >>> Computing ICs for species 'Dark matter' <<<
+
+ Generic HDF5 : Wrote field 'DM_dx' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_dy' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_dz' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_vx' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_vy' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_vz' to file 'mono_unused.hdf5'
+ Generic HDF5 : Wrote field 'DM_delta' to file 'mono_unused.hdf5'
+ -------------------------------------------------------------------------------
+ -------------------------------------------------------------------------------
+ Done. Have a nice day!
+
