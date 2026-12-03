@@ -1,0 +1,47 @@
+# Shared template for the Uchuu-matched box (2 Gpc/h, Planck 2015, Uchuu's phases). DRAFT 2026-12-03: the phases need Uchuu's 2LPTic seed.
+# Each per-box par2 (boxes/) includes, in this order (as the FLAMINGO and MuchoUchuu boxes):
+#   ../Uchuu_N<NP>.def                 the resolution: site file, BoxSize, base.def, the resolution-class template, NP, CPD, NumZRanks
+#   ../Uchuu.par2                      this file: everything shared (phases, outputs, checkpoints); it overrides the template's outputs
+#   ../../../Cosmologies/Uchuu_cosm/cosm.def   the cosmology (Planck 2015; Uchuu's own CAMB P(k) at z = 0, rescaled to sigma_8 = 0.8159)
+# Resolution ("Considerations for Aurora.md"): Uchuu_N3000.def = Large class (3000/675, IPS 0.667 Mpc/h, LargeTemplate.par2), ~15 node-hours.
+# Their setup (Ishiyama et al. 2021, arXiv:2007.14720, sec. 2): 12800^3 in 2000 Mpc/h, parallel 2LPTic at z = 127, CAMB transfer function,
+# GreeM. Ours: their linear P(k) and (once known) their white noise, with our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift
+# and the other IC parameters from ../base.def). Provenance: Cosmologies/Uchuu_cosm/UCHUU_MATCHING.md.
+# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
+
+# Custom parameters (BoxSize, NP, CPD and NumZRanks are set in Uchuu_N<NP>.def)
+LogVerbosity = -1
+
+# Uchuu's phases: NOT YET AVAILABLE. Uchuu's ICs used 2LPTic's N-GenIC random numbers; with their seed, the noise will be dumped by
+# ~/monofonic-ngenic (generator NGENIC) as k-space slabs, like MuchoUchuu's. The directory below does not exist yet, so a run stops at
+# setup (Zeldovich-MPI checks that the first slab exists) instead of silently drawing random phases from ZD_Seed. Set the real path
+# (and check ZD_WhiteNoiseLayout against their IC particles) before running.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/uchuu_ngenic_SEED_TBD/noise/output_k_space_slab"
+ZD_WhiteNoiseLayout = "zfast"
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners (to be checked against 2LPTic's mode set)
+
+LCOrigins = None   # No light cones
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None
+
+FinalRedshift = 0.0   # (LargeTemplate.par2 sets 0.2997 for PNG; Uchuu runs to z = 0)
+
+# MapLog nodes: AbacusAurora's 51 (base.def) plus the 50 Uchuu snapshot redshifts (Cosmologies/Uchuu_cosm/Uchuu_snapshot_redshift_scalefactor.txt,
+# z = 13.96 ... 0), sorted, z = 0 and 0.3 shared: 99 nodes ("Considerations for Aurora.md": use the AbacusAurora MapLogRedshifts, but also the
+# external simulation's redshifts). Four pairs are closer than dz = 0.01 (0.093/0.1, 0.1898/0.19, 2.78/2.7895, 8.5737/8.58).
+MapLogRedshifts = [0, 0.022, 0.045, 0.0596, 0.093, 0.1, 0.1228, 0.14, 0.1898, 0.19, 0.25, 0.2607, 0.3, 0.3359, 0.36, 0.4156, 0.43, 0.49, 0.5, 0.56, 0.5895, 0.63, 0.6842, 0.7, 0.78, 0.8, 0.86, 0.8911, 0.94, 1.0039, 1.03, 1.1, 1.12, 1.22, 1.25, 1.32, 1.4, 1.43, 1.5264, 1.54, 1.65, 1.677, 1.77, 1.8367, 1.9, 2, 2.03, 2.16, 2.1851, 2.3, 2.35, 2.46, 2.5763, 2.61, 2.78, 2.7895, 2.95, 3, 3.13, 3.255, 3.31, 3.5, 3.61, 3.7776, 3.93, 4, 4.27, 4.3644, 4.63, 4.6843, 5.0233, 5.16, 5.3825, 5.73, 5.7631, 6.1664, 6.34, 6.5937, 7.02, 7.0466, 7.5264, 7.76, 8.0349, 8.5737, 8.58, 9.1446, 9.47, 9.7496, 10.3906, 10.44, 11.0699, 11.51, 11.7897, 12.5524, 12.69, 13.3605, 13.96, 14.2169, 15.1244]
+
+# DM timeslice subsamples: the usual 11 of base.def, set again here because LargeTemplate.par2 replaces them with its 6 PNG ones.
+TimeSliceRedshifts_Subsample = [0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0]
+TimeSliceRedshifts_Samplers = [ "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
+
+SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO and MuchoUchuu boxes
+# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
+SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]

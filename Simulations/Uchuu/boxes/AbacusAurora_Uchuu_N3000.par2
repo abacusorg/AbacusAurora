@@ -1,0 +1,8 @@
+SimName = "AbacusAurora_Uchuu_N3000"
+
+#include "../Uchuu_N3000.def"
+#include "../Uchuu.par2"
+#include "../../../Cosmologies/Uchuu_cosm/cosm.def"
+
+# Uchuu cosmology (Cosmologies/Uchuu_cosm): Planck 2015 Table 4 rightmost column; Uchuu's CAMB P(k) at z = 0 rescaled to sigma_8 = 0.8159.
+# DRAFT: needs Uchuu's 2LPTic seed for the white noise (ZD_WhiteNoise in ../Uchuu.par2).

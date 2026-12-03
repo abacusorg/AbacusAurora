@@ -1,0 +1,27 @@
+# Abacus cosmology parameters for the Uchuu-matched box (Uchuu 2 Gpc/h, Planck 2015), written by hand (2026-12-03).
+# No CLASS run: the spectrum is Uchuu's own CAMB table (linear_pk.txt), so make_cosm_def.py does not apply. See UCHUU_MATCHING.md.
+# Planck 2015 (A&A 594, A13) Table 4, rightmost column (TT,TE,EE+lowP+lensing+ext): omega_b = 0.02230, omega_c = 0.1188,
+# H0 = 67.74, n_s = 0.9667, sigma_8 = 0.8159, Omega_m = 0.3089 (Omega_m h^2 = 0.14170), with Planck's one 0.06 eV neutrino inside Omega_m.
+
+w0 = -1.0
+wa = 0.0
+
+H0 = 67.74
+Omega_M = 0.3089        # total matter; the 0.06 eV neutrino clusters with the CDM (Uchuu is dark-matter only, all of Omega_M in particles)
+Omega_Smooth = 0.0
+Omega_K = 0.0
+Omega_DE = 1.0-@Omega_M@   # 0.6911
+
+# Informational (Planck 2015 Table 4, rightmost column; not used by Abacus):
+n_s = 0.9667
+omega_b = 0.02230
+omega_cdm = 0.1188
+
+# Spectrum: Uchuu's CAMB linear P(k) at z = 0, rescaled to sigma_8 = 0.8159 (the table itself gives 0.815697) by make_uchuu_power.py.
+# abacus.py sets ZD_Pk_sigma_ratio = D(InitialRedshift)/D(0) and Zeldovich-MPI multiplies the table by its square (Abacus's growth
+# factor: no radiation, Omega_Smooth = 0, scale independent).
+ZD_Pk_filename = "$PAR2_DIR$/Uchuu_power_z0"
+ZD_Pk_file_redshift = 0.0
+
+# Recorded in the output headers; not used by Abacus:
+CLASS_settings = "Uchuu CAMB table (not CLASS)"
