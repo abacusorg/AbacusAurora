@@ -60,6 +60,19 @@ uses delta_m (cdm + baryons + ncdm only). At z = 2.5 radiation is ~9e-4 of the d
 delta_tot ~ (1 - 9e-4) delta_m and **monofonIC's P(k) is 0.18% below CLASS's matter P(k)** at the same A_s (0.998217 at all k > 0.01 h/Mpc).
 This is also why monofonIC prints "Measured sigma_8 for given PS normalisation is 0.809945" instead of 0.8102 (radiation is ~3e-4 at z = 0).
 
+Why delta_tot is *smaller* than delta_m although it includes more species: adding radiation adds density but not fluctuations, so the
+contrast goes down. The contrast is a density-weighted mean over species:
+
+    delta_tot = delta rho_tot / rho_tot = (rho_m delta_m + rho_r delta_r) / (rho_m + rho_r)
+
+- Inside the horizon, after recombination, photons and massless neutrinos free-stream, so their perturbations have decayed: delta_r ~ 0.
+  The numerator is then just rho_m delta_m, but the denominator also contains rho_r, so delta_tot ~ delta_m / (1 + rho_r/rho_m) < delta_m.
+  At z = 2.5, rho_r/rho_m ~ 9e-4, so the power, which goes as delta^2, is lower by about 0.18%. These are all the scales in the box.
+- Outside the horizon it is the reverse. Adiabatic radiation perturbations there are delta_r = (4/3) delta_m, larger than the matter's,
+  so delta_tot is slightly larger than delta_m: (delta_tot/delta_m)^2 = 1.0006 at k ~ 1e-5 h/Mpc, far below the box's lowest k (~6e-3 h/Mpc).
+
+So delta_tot > delta_m only above the horizon. In the box, delta_tot < delta_m.
+
 This is a convention of monofonIC, not a difference in physics between the codes: neither MuchoUchuu's N-body code nor Abacus evolves
 radiation (MuchoUchuu: `ZeroRadiation`; Abacus: H^2 = Omega_m a^-3 + Omega_K a^-2 + Omega_X(a), `src/include/Cosmology.cpp`), and both
 treat the input spectrum as that of the clustering matter. MuchoUchuu's ICs therefore carry 0.18% less power than CLASS's P_m for
@@ -97,6 +110,13 @@ step); `make_cosm_def.py` (shared by all cosmologies) makes the Abacus parameter
 | A_s-input run vs CLASS's sigma8-input run | 5e-8 |
 | all 197 cosm.def files regenerated after the make_cosm_def.py changes | byte-identical |
 | Abacus 256^3 smoke run (job 9143829, the first c400 version), z = 99 -> 49, vs noise x sqrt(P) | phases r ~ 0.999; correlated power / linear = 1.000 +- 0.001 at k < 0.2 h/Mpc |
+| **1500^3 IC check** (job 9153534, the production N1500 par2 at 24ab8a4 run z = 99 -> 24, all particles; 1/4 of them on a 256^3 CIC grid) vs (A) noise x sqrt(CLASS_power x [D(24)/D(2.5)]^2) | r = 1.00000 at k < 0.025, 0.99977 at 0.05-0.1, 0.9985 at 0.1-0.2 h/Mpc; correlated power / linear = 0.9995 at k < 0.1, 0.9986 at 0.1-0.2 h/Mpc (falling at higher k from the grid assignment, as in the 256^3 test) |
+| the same particles vs (B) monofonIC's own density field for this ic.conf at z = 24 (GridRes 256, testing-mode `delta`) | r = -1.00000 at k < 0.025 (monofonIC's testing `delta` = laplacian of phi has the opposite sign to the density, as in the FLAMINGO N256 validation), \|r\| = 0.9985 at 0.1-0.2 h/Mpc; correlated power ratio 0.9995 at k < 0.1 h/Mpc |
+
+**Orientation:** Abacus particle axes (x, y, z) = monofonIC's grid axes (z, y, x), i.e. x and z are swapped relative to monofonIC (and to
+the noise slabs, whose k_z is our x), exactly as found for the FLAMINGO Panphasia ICs. This is a property of the external-noise reader,
+not a phase error; it is a mirror transformation, so statistics are unchanged, but object-by-object comparisons with MuchoUchuu (halo
+positions, density fields) must swap our x and z (or theirs) first. Scripts and output: `AbacusAurora-run-mu1500/untracked/check_iccheck_z24.{py,txt}`.
 
 Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
 `output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
