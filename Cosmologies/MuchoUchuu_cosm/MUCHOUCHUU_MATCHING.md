@@ -118,6 +118,18 @@ the noise slabs, whose k_z is our x), exactly as found for the FLAMINGO Panphasi
 not a phase error; it is a mirror transformation, so statistics are unchanged, but object-by-object comparisons with MuchoUchuu (halo
 positions, density fields) must swap our x and z (or theirs) first. Scripts and output: `AbacusAurora-run-mu1500/untracked/check_iccheck_z24.{py,txt}`.
 
+**Fix (2026-12-03): read the slabs as `ZD_WhiteNoiseLayout = "xfast"`.** The reader's two layouts differ only by a transpose within each
+k_y slab (zfast reads element `x*N0 + z`, xfast `z*N0 + x`), so reading monofonIC's z-fastest slabs as "xfast" swaps k_x and k_z, and the box
+comes out in monofonIC's orientation. No code change; `Simulations/MuchoUchuu/MuchoUchuu.par2` now sets "xfast". Re-check (job 9153844, same
+par2 with "xfast"): **Abacus (x, y, z) = monofonIC (x, y, z)**, r = 1.00000 at k < 0.025 h/Mpc, correlated power 1.0000 / 0.9996 / 0.9999 /
+0.9996 in the four shells below k = 0.1 h/Mpc (`check_iccheck_z24_xfast.txt`). The FLAMINGO boxes keep "zfast" (their convention).
+The production 1500^3 box (job 9153945) was launched from 24ab8a4 with `-P 'ZD_WhiteNoiseLayout="xfast"'` (recorded in its jobspec.sh),
+before the par2 change was committed.
+
+**Production 1500^3 run (job 9153945, 2026-12-03):** `/flare/Abacus/helenshao/AbacusAurora_MuchoUchuu_N1500`; z = 99 -> 0 in 378 steps,
+30 min on 4 debug-scaling nodes (2 node-hours), exit 0; abacus.par has ZD_WhiteNoiseLayout = "xfast", 100 MapLog nodes. check_box_outputs.sh:
+PASS (11 time slices x 8 files, MapLogs at z = 0, all 96 checksums match); 30 GB subsamples, 7 GB MapLogs; no MapLog-length overflow.
+
 Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
 `output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
 default written out (the fork looks up its default set as "Planck2018EE+BAO+SN" but names it "Planck2018EE", so unset parameters are
