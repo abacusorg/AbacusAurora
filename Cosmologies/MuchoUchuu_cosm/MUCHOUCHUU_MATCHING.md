@@ -101,6 +101,23 @@ Recipe (from `Cosmologies/abacus_cosm400/`; CLASS writes many files, so run it i
 The two scripts do different jobs and both are needed: `make_c400_class_power.py` makes the spectrum file (only c400 needs the delta_tot
 step); `make_cosm_def.py` (shared by all cosmologies) makes the Abacus parameter file from CLASS.ini.
 
+### Outputs (`Simulations/MuchoUchuu/MuchoUchuu.par2`, 2026-12-04)
+
+- **DM time slices:** base.def's usual 11 (z = 0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0; subP8/subP64 as in base.def), restated
+  in MuchoUchuu.par2 because LargeTemplate.par2 (N1500) replaces them.
+- **MapLog:** AbacusAurora's 51 nodes plus MuchoUchuu's 50 snapshot redshifts, minus the 16 AbacusAurora nodes within one time step of a
+  MuchoUchuu snapshot (`Simulations/MuchoUchuu/prune_maplog.py`): 84 nodes; 87 epochs per MAP log (84 nodes + the 3 time slices at 0.1, 0.3, 2.0 that are not also nodes; FLAMINGO 2500^3: ~117).
+  Whether all 50 MuchoUchuu redshifts are wanted as MapLog epochs is to be confirmed with Daniel.
+
+Considered and not adopted (2026-12-04; adopted for Uchuu instead, see `../Uchuu_cosm/UCHUU_MATCHING.md`): time slices at all 50 MuchoUchuu
+snapshots, ~0.22 TB for 1500^3 and ~2.7 TB for 3456^3:
+
+| Output | Redshifts | Sampler |
+| --- | --- | --- |
+| all | 0, 0.490, 1.124: their snapshots nearest z = 0, 0.5, 1.1 | every particle |
+| subP8 | the other 30 snapshots with z <= 3 (0.022 ... 2.949) | 1/8 |
+| subP64 | the 17 snapshots above z = 3 (3.127 ... 13.925) | 1/64 |
+
 ## 6. Validation
 
 | check | result |

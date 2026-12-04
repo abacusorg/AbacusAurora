@@ -57,11 +57,19 @@ No CLASS run (so no CLASS-version question): we use Uchuu's own CAMB spectrum, a
 | resolution class | **Large** (interparticle spacing 0.667 Mpc/h): `LargeTemplate.par2`, softening = spacing/30 = 0.0222 Mpc/h, TimeStepAccel 0.5, Map_AccretionLookahead 1, Large MAP tuning |
 | decomposition | 16 capacity nodes x 2 ranks = 8 x 4 (NumZRanks = 4): ~84 slabs per x-rank, ~169 cells per z-column, 1.7e9 particles/node |
 | ICs | embedded Zeldovich-MPI with PLT at InitialRedshift = 99 (base.def), from Uchuu's white noise (TBD) and `Uchuu_power_z0` |
-| outputs | MapLog = AbacusAurora's 51 + Uchuu's 50 snapshot redshifts, minus 15 AbacusAurora nodes within one time step of an Uchuu snapshot (84 nodes; `Simulations/MuchoUchuu/prune_maplog.py`); the usual 11 subsample slices; no light cones; FinalRedshift 0 |
+| outputs | DM time slices at all 50 Uchuu snapshots: "all" at z = 0, 0.49, 1.12 (the snapshots nearest 0, 0.5, 1.1), "subP8" at the other 30 with z <= 3, "subP64" at the 17 above z = 3 (~1.6 TB; an "all" slice ~230 GB); MapLog = AbacusAurora's 51 nodes minus those within one time step of an Uchuu snapshot and minus the snapshots themselves (34 nodes; `Simulations/MuchoUchuu/prune_maplog.py`): 84 epochs per MAP log; no light cones; FinalRedshift 0 |
 | cost | ~15 node-hours (~2e9 particles/node-hour at Large res), ~1 h on 16 capacity nodes |
 | code | abacus aurora 25e7b5d9 or later (ZD_WhiteNoise keys) |
 
-## 5. White noise (TBD)
+## 5. White noise (generated 2026-12-04; phases not yet validated against Uchuu's ICs)
+
+**Generated:** `/flare/Abacus/helenshao/ICs/uchuu_ngenic_seed89048_N4096/noise/output_k_space_slab_y.{0..2048}` (2049 slabs of 4096^2 complex
+doubles, 513 GB, read-only; checksums in `../noise_sha256.txt`), by job 9160146 (2 debug nodes, 64 ranks, 16 min): `~/monofonic-ngenic`
+(monofonIC 2de3faa + the generic slab writer), `generator = NGENIC`, `seed = 89048`, GridRes 4096, BoxLength 2000. Config and job script:
+`abacus/subprojects/zeldovich_mpi/neutrino_validation/uchuu_ngenic_noise/` (`Uchuu_noise_N4096.conf`, `pbs_uchuu_noise_N4096.sh`). Checks: all
+2049 files present with the right size; all 8.3e6 modes with |k| < 128 per axis bit-identical to a 256^3 seed-89048 dump
+(`/flare/Abacus/helenshao/ICs/uchuu_ngenic_test/ref256/`). `Simulations/Uchuu/Uchuu.par2` still points at a placeholder directory until the
+phases are validated against Uchuu's IC subsample.
 
 With seed 89048 (parameter file). The original 2LPTic draws its Fourier modes with N-GenIC's scheme (GSL ranlxd1, a seed table over (k_x, k_y) columns, random phase and Rayleigh
 amplitude). monofonIC's `NGENIC` generator is written to reproduce it, so with Uchuu's seed the noise can be dumped by `~/monofonic-ngenic`
