@@ -146,6 +146,16 @@ before the par2 change was committed.
 **Production 1500^3 run (job 9153945, 2026-12-03):** `/flare/Abacus/helenshao/AbacusAurora_MuchoUchuu_N1500`; z = 99 -> 0 in 378 steps,
 30 min on 4 debug-scaling nodes (2 node-hours), exit 0; abacus.par has ZD_WhiteNoiseLayout = "xfast", 100 MapLog nodes. check_box_outputs.sh:
 PASS (11 time slices x 8 files, MapLogs at z = 0, all 96 checksums match); 30 GB subsamples, 7 GB MapLogs; no MapLog-length overflow.
+With the plain 100-node MapLog union it recorded 79 MapLog epochs and 11 time slices; 10 nodes were lost (two in one step), among them
+the MuchoUchuu snapshots 7.026 and 2.165.
+
+**Production 1500^3 run v2 (job 9160691, 2026-12-04; the current setup):** `/flare/Abacus/helenshao/AbacusAurora_MuchoUchuu_N1500_v2`,
+launched from `~/InitialConditions/AbacusAurora-run-mu1500v2` at 06dda43 (the committed production par2, "xfast" in the par2 itself, pruned
+84-node MapLog, usual 11 slices; only SimName set by `untracked/AbacusAurora_MuchoUchuu_N1500_v2.par2`), code 25e7b5d9. z = 99 -> 0 in
+378 steps, 29 min on 4 debug-scaling nodes, exit 0. check_box_outputs.sh: PASS (11 slices x 8 files, all 96 checksums match); 30 GB
+subsamples, 6.9 GB MapLogs. MapLog epochs (from LastMapLogRedshift in every step state): 75 nodes recorded, 8 at a time slice, and z = 0
+by the final-redshift MapLog (step 377, DoMapLogTimeSlice = 1): **all 84 nodes, and so all 50 MuchoUchuu snapshots, have their own epoch**;
+87 epochs per MAP log in total.
 
 Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
 `output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
