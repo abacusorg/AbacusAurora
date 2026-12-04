@@ -1,7 +1,7 @@
 # Uchuu-matched box: cosmology, linear input and setup
 
-Provenance of the AbacusAurora run matched to Uchuu (2 Gpc/h). DRAFT 2026-12-03: the white noise needs Uchuu's 2LPTic seed.
-Items marked **TBD** are not yet known.
+Provenance of the AbacusAurora run matched to Uchuu (2 Gpc/h). DRAFT 2026-12-03, updated 2026-12-04 with Uchuu's 2LPTic parameter file
+(`param_uchuu2000_planck2016`, from the Uchuu team). Items marked **TBD** are not yet known.
 
 ## 1. What Uchuu did
 
@@ -11,13 +11,14 @@ Sources: Ishiyama et al. 2021, MNRAS 506, 4210 (arXiv:2007.14720), section 2; ht
 | --- | --- |
 | box, particles | 2000 Mpc/h, 12800^3 (particle mass 3.27e8 Msun/h), softening 4.27 kpc/h |
 | N-body code | GreeM |
-| IC code | **parallel 2LPTic** ("we used the parallel 2LPTic code", http://cosmo.nyu.edu/roman/2LPT/) |
+| IC code | **parallel 2LPTic** ("we used the parallel 2LPTic code", http://cosmo.nyu.edu/roman/2LPT/), "modified substantially" by the Uchuu team to generate the large ICs; they are not sure the modified and original codes give the same phases |
 | starting redshift, LPT order | z_init = 127, 2LPT |
 | transfer function | CAMB (online version); the linear P(k) is published (section 3) |
-| random seed | **TBD** (not published; asked of the Uchuu team 2026-12-03) |
-| IC FFT mesh | **TBD** (not published) |
-| IC particle load (grid or glass) | **TBD** |
-| was the P(k) table renormalised to Sigma8 by 2LPTic? | **TBD** (2LPTic's usual behaviour; see section 3) |
+| random seed | **89048** (`Seed`, param_uchuu2000_planck2016) |
+| IC FFT mesh | `Nmesh` = `Nsample` = **12800**; `SphereMode 0` (the full cube of modes, \|k_i\| < k_Nyquist) |
+| IC particle load | `GlassFile glass1_le` with `GlassTileFac 12800`: a one-particle glass tiled 12800 times, i.e. a regular grid |
+| normalisation | `WhichTransfer 2`: CAMB transfer function `camb_planck2016_tf_z0.dat` (z = 0) with `PrimordialIndex 0.9667`, **renormalised to `Sigma8 0.8159`** by 2LPTic ("program normalizes") |
+| 2LPTic cosmology | `Omega 0.3089`, `OmegaLambda 0.6911`, `OmegaBaryon 0.048663` (the website lists 0.0486), `HubbleParam 0.6774`, `Redshift 127` |
 | snapshots | 50, z = 13.96 ... 0: `Uchuu_snapshot_redshift_scalefactor.txt` (https://www.skiesanduniverses.org/resources/Uchuu_snapshot_redshift_scalefactor.txt) |
 | public IC particles | a 0.5% subsample of the ICs (Data Release 1, `snapdir_000`, Gadget-2 format, ~1e10 particles, 320 GB) |
 
@@ -38,8 +39,10 @@ No CLASS run (so no CLASS-version question): we use Uchuu's own CAMB spectrum, a
 
 - `linear_pk.txt`: Uchuu's CAMB linear matter power spectrum at z = 0 (`camb_uchuu_matterpower_z0.dat` from the Uchuu page; identical
   apart from a final newline). Columns k [h/Mpc], P [(Mpc/h)^3]; 887 rows, k = 1e-4 .. 4962.5 h/Mpc; peak at k = 0.0164 h/Mpc.
-- Its own sigma_8 (top hat, R = 8 Mpc/h, trapezoid in ln k over the table) is **0.815697**, not 0.8159 (-2.5e-4). 2LPTic, like N-GenIC,
-  normally renormalises the input table to its Sigma8 parameter, so by default the spectrum Abacus reads is rescaled to sigma_8 = 0.8159.
+- Its own sigma_8 (top hat, R = 8 Mpc/h, trapezoid in ln k over the table) is **0.815697**, not 0.8159 (-2.5e-4). Uchuu's 2LPTic did not
+  use this table: it used the CAMB transfer function `camb_planck2016_tf_z0.dat` x k^0.9667 and renormalised it to `Sigma8 = 0.8159`
+  (parameter file). So the spectrum Abacus reads is this table's shape rescaled to sigma_8 = 0.8159 (assumes the published table and
+  that transfer file have the same shape; the transfer file itself is TBD).
 - `Uchuu_power_z0` (what Abacus reads): `make_uchuu_power.py` = linear_pk.txt x 1.00049900 (sigma_8 = 0.8159). Set `RESCALE = False` in the
   script to use the table as published, if Uchuu's 2LPTic parameter file shows it was not renormalised (0.05% in power).
 - `cosm.def` (hand-written; make_cosm_def.py does not apply): H0 = 67.74, Omega_M = 0.3089, Omega_Smooth = 0, Omega_DE = 0.6911,
@@ -54,24 +57,25 @@ No CLASS run (so no CLASS-version question): we use Uchuu's own CAMB spectrum, a
 | resolution class | **Large** (interparticle spacing 0.667 Mpc/h): `LargeTemplate.par2`, softening = spacing/30 = 0.0222 Mpc/h, TimeStepAccel 0.5, Map_AccretionLookahead 1, Large MAP tuning |
 | decomposition | 16 capacity nodes x 2 ranks = 8 x 4 (NumZRanks = 4): ~84 slabs per x-rank, ~169 cells per z-column, 1.7e9 particles/node |
 | ICs | embedded Zeldovich-MPI with PLT at InitialRedshift = 99 (base.def), from Uchuu's white noise (TBD) and `Uchuu_power_z0` |
-| outputs | MapLog = AbacusAurora's 51 + Uchuu's 50 snapshot redshifts (99 nodes); the usual 11 subsample slices; no light cones; FinalRedshift 0 |
+| outputs | MapLog = AbacusAurora's 51 + Uchuu's 50 snapshot redshifts, minus 15 AbacusAurora nodes within one time step of an Uchuu snapshot (84 nodes; `Simulations/MuchoUchuu/prune_maplog.py`); the usual 11 subsample slices; no light cones; FinalRedshift 0 |
 | cost | ~15 node-hours (~2e9 particles/node-hour at Large res), ~1 h on 16 capacity nodes |
 | code | abacus aurora 25e7b5d9 or later (ZD_WhiteNoise keys) |
 
 ## 5. White noise (TBD)
 
-2LPTic draws its Fourier modes with N-GenIC's scheme (GSL ranlxd1, a seed table over (k_x, k_y) columns, random phase and Rayleigh
+With seed 89048 (parameter file). The original 2LPTic draws its Fourier modes with N-GenIC's scheme (GSL ranlxd1, a seed table over (k_x, k_y) columns, random phase and Rayleigh
 amplitude). monofonIC's `NGENIC` generator is written to reproduce it, so with Uchuu's seed the noise can be dumped by `~/monofonic-ngenic`
 (`[random] generator = NGENIC`, `seed = <Uchuu's>`, `k_space_slab_dir`, `k_space_slabs_only = yes`), as for MuchoUchuu. N-GenIC modes are the
 same for any mesh size, so Uchuu's exact mesh matters only for the high-k cutoff. To check before running: that monofonIC's NGENIC matches
-2LPTic's conventions (sign, axis order, mode set), against the public 0.5% IC subsample. Until the noise exists, `Simulations/Uchuu/Uchuu.par2`
+2LPTic's conventions (sign, axis order, mode set) AND that the Uchuu team's modified 2LPTic kept the original's random numbers (they
+are not sure), against the public 0.5% IC subsample. If it did not, the phases need their modified code. Until the noise exists, `Simulations/Uchuu/Uchuu.par2`
 points `ZD_WhiteNoise` at a directory that does not exist, so a run stops at setup instead of silently using random phases from ZD_Seed.
 
 ## 6. Files
 
 | what | where |
 | --- | --- |
-| Uchuu inputs | `Cosmologies/Uchuu_cosm/`: `linear_pk.txt`, `Planck15_Table4.png`, `Uchuu_snapshot_redshift_scalefactor.txt` |
+| Uchuu inputs | `Cosmologies/Uchuu_cosm/`: `linear_pk.txt`, `Planck15_Table4.png`, `Uchuu_snapshot_redshift_scalefactor.txt`, `param_uchuu2000_planck2016` (their 2LPTic parameter file) |
 | spectrum Abacus reads, script | `Cosmologies/Uchuu_cosm/Uchuu_power_z0`, `make_uchuu_power.py` |
 | cosmology for Abacus | `Cosmologies/Uchuu_cosm/cosm.def` |
 | sims | `Simulations/Uchuu/` (`Uchuu_N3000.def`, `Uchuu.par2`, `boxes/AbacusAurora_Uchuu_N3000.par2`) |
