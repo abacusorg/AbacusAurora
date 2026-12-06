@@ -1,22 +1,23 @@
-# Shared template for the Uchuu-matched box (2 Gpc/h, Planck 2015, Uchuu's phases). DRAFT 2026-12-03: the phases need Uchuu's 2LPTic seed.
+# Shared template for the Uchuu-matched box (2 Gpc/h, Planck 2015, Uchuu's phases: 2LPTic seed 89048).
 # Each per-box par2 (boxes/) includes, in this order (as the FLAMINGO and MuchoUchuu boxes):
 #   ../Uchuu_N<NP>.def                 the resolution: site file, BoxSize, base.def, the resolution-class template, NP, CPD, NumZRanks
 #   ../Uchuu.par2                      this file: everything shared (phases, outputs, checkpoints); it overrides the template's outputs
 #   ../../../Cosmologies/Uchuu_cosm/cosm.def   the cosmology (Planck 2015; Uchuu's own CAMB P(k) at z = 0, rescaled to sigma_8 = 0.8159)
 # Resolution ("Considerations for Aurora.md"): Uchuu_N3000.def = Large class (3000/675, IPS 0.667 Mpc/h, LargeTemplate.par2), ~15 node-hours.
 # Their setup (Ishiyama et al. 2021, arXiv:2007.14720, sec. 2): 12800^3 in 2000 Mpc/h, parallel 2LPTic at z = 127, CAMB transfer function,
-# GreeM. Ours: their linear P(k) and (once known) their white noise, with our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift
+# GreeM. Ours: their linear P(k) and their white noise (seed 89048), with our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift
 # and the other IC parameters from ../base.def). Provenance: Cosmologies/Uchuu_cosm/UCHUU_MATCHING.md.
 # Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
 
 # Custom parameters (BoxSize, NP, CPD and NumZRanks are set in Uchuu_N<NP>.def)
 LogVerbosity = -1
 
-# Uchuu's phases: NOT YET AVAILABLE. Uchuu's ICs used 2LPTic's N-GenIC random numbers; with their seed, the noise will be dumped by
-# ~/monofonic-ngenic (generator NGENIC) as k-space slabs, like MuchoUchuu's. The directory below does not exist yet, so a run stops at
-# setup (Zeldovich-MPI checks that the first slab exists) instead of silently drawing random phases from ZD_Seed. Set the real path
-# (and check ZD_WhiteNoiseLayout against their IC particles) before running.
-ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/uchuu_ngenic_SEED_TBD/noise/output_k_space_slab"
+# Uchuu's phases: their 2LPTic Seed 89048 (param_uchuu2000_planck2016), as N-GenIC random numbers, dumped by ~/monofonic-ngenic
+# (generator NGENIC, commit 2de3faa) as GridRes 4096 k-space slabs (N-GenIC modes are nested in Nmesh, so these are Uchuu's 12800^3
+# modes for |k| < 2048 k_f). Public 2LPTic uses N-GenIC's RNG (ranlxd1 seed table); not yet checked against Uchuu's IC particles
+# (Paco's 2LPTic is modified). IC test (z = 99 -> 24, job 9165146): particles = this noise x sqrt(Uchuu_power_z0) mode by mode,
+# r = 0.9999 and b^2 = 1.000 +- 0.3% at k < 0.05 h/Mpc, frame particle (x,y,z) <- noise (z,y,x) as expected for zfast.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/uchuu_ngenic_seed89048_N4096/noise/output_k_space_slab"
 ZD_WhiteNoiseLayout = "zfast"
 ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
 ZD_CornerModes = 1          # keep |k| >= N/2 cube corners (to be checked against 2LPTic's mode set)
