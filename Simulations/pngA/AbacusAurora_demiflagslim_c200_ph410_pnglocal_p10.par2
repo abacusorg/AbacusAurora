@@ -1,8 +1,7 @@
 SimName = "AbacusAurora_demiflagslim_c200_ph410_pnglocal_p10"
 # Local f_NL = +10 partner of the Gaussian Demiflag box (flagA/AbacusAurora_demiflag_c200_ph410.par2):
-# same cosmology (cosm200), box, NP and ZD_Seed = 3843, so the Gaussian part of the white noise has
-# the same phases. Uses the Slim outputs (AuroraDemiflagSlim.par2: identical ICs and dynamics, fewer
-# light-cone outputs).
+# same cosmology (cosm200), box, NP and ZD_Seed = 3843 (ph410). 
+# Uses the Slim outputs (AuroraDemiflagSlim.par2: identical ICs, fewer LC outputs).
 
 #include "../AuroraDemiflagSlim.par2"
 #include "../PNG.par2"
