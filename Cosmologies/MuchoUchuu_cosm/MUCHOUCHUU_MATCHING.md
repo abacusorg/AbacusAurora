@@ -157,6 +157,22 @@ subsamples, 6.9 GB MapLogs. MapLog epochs (from LastMapLogRedshift in every step
 by the final-redshift MapLog (step 377, DoMapLogTimeSlice = 1): **all 84 nodes, and so all 50 MuchoUchuu snapshots, have their own epoch**;
 87 epochs per MAP log in total.
 
+**Pre-3456^3 tests (2026-12-06):**
+1. **3456^3 IC check** (job 9176284): the committed production N3456 par2 (main c5d6217: Base class, 8 x 4 on 16 debug-scaling nodes,
+   "xfast", c400) run z = 99 -> 24 with all particles, as `/flare/Abacus/helenshao/AbacusAurora_MuchoUchuu_N3456_ICcheck_z24` (223 GB,
+   deletable); 50 steps in 11.9 min (~3 node-hours), exit 0; peak ~165 GiB per rank (~330 GiB per node). Launched from
+   `~/InitialConditions/AbacusAurora-run-mu3456`; analysis `untracked/check_iccheck_z24_N512.{py,txt}` (1/16 of the particles, 512^3 CIC grid,
+   modes up to |k| = 256 per axis, k < 2.8 h/Mpc with the cube corners). Orientation: Abacus (x, y, z) = noise (x, y, z) = monofonIC (x, y, z).
+   vs (A) noise x sqrt(CLASS_power x [D(24)/D(2.5)]^2): r = 1.00000 at k < 0.025, 0.99980 at 0.05-0.1, 0.99887 at 0.1-0.2 h/Mpc; correlated
+   power / linear = 1.0001, 0.9993, 0.9999, 0.9996 in the four shells below k = 0.1 h/Mpc. Above k ~ 0.4 h/Mpc r and the correlated power fall
+   with k/k_Nyquist of the 512^3 analysis grid (grid assignment, aliasing, the 1/16 subsample), as in the 1500^3 check at the same k/k_Nyquist.
+2. **High-k mode set vs monofonIC** (GridRes 512, zstart 24, their ic.conf): the same particles vs (B) monofonIC's own field give r and
+   correlated power equal to (A) shell by shell to <= 1e-4 at every k up to 2.8 h/Mpc, corners included (r = -1, monofonIC's testing
+   `delta` sign), i.e. the noise x sqrt(P) that Zeldovich-MPI builds and monofonIC's field agree mode by mode over the whole 512^3 cube.
+3. **MapLog at Base-class time steps:** with the step history of FLAMINGO D3A 2500^3 (Base class, 1059 steps), every MuchoUchuu snapshot is
+   at least 1.30 steps (z = 13.925; the rest >= 1.8) from any other MapLog node or time slice, so none can share a step. Base steps are 3-4x
+   smaller than Large (dln a ~ 0.0034 / 0.0022 / 0.0044 / 0.0114 at z = 0.1 / 1 / 3 / 10, vs 0.0136 / 0.0073 / 0.0109 / 0.0296).
+
 Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
 `output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
 default written out (the fork looks up its default set as "Planck2018EE+BAO+SN" but names it "Planck2018EE", so unset parameters are
