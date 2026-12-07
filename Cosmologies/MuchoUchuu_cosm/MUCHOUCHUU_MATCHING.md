@@ -186,6 +186,17 @@ Our reconstruction assumes their monofonIC behaves like ours. Asked of Paco (202
 revision, hence the pinned CLASS and whether it predates monofonIC's 2020-08 NGENIC phase sign flip), `input_class_parameters.ini`,
 `input_powerspec.txt`, and a subsampled DM snapshot or a halo catalog to compare phases, orientation and amplitude.
 
+**Received 2026-12-07** (Tomo Ishiyama, for their seed = 53099 run; `seed53099/`): `53099_monofonic.log`, `input_class_parameters.ini`,
+`input_powerspec.txt` (no ic.conf yet), and MPI-Rockstar halo/subhalo catalogs at z = 0 and 1.032 (snapshots 050, 033;
+`/flare/Abacus/helenshao/external/MuchoUchuu_seed53099_rockstar/`, 10.5 + 11.6 GB bz2).
+- Their run: monofonIC built 2024-10-14 (Fujitsu clang, Fugaku-like; git revision not recorded), NGENIC, 4096 MPI tasks, 4096^3 particles
+  on an sc lattice, 3LPT, PLT correction off, Gadget-HDF5 output; same sigma_8 (0.8102, measured 0.809945), D+_start/D+_target =
+  0.0509181/0.360375 (so zstart 24, ztarget 2.5) as our monofonIC run.
+- **Their `input_powerspec.txt` = ours** (`monofonic_check`-style GridRes 512 run with CLASS v3.2): P_dtot(a = 0.04) agrees to <= 2.6e-5 at
+  every k from 1e-4 to 20 h/Mpc (mean ratio 1.000000 +- 3e-6 per decade), so `CLASS_power`, which matches our monofonIC to 2e-5, is their
+  spectrum. Their CLASS parameter names are the v2-era ones (`compute damping scale`, `tol_perturb_integration`), P_k_max 44.6 h/Mpc,
+  z_max_pk 199, YHe 0.245421 (ours 0.245401; their ic.conf has a redeclaration at line 86); none of these matter at that level.
+
 ## 8. History
 
 - 2026-11-30, first version: CLASS v2.9.0 (`~/class_public`) with `muchouchuu_mono.pre`, a copy of `FLAMINGO_cosm/flamingo_prod.pre`

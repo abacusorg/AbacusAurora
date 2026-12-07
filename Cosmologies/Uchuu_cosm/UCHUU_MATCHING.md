@@ -35,16 +35,15 @@ only, so all of Omega_m = 0.3089 is in the particles: in Abacus `Omega_M = 0.308
 
 ## 3. Linear P(k)
 
-No CLASS run (so no CLASS-version question): we use Uchuu's own CAMB spectrum, as for the TNG300 boxes.
+No CLASS run (so no CLASS-version question): we rebuild 2LPTic's own spectrum from its inputs.
 
-- `linear_pk.txt`: Uchuu's CAMB linear matter power spectrum at z = 0 (`camb_uchuu_matterpower_z0.dat` from the Uchuu page; identical
-  apart from a final newline). Columns k [h/Mpc], P [(Mpc/h)^3]; 887 rows, k = 1e-4 .. 4962.5 h/Mpc; peak at k = 0.0164 h/Mpc.
-- Its own sigma_8 (top hat, R = 8 Mpc/h, trapezoid in ln k over the table) is **0.815697**, not 0.8159 (-2.5e-4). Uchuu's 2LPTic did not
-  use this table: it used the CAMB transfer function `camb_planck2016_tf_z0.dat` x k^0.9667 and renormalised it to `Sigma8 = 0.8159`
-  (parameter file). So the spectrum Abacus reads is this table's shape rescaled to sigma_8 = 0.8159 (assumes the published table and
-  that transfer file have the same shape; the transfer file itself is TBD).
-- `Uchuu_power_z0` (what Abacus reads): `make_uchuu_power.py` = linear_pk.txt x 1.00049900 (sigma_8 = 0.8159). Set `RESCALE = False` in the
-  script to use the table as published, if Uchuu's 2LPTic parameter file shows it was not renormalised (0.05% in power).
+- `camb_planck2016_tf_z0.dat`: the CAMB transfer function Uchuu's 2LPTic read (`WhichSpectrum 0`, `WhichTransfer 2`, `FileWithInputTransfer`;
+  sent by Tomo Ishiyama, 2026-12-07). Columns k [h/Mpc], T; 1048 rows, k = 1.04e-5 .. 5050 h/Mpc.
+- `Uchuu_power_z0` (what Abacus reads): `make_uchuu_power.py` = k^0.9667 T^2 (`PrimordialIndex`), normalised to sigma_8 = 0.8159 (`Sigma8`;
+  top hat, R = 8 Mpc/h), as 2LPTic does ("program normalizes").
+- `linear_pk.txt`: the CAMB P(k) table published on the Uchuu page (`camb_uchuu_matterpower_z0.dat`; 887 rows, k = 1e-4 .. 4962.5 h/Mpc,
+  own sigma_8 0.815697). Used until 2026-12-07 (rescaled x 1.000499 to sigma_8 = 0.8159); vs the transfer-file spectrum it is 0.04% higher
+  at 0.3 < k < 10 h/Mpc, 0.2% higher at k < 0.01 and differs by up to +-0.3-0.7% around the BAO (coarser sampling). Kept for reference.
 - `cosm.def` (hand-written; make_cosm_def.py does not apply): H0 = 67.74, Omega_M = 0.3089, Omega_Smooth = 0, Omega_DE = 0.6911,
   `ZD_Pk_filename = "$PAR2_DIR$/Uchuu_power_z0"`, `ZD_Pk_file_redshift = 0`. Abacus scales the table from z = 0 to InitialRedshift with
   its own growth factor (no radiation, scale independent), as 2LPTic scales its z = 0 spectrum to z = 127.
@@ -83,7 +82,7 @@ points `ZD_WhiteNoise` at a directory that does not exist, so a run stops at set
 
 | what | where |
 | --- | --- |
-| Uchuu inputs | `Cosmologies/Uchuu_cosm/`: `linear_pk.txt`, `Planck15_Table4.png`, `Uchuu_snapshot_redshift_scalefactor.txt`, `param_uchuu2000_planck2016` (their 2LPTic parameter file) |
+| Uchuu inputs | `Cosmologies/Uchuu_cosm/`: `linear_pk.txt`, `camb_planck2016_tf_z0.dat`, `Planck15_Table4.png`, `Uchuu_snapshot_redshift_scalefactor.txt`, `param_uchuu2000_planck2016` (their 2LPTic parameter file) |
 | spectrum Abacus reads, script | `Cosmologies/Uchuu_cosm/Uchuu_power_z0`, `make_uchuu_power.py` |
 | cosmology for Abacus | `Cosmologies/Uchuu_cosm/cosm.def` |
 | sims | `Simulations/Uchuu/` (`Uchuu_N3000.def`, `Uchuu.par2`, `boxes/AbacusAurora_Uchuu_N3000.par2`) |
