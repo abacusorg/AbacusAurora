@@ -167,8 +167,10 @@ by the final-redshift MapLog (step 377, DoMapLogTimeSlice = 1): **all 84 nodes, 
    power / linear = 1.0001, 0.9993, 0.9999, 0.9996 in the four shells below k = 0.1 h/Mpc. Above k ~ 0.4 h/Mpc r and the correlated power fall
    with k/k_Nyquist of the 512^3 analysis grid (grid assignment, aliasing, the 1/16 subsample), as in the 1500^3 check at the same k/k_Nyquist.
 2. **High-k mode set vs monofonIC** (GridRes 512, zstart 24, their ic.conf): the same particles vs (B) monofonIC's own field give r and
-   correlated power equal to (A) shell by shell to <= 1e-4 at every k up to 2.8 h/Mpc, corners included (r = -1, monofonIC's testing
-   `delta` sign), i.e. the noise x sqrt(P) that Zeldovich-MPI builds and monofonIC's field agree mode by mode over the whole 512^3 cube.
+   correlated power equal to (A) shell by shell to <= 1e-4 at every k up to 2.8 h/Mpc, corners included. r = -1 there because monofonIC's testing `delta`
+   (= wn x get_amplitude, written also as the generic output's DM_delta) has the opposite sign to the density of its own particles:
+   -div of its displacement field (generic output DM_dx/dy/dz, the displacements added to the lattice) correlates with it at r = -0.99998
+   (same GridRes 512 run, 2026-12-07). So our particles and monofonIC's have the same sign; nothing to flip. I.e. the noise x sqrt(P) that Zeldovich-MPI builds and monofonIC's field agree mode by mode over the whole 512^3 cube.
 3. **MapLog at Base-class time steps:** with the step history of FLAMINGO D3A 2500^3 (Base class, 1059 steps), every MuchoUchuu snapshot is
    at least 1.30 steps (z = 13.925; the rest >= 1.8) from any other MapLog node or time slice, so none can share a step. Base steps are 3-4x
    smaller than Large (dln a ~ 0.0034 / 0.0022 / 0.0044 / 0.0114 at z = 0.1 / 1 / 3 / 10, vs 0.0136 / 0.0073 / 0.0109 / 0.0296).
