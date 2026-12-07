@@ -105,9 +105,9 @@ step); `make_cosm_def.py` (shared by all cosmologies) makes the Abacus parameter
 
 - **DM time slices:** base.def's usual 11 (z = 0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0; subP8/subP64 as in base.def), restated
   in MuchoUchuu.par2 because LargeTemplate.par2 (N1500) replaces them.
-- **MapLog:** AbacusAurora's 51 nodes plus MuchoUchuu's 50 snapshot redshifts, minus the 16 AbacusAurora nodes within one time step of a
-  MuchoUchuu snapshot (`Simulations/MuchoUchuu/prune_maplog.py`): 84 nodes; 87 epochs per MAP log (84 nodes + the 3 time slices at 0.1, 0.3, 2.0 that are not also nodes; FLAMINGO 2500^3: ~117).
-  Whether all 50 MuchoUchuu redshifts are wanted as MapLog epochs is to be confirmed with Daniel.
+- **MapLog:** exactly MuchoUchuu's 50 snapshot redshifts (`Simulations/MuchoUchuu/redshift.txt`, z = 13.925 ... 0), replacing
+  AbacusAurora's 51 nodes (decision 2026-12-07): 61 epochs per MAP log (50 nodes + the 11 time slices; FLAMINGO 2500^3: ~117).
+  The 1500^3 runs used unions: v1 the plain 100-node AbacusAurora + MuchoUchuu union, v2 the pruned 84 (`prune_maplog.py`, below).
 
 Considered and not adopted (2026-12-04; adopted for Uchuu instead, see `../Uchuu_cosm/UCHUU_MATCHING.md`): time slices at all 50 MuchoUchuu
 snapshots, ~0.22 TB for 1500^3 and ~2.7 TB for 3456^3:
