@@ -82,7 +82,13 @@ def make_cosm_def(cosm_dir):
     # Used for external matches whose N-body code treats the neutrinos differently, e.g. abacus_cosm400 (MuchoUchuu):
     #   # cosm.def: Omega_Smooth = 0          neutrinos cluster with the CDM (all of Omega_M is in the particles)
     #   # cosm.def: ZD_Pk_file_redshift = 2.5 CLASS_power is at z = 2.5 (copy the matching z<i>_pk file to CLASS_power)
+    # and for the modified-gravity (mu0) progressions, abacus_cosm310-351 (util/mu0_grid.dat; needs abacus aurora-mg):
+    #   # cosm.def: sigma_8 = 0.818609        normalise the ICs by sigma8_cb(z = 0) instead of CLASS_power's amplitude;
+    #                                         replaces ZD_Pk_file_redshift (which aurora-mg forbids with MG_mu0 != 0)
+    #   # cosm.def: MG_mu0 = 0.1              perturbation force x (1 + mu(a)), mu(a) = MG_mu0 Omega_DE(a)/Omega_DE(1)
     notes = []
+    sigma_8 = None
+    mg_mu0 = None
     for l in ini.read_text().splitlines():
         m = re.match(r'\s*#\s*cosm\.def:\s*(\w+)\s*=\s*(\S+)\s*$', l)
         if not m:
@@ -92,9 +98,18 @@ def make_cosm_def(cosm_dir):
             Omega_Smooth = float(val)
         elif key == 'ZD_Pk_file_redshift':
             pk_redshift = str(float(val))
+        elif key == 'sigma_8':
+            sigma_8 = float(val)
+        elif key == 'MG_mu0':
+            mg_mu0 = float(val)
         else:
-            sys.exit(f"error: {ini}: '# cosm.def:' override of '{key}' is not supported (only Omega_Smooth, ZD_Pk_file_redshift)")
+            sys.exit(f"error: {ini}: '# cosm.def:' override of '{key}' is not supported "
+                     "(only Omega_Smooth, ZD_Pk_file_redshift, sigma_8, MG_mu0)")
         notes.append(f"# {key} set by a '# cosm.def:' line in CLASS.ini")
+    if sigma_8 is not None and any(n.startswith('# ZD_Pk_file_redshift') for n in notes):
+        sys.exit(f"error: {ini}: give sigma_8 or ZD_Pk_file_redshift, not both")
+    if mg_mu0 not in (None, 0.0) and sigma_8 is None:
+        sys.exit(f"error: {ini}: MG_mu0 != 0 needs '# cosm.def: sigma_8 = ...' (aurora-mg forbids ZD_Pk_file_redshift with MG)")
 
     cosm_name = cosm_dir.name  # e.g. abacus_cosm117
     pk = '"$PAR2_DIR$/CLASS_power"'
@@ -123,9 +138,12 @@ def make_cosm_def(cosm_dir):
         f"omega_ncdm = {req('omega_ncdm')}",
         "",
         f"ZD_Pk_filename = {pk}",
-        f"ZD_Pk_file_redshift = {pk_redshift}",
+        (f"sigma_8 = {sigma_8:.6f}   # sigma8_cb at z = 0; Abacus scales it to InitialRedshift with its own growth function"
+         if sigma_8 is not None else f"ZD_Pk_file_redshift = {pk_redshift}"),
         "",
     ]
+    if mg_mu0 is not None:
+        lines[-1:-1] = [f"MG_mu0 = {mg_mu0:g}   # modified gravity: needs abacus aurora-mg (older builds ignore it silently)"]
     if notes:
         lines[-1:-1] = notes
 
