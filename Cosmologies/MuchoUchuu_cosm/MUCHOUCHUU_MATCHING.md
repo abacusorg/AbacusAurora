@@ -180,6 +180,34 @@ Running monofonIC for this check needed three edits to ic.conf, because our buil
 default written out (the fork looks up its default set as "Planck2018EE+BAO+SN" but names it "Planck2018EE", so unset parameters are
 garbage). The edited config is `monofonic_check/mono.conf`; GridRes 128 (the P(k) does not depend on it).
 
+**Halo check against MuchoUchuu's own run (2026-12-07):** MuchoUchuu's seed-53099 realisation (Tomo Ishiyama's MPI-Rockstar catalogs,
+§7) vs our 1500^3 box with the same noise: `AbacusAurora_MuchoUchuu_seed53099_N1500` (job 9179198, committed par2 c551d0d + seed-53099
+`ZD_WhiteNoise` = monofonIC NGENIC seed 53099, GridRes 4096, job 9179191; 380 steps, 28 min on 4 nodes, exit 0). Launched from
+`~/InitialConditions/AbacusAurora-run-mu53099`; analysis `untracked/compare_rockstar.py` -> `untracked/compare_rockstar_z<z>.txt`.
+At z = 0 (their snapshot 050; 4.2e6 hosts > 1e12, 4.5e5 > 1e13 Msun/h; our subP8, every 2nd particle):
+- Orientation: of the 48 axis permutations x reflections of their positions, the identity gives r(k < 0.1) = +0.951, the next best
+  +0.050, so Abacus (x, y, z) = MuchoUchuu (x, y, z), with Rockstar [0, L) = Abacus [-L/2, L/2) + L/2.
+- Their hosts > 1e13 vs our matter: r = 0.968, 0.978, 0.969, 0.945 in the shells 0.006-0.1 h/Mpc, 0.883 at 0.1-0.2, 0.775 at 0.2-0.4,
+  0.662 at 0.4-0.8 (halo stochasticity); bias 1.38-1.42, scale independent.
+- Halo by halo: for their 2000 most massive hosts (4e14-3.1e15 Msun/h), our highest 1.5 Mpc/h-smoothed density peak within 6 Mpc/h is a
+  median 0.99 Mpc/h away (90%: 1.38; the 1024^3 analysis grid has 0.98 Mpc/h cells), vs 5.58 Mpc/h for random points; the peak
+  overdensity ranks with their Mvir at Spearman +0.91. So their monofonIC NGENIC noise = ours (no modified random numbers), and the
+  same sign, orientation and amplitude: the MuchoUchuu phases are reproduced.
+
+At z = 1.032 (their snapshot 033, a = 0.492094; 3.4e6 hosts > 1e12, 2.1e5 > 1e13): orientation identity r(k < 0.1) = +0.938 (next best
++0.054); hosts > 1e13 vs our matter r = 0.954, 0.977, 0.964, 0.931 at 0.006-0.1 h/Mpc, 0.860, 0.760, 0.677 above; bias 2.5-2.8 at
+k < 0.1, rising to 3.4 at 0.2-0.4 and 4.4 at 0.4-0.8 h/Mpc (these halos are rarer peaks at z = 1, so their bias is more scale dependent;
+at z = 0 it is flat); their 2000 most massive hosts (1.1e14-6.6e14) are a median 1.00 Mpc/h from our peak (90%: 1.44) vs 5.58 for random
+points, Spearman +0.84. Same conclusion at both redshifts.
+
+At z = 1.032 (their snapshot 033; 3.4e6 hosts > 1e12, 2.1e5 > 1e13 Msun/h; `untracked/compare_rockstar_z1.032_provisional.txt`; its host
+list, `hosts_033_M1e12.partial`, was written by another process, and our own independent extraction is byte-identical, 3411171 hosts):
+- Orientation: identity r(k < 0.1) = +0.938, next best +0.054.
+- Their hosts > 1e13 vs our matter: r = 0.954, 0.977, 0.964, 0.931 at 0.006-0.1 h/Mpc, 0.860 at 0.1-0.2, 0.760 at 0.2-0.4, 0.677 at
+  0.4-0.8; bias 2.5-2.8 at k < 0.1, rising to 3.0-4.4 above (scale-dependent bias of rarer halos at z = 1).
+- Halo by halo: their 2000 most massive hosts (1.1e14-6.6e14 Msun/h): median offset 1.00 Mpc/h (90%: 1.44) vs 5.58 for random points;
+  Spearman +0.84. Same conclusion as at z = 0.
+
 ## 7. Still to confirm with the MuchoUchuu team
 
 Our reconstruction assumes their monofonIC behaves like ours. Asked of Paco (2026-12-02): their monofonIC log (its first lines give the git
