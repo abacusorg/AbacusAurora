@@ -105,9 +105,9 @@ step); `make_cosm_def.py` (shared by all cosmologies) makes the Abacus parameter
 
 - **DM time slices:** base.def's usual 11 (z = 0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0; subP8/subP64 as in base.def), restated
   in MuchoUchuu.par2 because LargeTemplate.par2 (N1500) replaces them.
-- **MapLog:** AbacusAurora's 51 nodes plus MuchoUchuu's 50 snapshot redshifts, minus the 16 AbacusAurora nodes within one time step of a
-  MuchoUchuu snapshot (`Simulations/MuchoUchuu/prune_maplog.py`): 84 nodes; 87 epochs per MAP log (84 nodes + the 3 time slices at 0.1, 0.3, 2.0 that are not also nodes; FLAMINGO 2500^3: ~117).
-  Whether all 50 MuchoUchuu redshifts are wanted as MapLog epochs is to be confirmed with Daniel.
+- **MapLog:** exactly MuchoUchuu's 50 snapshot redshifts (`Simulations/MuchoUchuu/redshift.txt`, z = 13.925 ... 0), replacing
+  AbacusAurora's 51 nodes (decision 2026-12-07): 61 epochs per MAP log (50 nodes + the 11 time slices; FLAMINGO 2500^3: ~117).
+  The 1500^3 runs used unions: v1 the plain 100-node AbacusAurora + MuchoUchuu union, v2 the pruned 84 (`prune_maplog.py`, below).
 
 Considered and not adopted (2026-12-04; adopted for Uchuu instead, see `../Uchuu_cosm/UCHUU_MATCHING.md`): time slices at all 50 MuchoUchuu
 snapshots, ~0.22 TB for 1500^3 and ~2.7 TB for 3456^3:
@@ -157,16 +157,73 @@ subsamples, 6.9 GB MapLogs. MapLog epochs (from LastMapLogRedshift in every step
 by the final-redshift MapLog (step 377, DoMapLogTimeSlice = 1): **all 84 nodes, and so all 50 MuchoUchuu snapshots, have their own epoch**;
 87 epochs per MAP log in total.
 
+**Pre-3456^3 tests (2026-12-06):**
+1. **3456^3 IC check** (job 9176284): the committed production N3456 par2 (main c5d6217: Base class, 8 x 4 on 16 debug-scaling nodes,
+   "xfast", c400) run z = 99 -> 24 with all particles, as `/flare/Abacus/helenshao/AbacusAurora_MuchoUchuu_N3456_ICcheck_z24` (223 GB,
+   deletable); 50 steps in 11.9 min (~3 node-hours), exit 0; peak ~165 GiB per rank (~330 GiB per node). Launched from
+   `~/InitialConditions/AbacusAurora-run-mu3456`; analysis `untracked/check_iccheck_z24_N512.{py,txt}` (1/16 of the particles, 512^3 CIC grid,
+   modes up to |k| = 256 per axis, k < 2.8 h/Mpc with the cube corners). Orientation: Abacus (x, y, z) = noise (x, y, z) = monofonIC (x, y, z).
+   vs (A) noise x sqrt(CLASS_power x [D(24)/D(2.5)]^2): r = 1.00000 at k < 0.025, 0.99980 at 0.05-0.1, 0.99887 at 0.1-0.2 h/Mpc; correlated
+   power / linear = 1.0001, 0.9993, 0.9999, 0.9996 in the four shells below k = 0.1 h/Mpc. Above k ~ 0.4 h/Mpc r and the correlated power fall
+   with k/k_Nyquist of the 512^3 analysis grid (grid assignment, aliasing, the 1/16 subsample), as in the 1500^3 check at the same k/k_Nyquist.
+2. **High-k mode set vs monofonIC** (GridRes 512, zstart 24, their ic.conf): the same particles vs (B) monofonIC's own field give r and
+   correlated power equal to (A) shell by shell to <= 1e-4 at every k up to 2.8 h/Mpc, corners included. r = -1 there because monofonIC's testing `delta`
+   (= wn x get_amplitude, written also as the generic output's DM_delta) has the opposite sign to the density of its own particles:
+   -div of its displacement field (generic output DM_dx/dy/dz, the displacements added to the lattice) correlates with it at r = -0.99998
+   (same GridRes 512 run, 2026-12-07). So our particles and monofonIC's have the same sign; nothing to flip. I.e. the noise x sqrt(P) that Zeldovich-MPI builds and monofonIC's field agree mode by mode over the whole 512^3 cube.
+3. **MapLog at Base-class time steps:** with the step history of FLAMINGO D3A 2500^3 (Base class, 1059 steps), every MuchoUchuu snapshot is
+   at least 1.30 steps (z = 13.925; the rest >= 1.8) from any other MapLog node or time slice, so none can share a step. Base steps are 3-4x
+   smaller than Large (dln a ~ 0.0034 / 0.0022 / 0.0044 / 0.0114 at z = 0.1 / 1 / 3 / 10, vs 0.0136 / 0.0073 / 0.0109 / 0.0296).
+
 Running monofonIC for this check needed three edits to ic.conf, because our build is Willem Elbers's fork (`wullm/monofonic`,
 `output_k_space_slabs` 2de3faa): Omega_c instead of Omega_m (the fork ignores Omega_m), Omega_L removed (the fork rejects it), and every
 default written out (the fork looks up its default set as "Planck2018EE+BAO+SN" but names it "Planck2018EE", so unset parameters are
 garbage). The edited config is `monofonic_check/mono.conf`; GridRes 128 (the P(k) does not depend on it).
+
+**Halo check against MuchoUchuu's own run (2026-12-07):** MuchoUchuu's seed-53099 realisation (Tomo Ishiyama's MPI-Rockstar catalogs,
+§7) vs our 1500^3 box with the same noise: `AbacusAurora_MuchoUchuu_seed53099_N1500` (job 9179198, committed par2 c551d0d + seed-53099
+`ZD_WhiteNoise` = monofonIC NGENIC seed 53099, GridRes 4096, job 9179191; 380 steps, 28 min on 4 nodes, exit 0). Launched from
+`~/InitialConditions/AbacusAurora-run-mu53099`; analysis `untracked/compare_rockstar.py` -> `untracked/compare_rockstar_z<z>.txt`.
+At z = 0 (their snapshot 050; 4.2e6 hosts > 1e12, 4.5e5 > 1e13 Msun/h; our subP8, every 2nd particle):
+- Orientation: of the 48 axis permutations x reflections of their positions, the identity gives r(k < 0.1) = +0.951, the next best
+  +0.050, so Abacus (x, y, z) = MuchoUchuu (x, y, z), with Rockstar [0, L) = Abacus [-L/2, L/2) + L/2.
+- Their hosts > 1e13 vs our matter: r = 0.968, 0.978, 0.969, 0.945 in the shells 0.006-0.1 h/Mpc, 0.883 at 0.1-0.2, 0.775 at 0.2-0.4,
+  0.662 at 0.4-0.8 (halo stochasticity); bias 1.38-1.42, scale independent.
+- Halo by halo: for their 2000 most massive hosts (4e14-3.1e15 Msun/h), our highest 1.5 Mpc/h-smoothed density peak within 6 Mpc/h is a
+  median 0.99 Mpc/h away (90%: 1.38; the 1024^3 analysis grid has 0.98 Mpc/h cells), vs 5.58 Mpc/h for random points; the peak
+  overdensity ranks with their Mvir at Spearman +0.91. So their monofonIC NGENIC noise = ours (no modified random numbers), and the
+  same sign, orientation and amplitude: the MuchoUchuu phases are reproduced.
+
+At z = 1.032 (their snapshot 033, a = 0.492094; 3.4e6 hosts > 1e12, 2.1e5 > 1e13): orientation identity r(k < 0.1) = +0.938 (next best
++0.054); hosts > 1e13 vs our matter r = 0.954, 0.977, 0.964, 0.931 at 0.006-0.1 h/Mpc, 0.860, 0.760, 0.677 above; bias 2.5-2.8 at
+k < 0.1, rising to 3.4 at 0.2-0.4 and 4.4 at 0.4-0.8 h/Mpc (these halos are rarer peaks at z = 1, so their bias is more scale dependent;
+at z = 0 it is flat); their 2000 most massive hosts (1.1e14-6.6e14) are a median 1.00 Mpc/h from our peak (90%: 1.44) vs 5.58 for random
+points, Spearman +0.84. Same conclusion at both redshifts.
+
+At z = 1.032 (their snapshot 033; 3.4e6 hosts > 1e12, 2.1e5 > 1e13 Msun/h; `untracked/compare_rockstar_z1.032_provisional.txt`; its host
+list, `hosts_033_M1e12.partial`, was written by another process, and our own independent extraction is byte-identical, 3411171 hosts):
+- Orientation: identity r(k < 0.1) = +0.938, next best +0.054.
+- Their hosts > 1e13 vs our matter: r = 0.954, 0.977, 0.964, 0.931 at 0.006-0.1 h/Mpc, 0.860 at 0.1-0.2, 0.760 at 0.2-0.4, 0.677 at
+  0.4-0.8; bias 2.5-2.8 at k < 0.1, rising to 3.0-4.4 above (scale-dependent bias of rarer halos at z = 1).
+- Halo by halo: their 2000 most massive hosts (1.1e14-6.6e14 Msun/h): median offset 1.00 Mpc/h (90%: 1.44) vs 5.58 for random points;
+  Spearman +0.84. Same conclusion as at z = 0.
 
 ## 7. Still to confirm with the MuchoUchuu team
 
 Our reconstruction assumes their monofonIC behaves like ours. Asked of Paco (2026-12-02): their monofonIC log (its first lines give the git
 revision, hence the pinned CLASS and whether it predates monofonIC's 2020-08 NGENIC phase sign flip), `input_class_parameters.ini`,
 `input_powerspec.txt`, and a subsampled DM snapshot or a halo catalog to compare phases, orientation and amplitude.
+
+**Received 2026-12-07** (Tomo Ishiyama, for their seed = 53099 run; `seed53099/`): `53099_monofonic.log`, `input_class_parameters.ini`,
+`input_powerspec.txt` (no ic.conf yet), and MPI-Rockstar halo/subhalo catalogs at z = 0 and 1.032 (snapshots 050, 033;
+`/flare/Abacus/helenshao/external/MuchoUchuu_seed53099_rockstar/`, 10.5 + 11.6 GB bz2).
+- Their run: monofonIC built 2024-10-14 (Fujitsu clang, Fugaku-like; git revision not recorded), NGENIC, 4096 MPI tasks, 4096^3 particles
+  on an sc lattice, 3LPT, PLT correction off, Gadget-HDF5 output; same sigma_8 (0.8102, measured 0.809945), D+_start/D+_target =
+  0.0509181/0.360375 (so zstart 24, ztarget 2.5) as our monofonIC run.
+- **Their `input_powerspec.txt` = ours** (`monofonic_check`-style GridRes 512 run with CLASS v3.2): P_dtot(a = 0.04) agrees to <= 2.6e-5 at
+  every k from 1e-4 to 20 h/Mpc (mean ratio 1.000000 +- 3e-6 per decade), so `CLASS_power`, which matches our monofonIC to 2e-5, is their
+  spectrum. Their CLASS parameter names are the v2-era ones (`compute damping scale`, `tol_perturb_integration`), P_k_max 44.6 h/Mpc,
+  z_max_pk 199, YHe 0.245421 (ours 0.245401; their ic.conf has a redeclaration at line 86); none of these matter at that level.
 
 ## 8. History
 

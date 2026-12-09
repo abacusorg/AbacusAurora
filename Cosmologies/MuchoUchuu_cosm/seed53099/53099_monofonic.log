@@ -1,0 +1,94 @@
+ [0m
+ The unigrid version of MUSIC-2         .8888b                   dP  a88888b. 
+                                        88   "                   88 d8'   `88 
+  88d8b.d8b. .d8888b. 88d888b. .d8888b. 88aaa  .d8888b. 88d888b. 88 88        
+  88'`88'`88 88'  `88 88'  `88 88'  `88 88     88'  `88 88'  `88 88 88        
+  88  88  88 88.  .88 88    88 88.  .88 88     88.  .88 88    88 88 Y8.   .88 
+  dP  dP  dP `88888P' dP    dP `88888P' dP     `88888P' dP    dP dP  Y88888P' 
+
+[0m [0mVersion: git rev.: N/A, tag: N/A, branch: N/A
+[0m [0mThis RelWithDebInfo build was compiled at 18:54:01 on Oct 14 2024
+[0m [0mCompiled with GNU C++ version 4.2.1 Compatible Fujitsu Clang 7.1.0
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mCompile time options : 
+[0m [0m                       Precision : double
+[0m [0m                    Convolutions : Orszag3/2
+[0m [0m                             PLT : PLT corr. off
+[0m [0m-------------------------------------------------------------------------------
+[0m[33mWarning : Redeclaration overwrites previous value in ic.conf:86
+[0m [0mCPU vendor string                : 
+[0m [0mAvailable HW threads / task      : 50 (12 used)
+[0m [0mTotal system memory (phys)       : 32572 Mb
+[0m [0mUsed system memory (phys)        : Max: 2465 Mb, Min: 1526 Mb
+[0m [0mAvailable system memory (phys)   : Max: 31045 Mb, Min: 30106 Mb
+[0m [0mMPI is enabled                   : yes (4096 tasks)
+[0m [0mMPI supports multi-threading     : no
+[0m [0mOS/Kernel version                : Linux version 4.18 build 553
+[0m [0mFFTW version                     : fftw-3.3.10-sve
+[0m [0mFFTW supports multi-threading    : no
+[0m [0mFFTW mode                        : FFTW_ESTIMATE
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mRandom number generator plugin   : NGENIC
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mCosmological parameters are: 
+[0m [0m h        = 0.6766          sigma_8  = 0.8102          n_s     = 0.9665          
+[0m [0m Omega_c  = 0.260718        Omega_b  = 0.048975        Omega_m = 0.3111          
+[0m [0m Omega_r  = 0               Omega_nu = 0.00140718      ∑m_nu   = 0.06eV
+[0m [0m Omega_DE = 0.6889          w_0      = -1              w_a     = 0               
+[0m [0mLinear growth factors: D+_target = 0.360375, D+_start = 0.0509181
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mTransfer function plugin         : CLASS
+[0m [0mCLASS: Using sigma8_ =0.8102 to normalise the transfer function.
+[0m [0mComputing transfer function via ClassEngine...
+[0m [0mCLASS took 202.785 s.
+[0m [0mCLASS table contains k = 1.04344e-05 to 45.5478 h Mpc-1.
+[0m [0mMeasured sigma_8 for given PS normalisation is 0.809945
+[0m [0mTF supports distinct CDM+baryons : yes
+[0m [0mTF minimum wave number           : 1.04344e-05 h/Mpc
+[0m [0mTF maximum wave number           : 45.5478 h/Mpc
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mOutput plugin                    : gadget_hdf5
+[0m [0mGadget2Compatibility             : no
+[0m [0mUsing sc lattice for particle load.
+[0m [0mFixing of complex mode amplitudes is disabled
+[0m [0mInversion of the phase field is disabled
+[0m [0mBaryon ICs are disabled
+[0m [0mBaryon linear relative velocity mode is disabled
+[0m [0mWrote power spectrum at a=0.04 to file 'input_powerspec.txt'
+[0m [0mWrote input transfer functions at a=0.04 to file 'input_transfer.txt'
+[0m [0m                                               mem high:       36 MBytes / task
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mGenerating white noise field....
+[0m [0m-------------------------------------------------------------------------------
+[0m [0m
+>>> Generating LPT fields.... <<<
+
+[0m [0m>> Computing phi(1) term.......................................................
+[0m [0m                                                               took :  4.03884s
+[0m [0m>> Computing phi(2) term.......................................................
+[0m [0m                                                               took :  170.723s
+[0m [0m>> Computing phi(3a) term......................................................
+[0m [0m                                                               took :  338.612s
+[0m [0m>> Computing phi(3b) term..............................................
+[0m [0m                                                               took :  204.841s
+[0m [0m>> Computing A(3) term.................................................
+[0m [0m                                                               took :  409.237s
+[0m [0m-------------------------------------------------------------------------------
+[0m
+[0m [0m>>> Computing ICs for species 'Dark matter' <<<
+
+[0m [0mCreated Particles [0] : 68719476736
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mWrote Gadget-HDF5 file(s) to IC/ics_gadget.0.hdf5
+[0m [0mYou can use the following values in param.txt:
+[0m [0mOmega0       0.3111
+[0m [0mOmegaLambda  0.6889
+[0m [0mOmegaBaryon  0.048975
+[0m [0mHubbleParam  0.6766
+[0m [0mHubble       100.0
+[0m [0mBoxSize      1000
+[0m [0m-------------------------------------------------------------------------------
+[0m [0mPeak memory usage was 36 MBytes / task
+[0m [0mDone. Have a nice day!
+
+[0m
