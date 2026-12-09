@@ -45,11 +45,14 @@ FinalRedshift = 0.0   # (LargeTemplate.par2 sets 0.2997 for PNG; MuchoUchuu runs
 # (The 1500^3 runs v1/v2 used the AbacusAurora+MuchoUchuu union, 100 and 84 nodes; prune_maplog.py built the 84.)
 MapLogRedshifts = [0, 0.022, 0.045, 0.093, 0.142, 0.194, 0.248, 0.304, 0.364, 0.425, 0.49, 0.557, 0.628, 0.702, 0.779, 0.859, 0.944, 1.032, 1.124, 1.22, 1.321, 1.425, 1.535, 1.65, 1.771, 1.896, 2.028, 2.165, 2.308, 2.458, 2.614, 2.778, 2.949, 3.127, 3.314, 3.61, 3.929, 4.266, 4.627, 5.15, 5.72, 6.342, 7.026, 7.764, 8.579, 9.471, 10.442, 11.5, 12.661, 13.925]
 
-# DM timeslice subsamples: the usual 11 of base.def (2026-12-04 decision), set again here because LargeTemplate.par2 (N1500) replaces them
-# with its 6 PNG ones, plus subP8 at MuchoUchuu snapshots 050 (z = 0) and 033 (z = 1.032), the redshifts of the MuchoUchuu Rockstar
-# catalogs (2026-12-07), for halo-by-halo comparisons. Both are also MapLog nodes, so they add no MapLog epoch. No HBT or Rockstar planned.
-TimeSliceRedshifts_Subsample = [0.0, 0.1, 0.3, 0.5, 0.8, 1.032, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0]
-TimeSliceRedshifts_Samplers = [ "subP8", "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
+# DM timeslice subsamples: the union of the usual 11 of base.def (2026-12-04 decision; set again here because LargeTemplate.par2 (N1500)
+# replaces them with its 6 PNG ones) and all 50 MuchoUchuu snapshot redshifts (redshift.txt; 2026-12-09 decision) = 61 slices. Samplers:
+# the usual ones keep theirs; the 48 MuchoUchuu-only ones are subP8 at z <= 3 and subP64 at z > 3. The MuchoUchuu ones are all MapLog
+# nodes, so the MapLog still has 61 epochs. Listed in DEcreasing z: plan_timestep.cpp takes the FIRST listed slice inside the next step,
+# so with increasing z a close pair in one step (0.093/0.1, 0.304/0.3, 2.028/2.0 at 1500^3) would skip the higher-z one.
+# Subsample volume ~ 39 x 4.6 GB + 22 x 0.6 GB = 0.19 TB at 1500^3; x 12.2 = 2.3 TB at 3456^3. No HBT or Rockstar planned.
+TimeSliceRedshifts_Subsample = [13.925, 12.661, 11.5, 10.442, 9.471, 8.579, 7.764, 7.026, 6.342, 5.72, 5.15, 4.627, 4.266, 4, 3.929, 3.61, 3.5, 3.314, 3.127, 3, 2.949, 2.778, 2.614, 2.458, 2.35, 2.308, 2.165, 2.028, 2, 1.896, 1.771, 1.65, 1.535, 1.425, 1.4, 1.321, 1.22, 1.124, 1.1, 1.032, 0.944, 0.859, 0.8, 0.779, 0.702, 0.628, 0.557, 0.5, 0.49, 0.425, 0.364, 0.304, 0.3, 0.248, 0.194, 0.142, 0.1, 0.093, 0.045, 0.022, 0.0]
+TimeSliceRedshifts_Samplers = [ "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8" ]
 
 SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO boxes
 # SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
