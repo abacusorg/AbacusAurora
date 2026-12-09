@@ -1,0 +1,35 @@
+# These are the parameters for our standard 1.2 Gpc/h boxes, run at high-resolution.
+# This is 720 billion particles, and we expect 3000-4000 node-hrs to z=0.
+# With 2205, we'll use 63 domains in the X direction to give 35 cells/node.
+# And therefore NumZRanks must be even.  
+# If we use NumZRanks=24, we'll have 91.8 cells/column.  That means 756 nodes, which should run in 5-6 hrs.
+
+# Don't forget the cosm.def file and a ZD_Seed
+
+# As this high-res sim is special, we're keeping P8 to z=4 to support fine-scale work.
+# I estimate that will output 3 trillion particles, about 30 TB in that lightcone.
+
+#include "aurora.def"
+#include "base.def"
+#include "HighRes.def"
+
+BoxSize = 1215.
+NP = 8960**3
+CPD = 2205    # 63*35
+NumZRanks = 24     # Recommend 756 nodes = 63*24 ranks for 35 x 91.8 cells per rank
+
+ZD_Seed = 243    # This will be the most common phase
+
+# This version has two lightcones.
+# The first is an octant to z=4, with denser coverage to z=4.
+# The second is a fullsky to z=0.5, with sparse coverage.
+
+LCOrigins = (0.,0.,0., 0., 0., 0.)
+LCIsOctant = [1, 0]
+LCZMax1 = [4.0, 0.]
+LCZMax2 = [4.0, 0.5]
+LCBoxRepeats = 4    
+LCSamplerInner = ["subP8", "subP64"] 
+LCSamplerOuter = ["subP64", "subP64"]
+LCDoHealpix = [1, 1]
+LCHealpixZMax = [4.0, 0.5]
