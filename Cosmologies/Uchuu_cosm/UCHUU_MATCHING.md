@@ -21,6 +21,9 @@ Sources: Ishiyama et al. 2021, MNRAS 506, 4210 (arXiv:2007.14720), section 2; ht
 | 2LPTic cosmology | `Omega 0.3089`, `OmegaLambda 0.6911`, `OmegaBaryon 0.048663` (the website lists 0.0486), `HubbleParam 0.6774`, `Redshift 127` |
 | snapshots | 50, z = 13.96 ... 0: `Uchuu_snapshot_redshift_scalefactor.txt` (https://www.skiesanduniverses.org/resources/Uchuu_snapshot_redshift_scalefactor.txt) |
 | public IC particles | a 0.5% subsample of the ICs (Data Release 1, `snapdir_000`, Gadget-2 format, ~1e10 particles, 320 GB) |
+| IC particle IDs | lattice index (x, y, z) -> ID = Ngrid^2 x + Ngrid y + z, Ngrid = 12800 (Tomo Ishiyama, 2026-12-08); the 0.5% subsample (`U2000_000_samp0p005.gad.{0..199}`, 200 x 1.6 GB) is at https://hpc.imit.chiba-u.jp/~ishiymtm/Uchuu/snapdir_000/, copied to `/flare/Abacus/helenshao/external/Uchuu_snapdir_000/` |
+| 2LPTic random numbers | **modified** by the Uchuu team (Tomo Ishiyama, 2026-12-07); code to come |
+| phase check (2026-12-08) | **FAIL, as expected**: all 1.05e10 snapdir_000 particles (ID -> lattice, offset 0), displacements averaged on a 128^3 Lagrangian grid (`/flare/Abacus/helenshao/external/uchuu_psi_lagr_M128.npy`) vs psi = i k/k^2 x seed-89048 noise x sqrt(P(z = 127)), 48 axis frames: best r(k < 0.05) = 0.05 (median 0.012); the r = 0.3-0.5 in the lowest shell (26 mode components, ~9 independent k) occurs in 17 of 48 frames and is chance. Control (our z = 24 particles vs their noise): r = 0.977, 0.9995 at k = 0.002-0.013. psi rms 0.051 measured vs 0.052 predicted, so the amplitude (P and growth) matches to ~3%. monofonIC's NGENIC plugin reproduces public 2LPTic's RNG line by line, so the difference is in Uchuu's modified generator (or a different seed). `Uchuu.par2` keeps a placeholder ZD_WhiteNoise. |
 
 ## 2. Cosmology
 

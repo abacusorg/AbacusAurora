@@ -200,6 +200,16 @@ k < 0.1, rising to 3.4 at 0.2-0.4 and 4.4 at 0.4-0.8 h/Mpc (these halos are rare
 at z = 0 it is flat); their 2000 most massive hosts (1.1e14-6.6e14) are a median 1.00 Mpc/h from our peak (90%: 1.44) vs 5.58 for random
 points, Spearman +0.84. Same conclusion at both redshifts.
 
+Plots (`AbacusAurora-run-mu53099/untracked/plots/`, scripts `plot_vs_rockstar.py`, `peaks_vs_rockstar.py`):
+- Density peaks of our subP8 matter (Gaussian R = 1 Mpc/h, 0.98 Mpc/h cells; no halo finder), their N most massive hosts vs our N highest
+  peaks: cross r(k < 0.1) = 0.97-0.98 (z = 0) and 0.93-0.97 (z = 1.032) for N = 1e4-2e5; P ours/theirs 0.90-1.12 at k < 0.1 (peak height
+  is not mass); 96-97% of their top 1e3 / 1e4 hosts have one of our top 2e3 / 2e4 peaks within 1.5 Mpc/h (random points: 0%).
+- FoF (b = 0.2 on subP8, mass x 8): their top 2000 hosts are a median 0.23 (z = 0) / 0.18 (z = 1.032) Mpc/h from our nearest FoF halo
+  (93% / 97% within 1 Mpc/h); M_FoF / M200b = +0.023 / +0.050 dex, scatter 0.042 / 0.056 dex. Halo P(k) of the same number of most massive
+  halos: ours/theirs 0.95 (z = 0) / 1.02 (z = 1.032) at k < 0.1; raw (incl. shot noise) 0.94 / 0.97 at k = 0.3-1.3, cross r = 0.90 / 0.88 at
+  k = 1 (`replot_halo_pk.py`). Above k ~ 0.25 the halo clustering is below 1/n, so the shot-subtracted ratio is not meaningful there (it
+  dropped to 0.4 at k = 1 in the first version of the plot); the offset is a selection effect (FoF vs Rockstar masses), not the ICs. Mass function: our FoF 10-15% above their M200b at 1e13-1e14 (FoF vs SO).
+
 At z = 1.032 (their snapshot 033; 3.4e6 hosts > 1e12, 2.1e5 > 1e13 Msun/h; `untracked/compare_rockstar_z1.032_provisional.txt`; its host
 list, `hosts_033_M1e12.partial`, was written by another process, and our own independent extraction is byte-identical, 3411171 hosts):
 - Orientation: identity r(k < 0.1) = +0.938, next best +0.054.
@@ -215,7 +225,7 @@ revision, hence the pinned CLASS and whether it predates monofonIC's 2020-08 NGE
 `input_powerspec.txt`, and a subsampled DM snapshot or a halo catalog to compare phases, orientation and amplitude.
 
 **Received 2026-12-07** (Tomo Ishiyama, for their seed = 53099 run; `seed53099/`): `53099_monofonic.log`, `input_class_parameters.ini`,
-`input_powerspec.txt` (no ic.conf yet), and MPI-Rockstar halo/subhalo catalogs at z = 0 and 1.032 (snapshots 050, 033;
+`input_powerspec.txt`, `Simulations/MuchoUchuu/ic-53099.conf` (2026-12-08; identical to `ic.conf` except `seed=53099`), and MPI-Rockstar halo/subhalo catalogs at z = 0 and 1.032 (snapshots 050, 033;
 `/flare/Abacus/helenshao/external/MuchoUchuu_seed53099_rockstar/`, 10.5 + 11.6 GB bz2).
 - Their run: monofonIC built 2024-10-14 (Fujitsu clang, Fugaku-like; git revision not recorded), NGENIC, 4096 MPI tasks, 4096^3 particles
   on an sc lattice, 3LPT, PLT correction off, Gadget-HDF5 output; same sigma_8 (0.8102, measured 0.809945), D+_start/D+_target =
