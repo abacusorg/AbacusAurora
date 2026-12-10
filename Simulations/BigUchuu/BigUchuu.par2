@@ -29,7 +29,7 @@ LogVerbosity = -1
 # and their particle (x, y, z) = 2LPTic grid (i, j, k) = their positions in [0, L). Our Abacus positions are in [-L/2, L/2), so
 # theirs = ours + L/2. ZD_WhiteNoiseLayout must be chosen with the writer's slab layout so that Abacus (x, y, z) = 2LPTic (i, j, k).
 ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580/noise/output_k_space_slab"
-ZD_WhiteNoiseLayout = "xfast"   # placeholder: to be set with the mt64 slab writer
+ZD_WhiteNoiseLayout = "xfast"   # Cosmologies/BigUchuu_cosm/mt64_noise/mt64_noise_slabs stores 2LPTic k fastest, like monofonIC; "xfast" maps it to Abacus z (256^3 Uchuu smoke test 9187740: identity frame, r = 0.9998 at the lowest k)
 ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
 ZD_CornerModes = 1          # keep |k| >= N/2 cube corners: 2LPTic's SphereMode 0 keeps the full cube
 
