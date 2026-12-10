@@ -1,0 +1,6 @@
+SimName = "AbacusAurora_demislim_c201_ph410"
+
+#include "../AuroraDemiflagSlim.par2"
+#include "../../Cosmologies/abacus_cosm201/cosm.def"
+
+ZD_Seed = @ZD_Seed@+410-410
