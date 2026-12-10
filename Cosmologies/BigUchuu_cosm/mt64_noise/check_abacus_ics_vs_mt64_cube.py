@@ -2,20 +2,20 @@
 """Mode-by-mode test of an Abacus run's early displacement field against the mt64 white noise predicted independently of the slab files.
 
 Abacus: all particles of one time slice (pid -> lattice (i, j, k) of N^3, positions in [-L/2, L/2)), psi = pos - q, averaged on the M^3
-Lagrangian grid (cell-average window divided out). Prediction: psi(k) = i k/k^2 delta(k), delta(k) = cube(k) sqrt(P(k, z=0) M^6/L^3) D(z)/D(0),
+Lagrangian grid (cell-average window divided out; CHECK_M = N for the full lattice, which avoids the averaging's aliasing). Prediction: psi(k) = i k/k^2 delta(k), delta(k) = cube(k) sqrt(P(k, z=0) M^6/L^3) D(z)/D(0),
 with cube from mt64_noise_cube (cube axes 0, 1, 2 = 2LPTic i, j, k) and P from the cosmology's ZD_Pk_filename. For the best of 48 frames
 (axis permutations x reflections of the cube), per |k| shell: r and the amplitude ratio of the correlated part (b = 1 expected; growth is
 linear LCDM without radiation). Expected: identity frame (Abacus (x, y, z) = 2LPTic (i, j, k)), r -> 1 and b -> 1 at low k.
 
   check_abacus_ics_vs_mt64_cube.py <slice dir> <N> <z> <cube.bin> <H> <power file> <L> <Omega_m>
 """
-import sys, glob, itertools
+import os, sys, glob, itertools
 import numpy as np
 from abacusnbody.data.read_abacus import read_asdf
 
 SL, N, Z, CUBE, H, PK, L, Om = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4], int(sys.argv[5]), sys.argv[6], \
     float(sys.argv[7]), float(sys.argv[8])
-M = 128
+M = int(os.environ.get("CHECK_M", 128))   # Lagrangian grid; CHECK_M = N uses every particle as its own cell (no averaging, no aliasing)
 acc = np.zeros((4, M**3))
 for fn in sorted(glob.glob(f"{SL}/**/*.asdf", recursive=True)):
     t = read_asdf(fn, load=("pos", "pid"))
@@ -30,7 +30,7 @@ for fn in sorted(glob.glob(f"{SL}/**/*.asdf", recursive=True)):
 print(f"Abacus: {acc[3].sum():.0f} particles, min/max per cell {acc[3].min():.0f}/{acc[3].max():.0f}")
 cnt = acc[3].reshape(M, M, M)
 s = np.sinc(np.fft.fftfreq(M, 1.0 / M) / M)
-win = s[:, None, None] * s[None, :, None] * s[None, None, :]
+win = s[:, None, None] * s[None, :, None] * s[None, None, :] if M < N else 1.0
 A = [np.fft.fftn(acc[j].reshape(M, M, M) / cnt) / win for j in range(3)]
 
 n = 2 * H - 1
