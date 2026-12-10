@@ -1,34 +1,37 @@
-# Shared template for the BigUchuu-matched box (4 Gpc/h, the BigUchuu monofonIC phases). DRAFT 2026-12-09: the seed and the light-cone
-# observers are not yet known.
+# Shared template for the BigUchuu-matched box (4 Gpc/h, BigUchuu's 2LPTic phases). DRAFT 2026-12-10: the noise slabs and the light-cone
+# observers do not exist yet.
 # Each per-box par2 (boxes/) includes, in this order (as the MuchoUchuu and FLAMINGO boxes):
 #   ../BigUchuu_N<NP>.def                    the resolution: site file, BoxSize, base.def, NP, CPD, NumZRanks
 #   ../BigUchuu.par2                         this file: everything shared (phases, light cones, checkpoints)
-#   ../../../Cosmologies/abacus_cosm400/cosm.def   the cosmology (MuchoUchuu's; Paco, 2026-12: BigUchuu uses the same cosmology)
-# Their setup (Paco, 2026-12): the same cosmology, IC code and random-number generator as MuchoUchuu, i.e. monofonIC with the NGENIC
-# generator (Simulations/MuchoUchuu/ic.conf), 12800^3 particles in 4000 Mpc/h. To verify once we have the seed (their IC subsample
-# or halo catalogs vs our box, as the MuchoUchuu seed-53099 check in Cosmologies/MuchoUchuu_cosm/MUCHOUCHUU_MATCHING.md).
+#   ../../../Cosmologies/BigUchuu_cosm/cosm.def    the cosmology (MuchoUchuu's parameters, BigUchuu's CAMB spectrum)
+# Their setup (Tomo Ishiyama, 2026-12-10; Cosmologies/BigUchuu_cosm/param_planck2018_12800_4gpc_48): Tomo's modified 2LPTic
+# (2LPTnonlocal_public.modified, binary 2LPTnonlocal_mt64: N-GenIC's seed table and mode loop with the GSL ranlxd1 generator replaced by
+# MT19937-64), Seed 24548, Nmesh = Nsample = 12800, SphereMode 0 (cube), 12800^3 particles on a grid (GlassTileFac 12800) in 4000 Mpc/h,
+# z = 127, Fnl = 0, CAMB transfer function. NOT monofonIC (MuchoUchuu used monofonIC + CLASS).
 # Ours: their white noise and linear P(k), our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift and the other IC parameters
-# from ../base.def), at our Base resolution (14580^3, finer than their 12800^3). NGENIC noise is GridRes-nested (the seed table is filled
-# in shells of |k| from the centre outwards, and each column draws from k = 0 up), so every one of their modes is reproduced exactly on
-# our larger grid; the extra modes (their Nyquist 6400 k_f = 10.05 h/Mpc to ours 7290 k_f = 11.45 h/Mpc) are the draws the same
-# generator gives at GridRes 14580.
+# from ../base.def), at our Base resolution (14580^3, finer than their 12800^3). The noise is N-GenIC-nested (seed table filled in shells
+# from the centre outwards, each column drawn from k = 0 up; checked: untracked mt64_noise_cube gives identical modes at Nmesh 256 and 512),
+# so every one of their modes is reproduced exactly on our grid; the extra modes (their Nyquist 6400 k_f = 10.05 h/Mpc to ours
+# 7290 k_f = 11.45 h/Mpc) are the draws the same generator gives at Nmesh 14580.
+# Validation of our reimplementation of the mt64 noise (2026-12-10): with Uchuu's Seed 89048 it reproduces Uchuu's own ICs (all 1.05e10
+# particles of their snapdir_000, IDs N^2 x + N y + z): r = 0.9992 at k < 0.006 h/Mpc, identity frame, b^2 = 0.998
+# (Cosmologies/Uchuu_cosm; untracked/mt64_noise/check_uchuu_mt64_seed89048.txt).
 # Outputs: the usual AbacusAurora time slices and MapLog redshifts of ../base.def (2026-12-09 decision), not BigUchuu's snapshots.
 # Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
 
 # Custom parameters (BoxSize, NP, CPD and NumZRanks are set in BigUchuu_N<NP>.def)
 LogVerbosity = -1
 
-# BigUchuu's phases: NOT YET AVAILABLE (seed pending from Paco). Their monofonIC NGENIC white noise, dumped as k-space slabs by
-# ~/monofonic-ngenic at GridRes >= 14580 (about 23 TiB at 14580; or generated on the fly in Zeldovich-MPI, to be decided), as for
-# MuchoUchuu. The directory below does not exist, so a run stops at setup (Zeldovich-MPI checks that the first slab exists) instead of
-# silently drawing random phases from ZD_Seed. Set the real path before running.
-ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_ngenic_SEED_TBD_N14580/noise/output_k_space_slab"
-# monofonIC writes its slabs z fastest; reading them as "xfast" gives Abacus (x, y, z) = monofonIC (x, y, z), as for MuchoUchuu
-# (Cosmologies/MuchoUchuu_cosm/MUCHOUCHUU_MATCHING.md: 1500^3 IC check, and the halo check against their Rockstar catalogs).
-# Their positions (Gadget/Rockstar, [0, L)) = Abacus positions ([-L/2, L/2)) + L/2.
-ZD_WhiteNoiseLayout = "xfast"
+# BigUchuu's phases: the mt64 white noise of Seed 24548 at GridRes >= 14580 (about 23 TiB as k-space slabs; or generated on the fly
+# in Zeldovich-MPI, to be decided). NOT YET GENERATED: the directory below does not exist, so a run stops at setup (Zeldovich-MPI checks
+# that the first slab exists) instead of silently drawing random phases from ZD_Seed. Set the real path before running.
+# Conventions to carry into the noise writer (from Uchuu, made with the same code): delta(k) = +sqrt(-ln u) e^{i phase} (no extra phase),
+# and their particle (x, y, z) = 2LPTic grid (i, j, k) = their positions in [0, L). Our Abacus positions are in [-L/2, L/2), so
+# theirs = ours + L/2. ZD_WhiteNoiseLayout must be chosen with the writer's slab layout so that Abacus (x, y, z) = 2LPTic (i, j, k).
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580/noise/output_k_space_slab"
+ZD_WhiteNoiseLayout = "xfast"   # placeholder: to be set with the mt64 slab writer
 ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
-ZD_CornerModes = 1          # keep |k| >= N/2 cube corners, as monofonIC does
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners: 2LPTic's SphereMode 0 keeps the full cube
 
 # Light cones: NOT YET SET. Paco will provide BigUchuu's observer positions; until then ../base.def's test default applies (one octant
 # from (0, 0, 0) to z = 2 (subP8) / 4 (subP64), HEALPix to z = 2, LCBoxRepeats = 4). Their observer positions, given in their [0, L)

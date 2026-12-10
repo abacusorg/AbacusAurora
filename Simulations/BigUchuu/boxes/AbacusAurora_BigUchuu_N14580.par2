@@ -2,8 +2,8 @@ SimName = "AbacusAurora_BigUchuu_N14580"
 
 #include "../BigUchuu_N14580.def"
 #include "../BigUchuu.par2"
-#include "../../../Cosmologies/abacus_cosm400/cosm.def"
+#include "../../../Cosmologies/BigUchuu_cosm/cosm.def"
 
-# BigUchuu cosmology = MuchoUchuu's (abacus_cosm400; Paco, 2026-12): ic.conf Planck 2018 values, 1 x 0.06 eV inside Omega_m = 0.3111,
-# sigma8 (total matter) = 0.8102; CLASS v3.2 + MuchoUchuu_cosm/muchouchuu_mono_v3.pre, P_m x (delta_tot/delta_m)^2 at z = 2.5
-# (= monofonIC's P(k) to 2e-5; = MuchoUchuu's input_powerspec.txt to 2.6e-5).
+# BigUchuu cosmology (Cosmologies/BigUchuu_cosm): the MuchoUchuu parameters (H0 = 67.66, Omega_m = 0.3111, Omega_b = 0.048975,
+# n_s = 0.9665, sigma_8 = 0.8102), with BigUchuu's own spectrum: 2LPTic's k^n_s T(k)^2 from their CAMB transfer file
+# (camb_planck2018_tf_z0.dat, Tomo Ishiyama 2026-12-10), sigma_8-normalised at z = 0. Its shape is within 1% of abacus_cosm400's CLASS_power.

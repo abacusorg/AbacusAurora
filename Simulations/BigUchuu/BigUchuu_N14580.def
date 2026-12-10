@@ -1,5 +1,5 @@
 # Resolution file for the BigUchuu box at NP = 14580^3: the BASE class of "Considerations for Aurora.md" (interparticle spacing
-# 4000/14580 = 0.274 Mpc/h, ~ AuroraFlagship's 0.2713 Mpc/h; particle mass ~1.8e9 Msun/h for abacus_cosm400). Included before
+# 4000/14580 = 0.274 Mpc/h, ~ AuroraFlagship's 0.2713 Mpc/h; particle mass ~1.8e9 Msun/h for Omega_m = 0.3111). Included before
 # ../BigUchuu.par2 by boxes/AbacusAurora_BigUchuu_N14580.par2. DRAFT 2026-12-09: CPD and the domain are proposals, not yet agreed.
 # Cost ~6200 node-hours before light cones (3.1e12 particles at ~5e8 particles/node-hour at Base res), ~10.5 h on 588 nodes.
 ## includes (before ../BigUchuu.par2)
