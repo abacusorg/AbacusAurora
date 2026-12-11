@@ -37,5 +37,8 @@ SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the MuchoUchuu and FLAMI
 # SCR flush: aurora.def's (SCR_FLUSH_TYPE=DFS, SCR_FILE_BUF_SIZE=8MB), as in AuroraDemiflagSlim. The MuchoUchuu and FLAMINGO boxes pin
 # PTHREAD instead.
 
-MapForestSize = 0.8    # DemiflagSlim (base 1.0; AuroraFlagship 0.5). TimeStepAccel and GhostDiameterForestPlanning stay at
-                       # ../base.def's values, as in DemiflagSlim (AuroraFlagship: 0.3 and 12).
+# From DemiflagSlim as on main 686f414 (2026-12-10):
+MapForestSize = 0.8                  # base 1.0; AuroraFlagship 0.5
+GhostDiameterForestPlanning = 12     # as AuroraFlagship
+TimeStepAccel = 0.28                 # base 0.25, AuroraFlagship 0.3 (DemiflagSlim: large boxes have rare extreme cases that should
+                                     # not drive the global timestep)
