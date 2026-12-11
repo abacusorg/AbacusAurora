@@ -1,0 +1,27 @@
+# Abacus cosmology parameters for the UNIT-PNG-matched box (UNIT-PNG 1 Gpc/h, Planck 2015), written by hand (2026-12-11).
+# No CLASS run: Abacus reads the linear P(k) that the UNIT-PNG ICs used (fastPM 2LPT, z = 99), so make_cosm_def.py does not apply.
+# See UNITPNG_MATCHING.md.
+# Cosmology from the UNIT-PNG team (Santi Avila / Adrian Gutierrez Adame, 2026-12-11; fastPM/L-Gadget2 parameter values):
+# Omega0 = 0.3089, OmegaLambda = 0.6911, OmegaBaryon = 0.048206, HubbleParam = 0.6774, sigma8 = 0.8147, ns = 0.9667, BoxSize = 1000 Mpc/h.
+
+w0 = -1.0
+wa = 0.0
+
+H0 = 67.74
+Omega_M = 0.3089        # total matter, all in particles (UNIT-PNG is dark-matter only)
+Omega_Smooth = 0.0
+Omega_K = 0.0
+Omega_DE = 1.0-@Omega_M@   # 0.6911
+
+# Informational (not used by Abacus):
+n_s = 0.9667
+Omega_b = 0.048206
+sigma_8 = 0.8147        # as quoted; the table below integrates to 0.8162 (TBD whether fastPM renormalised it, see UNITPNG_MATCHING.md)
+
+# Spectrum: their file as received (k [h/Mpc], P [(Mpc/h)^3], z = 0 assumed: TBD), Delta ln k = 0.02, k = 1e-4 .. 206 h/Mpc.
+# abacus.py sets ZD_Pk_sigma_ratio = D(InitialRedshift)/D(0) and Zeldovich-MPI multiplies the table by its square.
+ZD_Pk_filename = "$PAR2_DIR$/Planck2015Table4LastColumn_matterpower.dat"
+ZD_Pk_file_redshift = 0.0
+
+# Recorded in the output headers; not used by Abacus:
+CLASS_settings = "UNIT-PNG input P(k) Planck2015Table4LastColumn_matterpower.dat (not CLASS)"
