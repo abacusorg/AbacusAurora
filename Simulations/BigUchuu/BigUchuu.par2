@@ -1,48 +1,41 @@
-# Shared template for the BigUchuu-matched box (4 Gpc/h, BigUchuu's 2LPTic phases). DRAFT 2026-12-10: the noise slabs and the light-cone
-# observers do not exist yet.
+# Shared template for the BigUchuu-matched box (4 Gpc/h, BigUchuu's 2LPTic phases). Run settings from ../AuroraDemiflagSlim.par2
+# Updated MapForestSize and LC layout, with BigUchuu's 2 LCHealpixZMax observers
 # Each per-box par2 (boxes/) includes, in this order (as the MuchoUchuu and FLAMINGO boxes):
 #   ../BigUchuu_N<NP>.def                    the resolution: site file, BoxSize, base.def, NP, CPD, NumZRanks
 #   ../BigUchuu.par2                         this file: everything shared (phases, light cones, checkpoints)
 #   ../../../Cosmologies/BigUchuu_cosm/cosm.def    the cosmology (MuchoUchuu's parameters, BigUchuu's CAMB spectrum)
-# Their setup (Tomo Ishiyama, 2026-12-10; Cosmologies/BigUchuu_cosm/param_planck2018_12800_4gpc_48): Tomo's modified 2LPTic
-# (2LPTnonlocal_public.modified, binary 2LPTnonlocal_mt64: N-GenIC's seed table and mode loop with the GSL ranlxd1 generator replaced by
-# MT19937-64), Seed 24548, Nmesh = Nsample = 12800, SphereMode 0 (cube), 12800^3 particles on a grid (GlassTileFac 12800) in 4000 Mpc/h,
-# z = 127, Fnl = 0, CAMB transfer function. NOT monofonIC (MuchoUchuu used monofonIC + CLASS).
-# Ours: their white noise and linear P(k), our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift and the other IC parameters
-# from ../base.def), at our Base resolution (14580^3, finer than their 12800^3). The noise is N-GenIC-nested (seed table filled in shells
-# from the centre outwards, each column drawn from k = 0 up; checked: untracked mt64_noise_cube gives identical modes at Nmesh 256 and 512),
-# so every one of their modes is reproduced exactly on our grid; the extra modes (their Nyquist 6400 k_f = 10.05 h/Mpc to ours
-# 7290 k_f = 11.45 h/Mpc) are the draws the same generator gives at Nmesh 14580.
-# Validation of our reimplementation of the mt64 noise (2026-12-10): with Uchuu's Seed 89048 it reproduces Uchuu's own ICs (all 1.05e10
-# particles of their snapdir_000, IDs N^2 x + N y + z): r = 0.9992 at k < 0.006 h/Mpc, identity frame, b^2 = 0.998
-# (Cosmologies/Uchuu_cosm; untracked/mt64_noise/check_uchuu_mt64_seed89048.txt).
 # Outputs: the usual AbacusAurora time slices and MapLog redshifts of ../base.def (2026-12-09 decision), not BigUchuu's snapshots.
-# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
+# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys), from a clean checkout:
+#   job/hashrun.sh -nps 2079 -n 2089 -t 04:00 <code hash> <list with boxes/AbacusAurora_BigUchuu_N14580.par2> -q prod
 
 # Custom parameters (BoxSize, NP, CPD and NumZRanks are set in BigUchuu_N<NP>.def)
 LogVerbosity = -1
 
-# BigUchuu's phases: the mt64 white noise of Seed 24548 at GridRes >= 14580 (about 23 TiB as k-space slabs; or generated on the fly
-# in Zeldovich-MPI, to be decided). NOT YET GENERATED: the directory below does not exist, so a run stops at setup (Zeldovich-MPI checks
-# that the first slab exists) instead of silently drawing random phases from ZD_Seed. Set the real path before running.
-# Conventions to carry into the noise writer (from Uchuu, made with the same code): delta(k) = +sqrt(-ln u) e^{i phase} (no extra phase),
-# and their particle (x, y, z) = 2LPTic grid (i, j, k) = their positions in [0, L). Our Abacus positions are in [-L/2, L/2), so
-# theirs = ours + L/2. ZD_WhiteNoiseLayout must be chosen with the writer's slab layout so that Abacus (x, y, z) = 2LPTic (i, j, k).
 ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580/noise/output_k_space_slab"
 ZD_WhiteNoiseLayout = "xfast"   # Cosmologies/BigUchuu_cosm/mt64_noise/mt64_noise_slabs stores 2LPTic k fastest, like monofonIC; "xfast" maps it to Abacus z (256^3 Uchuu smoke test 9187740: identity frame, r = 0.9998 at the lowest k)
 ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
 ZD_CornerModes = 1          # keep |k| >= N/2 cube corners: 2LPTic's SphereMode 0 keeps the full cube
 
-# Light cones: NOT YET SET. Paco will provide BigUchuu's observer positions; until then ../base.def's test default applies (one octant
-# from (0, 0, 0) to z = 2 (subP8) / 4 (subP64), HEALPix to z = 2, LCBoxRepeats = 4). Their observer positions, given in their [0, L)
-# frame, become LCOrigins = their position - 2000 Mpc/h per axis. Also needed: sky coverage (octant or full sky per observer), maximum
-# redshift, box replication.
+# LC in DemiflagSlim's layout (full sky, LCBoxRepeats = 2). Origins in Abacus
+# coordinates [-L/2, L/2); in BigUchuu's [0, L) frame add 2000 Mpc/h (l/2) per axis, so the corner observer is BigUchuu's (0, 0, 0).
+#   0: centre (0, 0, 0)            full sky, subP8 to z = 2.0, subP64 to z = 4.0, HEALPix to z = 2.0
+#   1: corner (2000, 2000, 2000)   full sky, subP8 to z = 1.1, subP64 to z = 4.0, HEALPix to z = 1.1
+# chi(z = 4) ~ 5.0 Gpc/h is more than the 4 Gpc/h box, so both cones see periodic replicas at high z.
+LCBoxRepeats = 2
+LCOrigins = [ 0., 0., 0., 2000., 2000., 2000. ]
+LCIsOctant = [0, 0]
+LCZMax1 = [2.0, 1.1]
+LCSamplerInner = ["subP8", "subP8"]
+LCZMax2 = [4.0, 4.0]
+LCSamplerOuter = ["subP64", "subP64"]
+LCDoHealpix = [1, 1]
+LCHealpixZMax = [2.0, 1.1]
 
 # Final redshift, time slices and MapLog redshifts: ../base.def's (FinalRedshift 0; 11 subsample slices z = 0.1 ... 4.0; 51 MapLog nodes).
 
 SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the MuchoUchuu and FLAMINGO boxes
-# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the MuchoUchuu and FLAMINGO boxes.
-SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]
+# SCR flush: aurora.def's (SCR_FLUSH_TYPE=DFS, SCR_FILE_BUF_SIZE=8MB), as in AuroraDemiflagSlim. The MuchoUchuu and FLAMINGO boxes pin
+# PTHREAD instead.
 
-# Not changed from ../base.def (to discuss for a box this large): AuroraFlagship uses TimeStepAccel = 0.3 (base 0.25), MapForestSize = 0.5
-# (base 1.0) and GhostDiameterForestPlanning = 12.
+MapForestSize = 0.8    # DemiflagSlim (base 1.0; AuroraFlagship 0.5). TimeStepAccel and GhostDiameterForestPlanning stay at
+                       # ../base.def's values, as in DemiflagSlim (AuroraFlagship: 0.3 and 12).

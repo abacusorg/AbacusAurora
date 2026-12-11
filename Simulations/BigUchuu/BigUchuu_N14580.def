@@ -1,19 +1,21 @@
-# Resolution file for the BigUchuu box at NP = 14580^3: the BASE class of "Considerations for Aurora.md" (interparticle spacing
-# 4000/14580 = 0.274 Mpc/h, ~ AuroraFlagship's 0.2713 Mpc/h; particle mass ~1.8e9 Msun/h for Omega_m = 0.3111). Included before
-# ../BigUchuu.par2 by boxes/AbacusAurora_BigUchuu_N14580.par2. DRAFT 2026-12-09: CPD and the domain are proposals, not yet agreed.
-# Cost ~6200 node-hours before light cones (3.1e12 particles at ~5e8 particles/node-hour at Base res), ~10.5 h on 588 nodes.
+# Resolution file for the BigUchuu box at NP = 14580^3
+# 4000/14580 = 0.274 Mpc/h mean interparticle space, ~ AuroraFlagship's 0.2713 Mpc/h; particle mass ~1.8e9 Msun/h for Omega_m = 0.3111. 
+# Included before ../BigUchuu.par2 by boxes/AbacusAurora_BigUchuu_N14580.par2.
+# Rank domain: 99 x 42 ranks on 2079 nodes. Note: more than 2000 nodes so to use large queue. 4 h (~6500 node-hours, ~3.1 h). 
+# Request 5-10 spare nodes on top (hashrun -n) for the node-prep check that drops nodes with fragmented memory.
 ## includes (before ../BigUchuu.par2)
 #include "../$ABACUS_SITE$.def"
 
-# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# Must precede base.def. @BoxSize@ lines in base.def are resolved in
 # source order, so this assignment has to be registered first.
 BoxSize = 4000.   # Mpc/h (BigUchuu)
 
-#include "../base.def"   # Base resolution class (IPS 0.274 Mpc/h ~ 0.2713, AuroraFlagship)
+#include "../base.def"   # Base resolution class (IPS 0.274 Mpc/h ~ 0.2713, Flagship)
 
 NP = 14580**3
-CPD = 3465         # = 3^2 x 5 x 7 x 11; NP^(1/3)/CPD = 4.208, PPC = 74.5 (AuroraFlagship 36864/8775: 74.1; MuchoUchuu 3456/819: 75.1;
+CPD = 3465         # = 3^2 x 5 x 7 x 11; NP^(1/3)/CPD = 4.208, PPC = 74.5 (Flagship 36864/8775: 74.1; MuchoUchuu 3456/819: 75.1;
                    # Euclid FS2 13200/3125: 74.9). Alternative: 3375 = 15^3 (PPC 80.6).
-NumZRanks = 21     # prod queue, 588 nodes x 2 ranks = 56 x 21 domain: ~61.9 slabs per x-rank, 165 cells per z-column,
-                   # 2.64e9 particles/rank (AuroraFlagship planned 2.8-3.0e9/rank; MuchoUchuu 3456^3 IC check peaked at ~165 GiB/rank
-                   # for 1.3e9/rank). Other 3465 domains: 52 x 21 on 546 nodes (2.84e9/rank), 34 x 33 on 561, 32 x 35 on 560.
+NumZRanks = 42     # prod/large queue, 2079 nodes x 2 ranks = 99 x 42 domain: 35 slabs per x-rank, 82.5 cells per z-column,
+                   # 7.5e8 particles/rank (Flagship planned 2.8-3.0e9/rank). Derivatives deriv32_3465_8_2_8 must be generated
+                   # before the first run (not in /flare/Abacus/Derivatives on 2026-12-11).
+                   # Alternative: CPD 3375 = 15^3 on 75 x 54 ranks, 2025 nodes (no derivatives for 3375 either).
