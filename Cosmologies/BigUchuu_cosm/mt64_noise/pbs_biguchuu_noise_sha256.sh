@@ -1,17 +1,17 @@
 #!/bin/bash
-#PBS -N biguchuu_noise_sha
+#PBS -N biguchuu_fnl_noise_sha
 #PBS -A Abacus
 #PBS -q capacity
 #PBS -l select=1
 #PBS -l walltime=06:00:00
 #PBS -l filesystems=home:flare
 #PBS -j oe
-#PBS -o /flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580/pbs_biguchuu_noise_sha256.log
+#PBS -o /flare/Abacus/helenshao/ICs/biguchuu_mt64_localfnl_seed24548_N14580/pbs_biguchuu_noise_sha256.log
 #
 # Checksums and read-only protection for the BigUchuu N0 = 14580 noise slabs written by pbs_biguchuu_noise.sh.
 #   qsub -W depend=afterok:<noise job id> pbs_biguchuu_noise_sha256.sh
 set -eo pipefail
-OUT=/flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580
+OUT=/flare/Abacus/helenshao/ICs/biguchuu_mt64_localfnl_seed24548_N14580
 N0=14580
 cd "$OUT/noise"
 nexp=$((N0 / 2 + 1))

@@ -19,3 +19,13 @@ NumZRanks = 42     # prod/large queue, 2079 nodes x 2 ranks = 99 x 42 domain: 35
                    # 7.5e8 particles/rank (Flagship planned 2.8-3.0e9/rank). Derivatives deriv32_3465_8_2_8 must be generated
                    # before the first run (not in /flare/Abacus/Derivatives on 2026-12-11).
                    # Alternative: CPD 3375 = 15^3 on 75 x 54 ranks, 2025 nodes (no derivatives for 3375 either).
+
+# Run tuning from AuroraDemiflagSlim as on main 686f414 (2026-12-10):
+MapForestSize = 0.8                  # base 1.0; AuroraFlagship 0.5
+GhostDiameterForestPlanning = 12     # as AuroraFlagship
+TimeStepAccel = 0.28                 # base 0.25, AuroraFlagship 0.3 (DemiflagSlim: large boxes have rare extreme cases that should
+                                     # not drive the global timestep)
+
+# White noise: N0 = 14580 LOCAL_FNL-convention slabs (pbs_biguchuu_noise.sh --local-fnl, job 9197497; 640^3 test 9197503 matches
+# BigUchuu's halos at r = +0.056). The Gaussian-convention set biguchuu_mt64_seed24548_N14580 is not BigUchuu's.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_localfnl_seed24548_N14580/noise/output_k_space_slab"

@@ -1,0 +1,29 @@
+# Resolution file for the BigUchuu box at NP = 6000^3: the LARGE class (interparticle spacing 4000/6000 = 0.667 Mpc/h, as Large.par2's
+# 8000/12000; particle mass ~2.4e10 Msun/h for Omega_m = 0.3111). Included before ../BigUchuu.par2 by boxes/AbacusAurora_BigUchuu_N6000.par2.
+# Spec ('Considerations for Aurora (new).md', Big-Uchuu Large Res): 6000/1215, 45x10 ranks, 225 nodes, < 1 hr. At ~2e9 particles/node-hour
+# (Large res) 2.16e11 particles are ~110 node-hours, ~30 min on 225 nodes: fits debug-scaling (<= 256 nodes, 1 h) with 10 spares;
+# a run that does not finish restarts from its 45-min checkpoint.
+## includes (before ../BigUchuu.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first.
+BoxSize = 4000.   # Mpc/h (BigUchuu)
+
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large resolution class: softening ell/30, TimeStepAccel x2, Large MAP tuning; its FinalRedshift and
+                                   # time slices are overridden by ../BigUchuu.par2 (the usual AbacusAurora outputs)
+
+NP = 6000**3
+CPD = 1215         # = 3^5 x 5 (spec); NP^(1/3)/CPD = 4.94, PPC = 120.6. Does not divide 6000.
+                   # Derivatives deriv32_1215_8_2_8 made by Simulations/BigUchuu/pbs_derivatives.sh (qsub -v CPD=1215; job 9201873,
+                   # 4 min on one node; 608 files) and copied into /flare/Abacus/Derivatives. No FFTW wisdom for 1215 (measured at run time).
+NumZRanks = 10     # spec: 225 nodes x 2 ranks = 45 x 10 domain: 27 slabs per x-rank, 121.5 cells per z-column, 4.8e8 particles/rank.
+                   # Launch with 10 spares: hashrun -nps 225 -n 235 -t 01:00 ... -q debug-scaling
+
+MapForestSize = 0.8   # as Large.par2 (base 1.0)
+
+# White noise: N0 = 6000 LOCAL_FNL-convention slabs (pbs_biguchuu_noise_N6000.sh). N-GenIC nesting makes them equal to the N0 = 14580
+# set on every shared mode (|f| < 3000); a separate set because the reader reads whole files: 3001 x 0.29 GB = 0.86 TB instead of
+# 3001 x 1.70 GB = 5.1 TB from the N0 = 14580 set.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_localfnl_seed24548_N6000/noise/output_k_space_slab"

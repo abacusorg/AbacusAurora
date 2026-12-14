@@ -11,10 +11,14 @@
  *
  * Values: k_z > 0 from column (i, j), draw k_z; k_z < 0 the conjugate of column (-i, -j), draw -k_z; the k_z = 0 plane as 2LPTic: (0, j)
  * for 0 < j < N/2, (i, j) for 0 < i < N/2, and (i > N/2, j) = conj of (N-i, N-j); any index N0/2 and k = 0 zero. Each mode is
- * W = sqrt(-ln ampl) e^{i phase} (2LPTic's Gaussian branch: delta = +W sqrt(P), as matched for Uchuu), and zero for |f| >= Nt/2 on any
- * axis with --truncate Nt (2LPTic at Nmesh = Nsample = Nt with SphereMode 0 has exactly the modes |f| < Nt/2).
+ * W = sqrt(-ln ampl) e^{i phase} (2LPTic's Gaussian branch, -DONLY_GAUSSIAN: delta = +W sqrt(P), as matched for Uchuu), and zero for
+ * |f| >= Nt/2 on any axis with --truncate Nt (2LPTic at Nmesh = Nsample = Nt with SphereMode 0 has exactly the modes |f| < Nt/2).
+ * --local-fnl: 2LPTic's -DLOCAL_FNL branch at Fnl = 0 (main.c 554-555, 1006-1007), delta = -i s(k) W sqrt(P): -i on the half 2LPTic draws
+ * (k_z > 0; k_z = 0 with k_x > 0, or k_x = 0 and k_y > 0) and +i on the half it fills by conjugation. BigUchuu was made this way
+ * (Tomo's z = 13.9 Rockstar halos: r = +0.056, 58 sigma, against -i s W sqrt(P) and 0 against W sqrt(P);
+ * check_phase_convention_density.py, 2026-12-13); Uchuu was not (its ICs match W sqrt(P) with r = 0.977).
  *
- *   mt64_noise_slabs <Seed> <N0> <stem> [--float] [--truncate Nt] [--y0 Y0 --y1 Y1]
+ *   mt64_noise_slabs <Seed> <N0> <stem> [--float] [--local-fnl] [--truncate Nt] [--y0 Y0 --y1 Y1]
  * Built with -DUSE_MPI, ranks share the slabs y = y0 + rank, y0 + rank + nranks, ... < y1 (default y0 = 0, y1 = N0/2 + 1). Each slab is
  * written to <file>.tmp and renamed when complete, so a file with the final name is always whole.
  * Memory per rank: N0^2 * (4 B seed table + 16 B double slab [+ 8 B float copy]), 5.1 GB for N0 = 14580 with --float.
@@ -57,14 +61,15 @@ int main(int argc, char **argv)
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &nranks);
 #endif
-    if (argc < 4) { if (!rank) fprintf(stderr, "usage: %s Seed N0 stem [--float] [--truncate Nt] [--y0 Y0 --y1 Y1]\n", argv[0]); die(1); }
+    if (argc < 4) { if (!rank) fprintf(stderr, "usage: %s Seed N0 stem [--float] [--local-fnl] [--truncate Nt] [--y0 Y0 --y1 Y1]\n", argv[0]); die(1); }
     unsigned long long Seed = strtoull(argv[1], 0, 10);
     long N = atol(argv[2]);
     const char *stem = argv[3];
-    int use_float = 0;
+    int use_float = 0, local_fnl = 0;
     long Nt = 0, y0 = 0, y1 = -1;
     for (int a = 4; a < argc; a++) {
         if (!strcmp(argv[a], "--float")) use_float = 1;
+        else if (!strcmp(argv[a], "--local-fnl")) local_fnl = 1;
         else if (!strcmp(argv[a], "--truncate") && a + 1 < argc) Nt = atol(argv[++a]);
         else if (!strcmp(argv[a], "--y0") && a + 1 < argc) y0 = atol(argv[++a]);
         else if (!strcmp(argv[a], "--y1") && a + 1 < argc) y1 = atol(argv[++a]);
@@ -111,18 +116,25 @@ int main(int argc, char **argv)
                 draw_column(seedtable[i * N + y], H, are, aim);
                 draw_column(seedtable[im_ * N + jm], H, bre, bim);
                 double *row = slab + 2 * (i * N);                  /* row k_x = i; k_z fastest */
+                /* drawn half: W (Gaussian) or -i W (local fNL); mirrored half: conj W' or +i conj W' */
+                #define DRAWN(e, re_, im_)  do { if (local_fnl) { row[e] = (im_); row[(e) + 1] = -(re_); } \
+                                                 else { row[e] = (re_); row[(e) + 1] = (im_); } } while (0)
+                #define MIRROR(e, re_, im_) do { if (local_fnl) { row[e] = (im_); row[(e) + 1] = (re_); } \
+                                                 else { row[e] = (re_); row[(e) + 1] = -(im_); } } while (0)
                 for (long kz = 1; kz < hcut && kz < H; kz++) {
-                    row[2 * kz] = are[kz]; row[2 * kz + 1] = aim[kz];                 /* k_z = +kz from column (i, j) */
-                    row[2 * (N - kz)] = bre[kz]; row[2 * (N - kz) + 1] = -bim[kz];    /* k_z = -kz: conj of column (-i, -j) */
+                    DRAWN(2 * kz, are[kz], aim[kz]);                   /* k_z = +kz from column (i, j) */
+                    MIRROR(2 * (N - kz), bre[kz], bim[kz]);            /* k_z = -kz: conj of column (-i, -j) */
                 }
                 /* k_z = 0, 2LPTic's assignment */
                 if (i == 0) {
-                    if (y > 0 && y < H) { row[0] = are[0]; row[1] = aim[0]; }
+                    if (y > 0 && y < H) DRAWN(0, are[0], aim[0]);
                 } else if (i < H) {
-                    row[0] = are[0]; row[1] = aim[0];
+                    DRAWN(0, are[0], aim[0]);
                 } else {                                               /* i > N/2: conj of (N-i, N-j), draw 0 */
-                    row[0] = bre[0]; row[1] = -bim[0];
+                    MIRROR(0, bre[0], bim[0]);
                 }
+                #undef DRAWN
+                #undef MIRROR
             }
         }
         char fname[4096], tname[4200];
@@ -142,8 +154,9 @@ int main(int argc, char **argv)
         }
         nwritten++;
     }
-    fprintf(stderr, "rank %d/%d: seed %llu, N0 %ld, truncate %ld, %s, k_z fastest: wrote %ld slabs of y in [%ld, %ld) in %ld s\n",
-            rank, nranks, Seed, N, Nt, use_float ? "float" : "double", nwritten, y0, y1, (long)(time(NULL) - t0));
+    fprintf(stderr, "rank %d/%d: seed %llu, N0 %ld, truncate %ld, %s, %s, k_z fastest: wrote %ld slabs of y in [%ld, %ld) in %ld s\n",
+            rank, nranks, Seed, N, Nt, use_float ? "float" : "double", local_fnl ? "LOCAL_FNL convention" : "Gaussian convention",
+            nwritten, y0, y1, (long)(time(NULL) - t0));
 #ifdef USE_MPI
     MPI_Finalize();
 #endif

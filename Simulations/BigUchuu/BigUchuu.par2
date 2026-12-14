@@ -1,7 +1,8 @@
 # Shared template for the BigUchuu-matched box (4 Gpc/h, BigUchuu's 2LPTic phases). Run settings from ../AuroraDemiflagSlim.par2
 # Updated MapForestSize and LC layout, with BigUchuu's 2 LCHealpixZMax observers
 # Each per-box par2 (boxes/) includes, in this order (as the MuchoUchuu and FLAMINGO boxes):
-#   ../BigUchuu_N<NP>.def                    the resolution: site file, BoxSize, base.def, NP, CPD, NumZRanks
+#   ../BigUchuu_N<NP>.def                    the resolution: site file, BoxSize, base.def, class template, NP, CPD, NumZRanks,
+#                                            run tuning, and the white-noise slab set
 #   ../BigUchuu.par2                         this file: everything shared (phases, light cones, checkpoints)
 #   ../../../Cosmologies/BigUchuu_cosm/cosm.def    the cosmology (MuchoUchuu's parameters, BigUchuu's CAMB spectrum)
 # Outputs: the usual AbacusAurora time slices and MapLog redshifts of ../base.def (2026-12-09 decision), not BigUchuu's snapshots.
@@ -11,7 +12,9 @@
 # Custom parameters (BoxSize, NP, CPD and NumZRanks are set in BigUchuu_N<NP>.def)
 LogVerbosity = -1
 
-ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/biguchuu_mt64_seed24548_N14580/noise/output_k_space_slab"
+# White noise: BigUchuu's convention is 2LPTic's -DLOCAL_FNL branch at Fnl = 0 (delta = -i s(k) W sqrt(P)), found from Tomo's z = 13.9
+# Rockstar halos (r = +0.056, 58 sigma, against it; 0 against the Gaussian convention; Cosmologies/BigUchuu_cosm/mt64_noise/
+# check_phase_convention_density.py, plot_r_vs_k_halos.py). ZD_WhiteNoise (the slab set) is set per resolution in BigUchuu_N<NP>.def.
 ZD_WhiteNoiseLayout = "xfast"   # Cosmologies/BigUchuu_cosm/mt64_noise/mt64_noise_slabs stores 2LPTic k fastest, like monofonIC; "xfast" maps it to Abacus z (256^3 Uchuu smoke test 9187740: identity frame, r = 0.9998 at the lowest k)
 ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
 ZD_CornerModes = 1          # keep |k| >= N/2 cube corners: 2LPTic's SphereMode 0 keeps the full cube
@@ -31,14 +34,12 @@ LCSamplerOuter = ["subP64", "subP64"]
 LCDoHealpix = [1, 1]
 LCHealpixZMax = [2.0, 1.1]
 
-# Final redshift, time slices and MapLog redshifts: ../base.def's (FinalRedshift 0; 11 subsample slices z = 0.1 ... 4.0; 51 MapLog nodes).
+# Final redshift and time slices: the usual AbacusAurora set (../base.def's), restated here so that a resolution class with its own
+# (LargeTemplate.par2: FinalRedshift 0.2997, 6 slices) does not apply to BigUchuu. MapLog redshifts: ../base.def's 51 nodes.
+FinalRedshift = 0.00
+TimeSliceRedshifts_Subsample = [0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0]
+TimeSliceRedshifts_Samplers = [ "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
 
 SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the MuchoUchuu and FLAMINGO boxes
 # SCR flush: aurora.def's (SCR_FLUSH_TYPE=DFS, SCR_FILE_BUF_SIZE=8MB), as in AuroraDemiflagSlim. The MuchoUchuu and FLAMINGO boxes pin
 # PTHREAD instead.
-
-# From DemiflagSlim as on main 686f414 (2026-12-10):
-MapForestSize = 0.8                  # base 1.0; AuroraFlagship 0.5
-GhostDiameterForestPlanning = 12     # as AuroraFlagship
-TimeStepAccel = 0.28                 # base 0.25, AuroraFlagship 0.3 (DemiflagSlim: large boxes have rare extreme cases that should
-                                     # not drive the global timestep)
