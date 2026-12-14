@@ -1,8 +1,9 @@
 # These are the parameters for our standard 1.2 Gpc/h boxes, run at high-resolution.
 # This is 720 billion particles, and we expect 3000-4000 node-hrs to z=0.
-# With 2205, we'll use 63 domains in the X direction to give 35 cells/node.
+# With 2205, we'll use 49 domains in the X direction to give 45 cells/node.
 # And therefore NumZRanks must be even.  
-# If we use NumZRanks=24, we'll have 91.8 cells/column.  That means 756 nodes, which should run in 5-6 hrs.
+# If we use NumZRanks=30, we'll have 73.5 cells/column.  That means 735 nodes, which should run in ~6 hrs.
+# Memory usage is easy: only 0.5G particles/socket.
 
 # Don't forget the cosm.def file and a ZD_Seed
 
@@ -16,7 +17,7 @@
 BoxSize = 1215.
 NP = 8960**3
 CPD = 2205    # 63*35
-NumZRanks = 24     # Recommend 756 nodes = 63*24 ranks for 35 x 91.8 cells per rank
+NumZRanks = 30     # Recommend 735 nodes = 49*30 ranks for 45 x 73.5 cells per rank
 
 ZD_Seed = 243    # This will be the most common phase
 
