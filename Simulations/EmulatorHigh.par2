@@ -12,7 +12,7 @@
 
 #include "aurora.def"
 #include "base.def"
-#include "HighRes.def"
+#include "HighRes.par2"
 
 BoxSize = 1215.
 NP = 8960**3
