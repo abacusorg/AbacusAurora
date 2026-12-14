@@ -200,6 +200,7 @@ neutrinos as a smooth component.
 | abacus_cosm306 | FLAMINGO PlanckNu0p24Var parameters as c206, AbacusAurora CLASS settings (abacus_base.pre: HyRec, pk_ref precision, YHe BBN, reio_camb) | 0.0223750922 | 0.1190542644 | 0.6623 | 2.1090e-09 | 0.968 | 0.000 | 0.00441 | 1 | 0.002576805444 | -1 | 0.0 | 0.771766 | 0.784419 |
 | abacus_cosm307 | FLAMINGO D3A parameters as c207, AbacusAurora CLASS settings (abacus_base.pre: HyRec, pk_ref precision, YHe BBN, reio_camb) | 0.0225387846 | 0.1187279174 | 0.681 | 2.0990e-09 | 0.967 | 0.000 | 2.0308 | 1 | 0.000644201361 | -1 | 0.0 | 0.807223 | 0.810653 |
 | abacus_cosm308 | FLAMINGO LS8 parameters as c208, AbacusAurora CLASS settings (abacus_base.pre: HyRec, pk_ref precision, YHe BBN, reio_camb) | 0.0220003652 | 0.1192182534 | 0.682 | 1.8360e-09 | 0.965 | 0.000 | 2.0308 | 1 | 0.000644201361 | -1 | 0.0 | 0.759922 | 0.763153 |
+| abacus_cosm400 | MuchoUchuu-matched (2026-12-02: ic.conf Planck 2018 + monofonIC defaults; 1 x 0.06 eV inside Omega_m; CLASS v3.2 + muchouchuu_mono_v3.pre; P_m x (delta_tot/delta_m)^2 at z = 2.5; Omega_Smooth = 0) | 0.022420145751 | 0.119353363012 | 0.6766 | 2.109737e-09 | 0.9665 | 0.000 | 2.046 | 1 | 0.000644201361 | -1 | 0.0 | 0.810200 | 0.813689 |
 | abacus_cosm211 | 0.12 eV single species; theta_s matched, sigma8_cb = 0.811355 | 0.02237 | 0.1200 | 0.6680 | 2.1442e-09 | 0.9649 | 0.000 | 2.0328 | 1 | 0.0012884 | -1.000 | 0.000 | 0.805187 | 0.811356 |
 | abacus_cosm212 | 0.24 eV single species; theta_s matched, sigma8_cb = 0.811355 | 0.02237 | 0.1200 | 0.6573 | 2.2738e-09 | 0.9649 | 0.000 | 2.0328 | 1 | 0.0025768 | -1.000 | 0.000 | 0.801151 | 0.811361 |
 | abacus_cosm213 | massless neutrino; theta_s matched, sigma8_cb = 0.753159 | 0.02237 | 0.1200 | 0.6790 | 1.7528e-09 | 0.9649 | 0.000 | 3.046 | 0 | 0.0 | -1.000 | 0.000 | 0.753144 | 0.753144 |
@@ -357,6 +358,8 @@ omegas, N_ur and neutrino species; no h or A_s search), but its CLASS_power is c
 abacus_base.pre, instead of FLAMINGO's production settings, FLAMINGO_cosm/flamingo_prod.pre. Same CLASS binary (~/class_public, v2.9.0).
 c20N vs c30N therefore isolates the effect of the CLASS settings alone. Use c20N to compare with FLAMINGO itself, c30N to compare with
 the rest of the AbacusAurora suite, which uses abacus_base.pre.
+Sims (2026-11-30): Simulations/FLAMINGO/flamingo_abacusclass_N2500/AbacusAurora_FLAMINGO_<model>_AbacusCLASS_N2500.par2, one per
+c30N, each the c20N box of flamingo_nu_N2500/ with only the cosm.def include changed (same FLAMINGO.par2, Panphasia phases, outputs).
 
 | | c202-c208 (FLAMINGO-matched) | c302-c308 (AbacusAurora CLASS settings) |
 | - | --------------------------- | --------------------------------------- |
@@ -399,6 +402,35 @@ b = +0.004 to +0.005 for every cosmology (HyRec + pk_ref, as found for c207); ou
 - D3A vs c000: D3A is FLAMINGO's fiducial, the DES Y3 "3x2pt + All Ext" maximum posterior, not Planck 2018. Compared with c000 it has a higher h
   (0.681 vs 0.6736), lower Omega_m (0.306 vs 0.315), 0.75% higher omega_b, 1.1% lower omega_cdm, higher n_s (0.967 vs 0.9649) and a similar sigma8_m
   (0.8069 vs 0.8080), with the same 1 x 0.06 eV neutrino but N_ur = 2.0308 and the FLAMINGO CLASS settings above.
+
+MuchoUchuu-matched cosmology (c400; 2026-11-30, remade 2026-12-02 with CLASS v3.2; to be confirmed with the MuchoUchuu team):
+For the AbacusAurora comparison with MuchoUchuu (1 Gpc/h, monofonIC ICs; Simulations/MuchoUchuu/ic.conf and doc.md). Same idea as
+c202-c208: reproduce the linear input of the other simulation, with that code's conventions. Full provenance, recipe and checks:
+MuchoUchuu_cosm/MUCHOUCHUU_MATCHING.md.
+- Parameters. ic.conf: Omega_m = 0.3111, Omega_b = 0.048975, H0 = 67.66, n_s = 0.9665, sigma_8 = 0.8102, transfer = CLASS at ztarget = 2.5,
+  ZeroRadiation = true. Not set there, so monofonIC's defaults: one 0.06 eV neutrino (deg 1), N_ur = 2.046, YHe = 0.245401, T_cmb = 2.7255,
+  k_p = 0.05. monofonIC counts the neutrino inside Omega_m: Omega_c = Omega_m - Omega_b - Omega_nu, Omega_nu = 0.06/(93.13861 h^2) = 0.001407205,
+  so Omega_c = 0.260717795 (omega_cdm = 0.119353363). (Unlike FLAMINGO/SWIFT, whose Omega_m excludes neutrinos.)
+- CLASS: v3.2.0, the CLASS that monofonIC builds (wullm/class_public, branch monofonic_compatible_dcdm, 6b53c19), compiled standalone as
+  ~/class_public_v3.2/class with monofonIC's flags; settings MuchoUchuu_cosm/muchouchuu_mono_v3.pre = monofonIC's CLASS-plugin control file
+  (input_class_parameters.ini) verbatim, plus Abacus outputs; recombination = v3.2's default (HyRec 2020), as in monofonIC.
+  (Replaces the first version, CLASS v2.9 + a RECFAST copy of flamingo_prod.pre, whose P(k) was 0.18% above monofonIC's.)
+- sigma8 = 0.8102 is TOTAL matter at z = 0, which monofonIC passes to CLASS: CLASS v3.2's own solve gives A_s = 2.109737124431e-09
+  (sigma8_cb = 0.813689); the CLASS.ini gives this A_s, which reproduces the sigma8-input run to 5e-8.
+- monofonIC's "matter" is CLASS's delta_tot (ClassEngine::getTk), which includes photons and massless neutrinos: ~9e-4 of the density at
+  z = 2.5 and unperturbed on these scales, so its P(k) is 0.18% below CLASS's P_m. CLASS_power = P_m(k, z = 2.5) x (delta_tot/delta_m)^2
+  (MuchoUchuu_cosm/make_c400_class_power.py); it matches monofonIC's own input_powerspec.txt (our monofonIC 2de3faa+, this ic.conf) to
+  1.6e-6 on average and 1.8e-5 at most over 6e-3 < k < 20 h/Mpc. CLASS_transfer = abacus_cosm400.00_z3_tk.dat.
+- Abacus inputs: ZD_Pk_file_redshift = 2.5. The neutrinos cluster with the CDM, as in MuchoUchuu's dark-matter-only particles (monofonIC
+  uses delta_tot for its single species): Omega_Smooth = 0, ZD_f_cluster = 1, all of Omega_M = 0.3111 in the particles. Both are set by
+  '# cosm.def:' lines in CLASS.ini, read by make_cosm_def.py. Abacus's background has no radiation (Cosmology.cpp: H^2 = Omega_m a^-3 +
+  Omega_K a^-2 + Omega_X(a)), matching ZeroRadiation, and it scales CLASS_power from z = 2.5 with its own growth factor, as monofonIC
+  does from ztarget to zstart.
+- Confirmed with the MuchoUchuu team (2026-12-02): the 0.06 eV default neutrino was intended. Still to obtain: their monofonIC version
+  (the 2020-08 NGENIC phase sign flip; its pinned CLASS and defaults), i.e. their monofonIC log, input_class_parameters.ini and
+  input_powerspec.txt, and a halo catalog to check phases and orientation.
+- Sims: Simulations/MuchoUchuu/ (MuchoUchuu_N1500.def / MuchoUchuu_N3456.def + MuchoUchuu.par2, boxes/AbacusAurora_MuchoUchuu_N<NP>.par2).
+  Phases: their NGENIC noise (seed 63067, GridRes 4096), /flare/Abacus/helenshao/ICs/muchouchuu_ngenic_N4096/noise.
 
 ------
 

@@ -1,0 +1,12 @@
+SimName = "AbacusAurora_FLAMINGO_PlanckNu0p12Var_AbacusCLASS_N2500"
+
+#include "../FLAMINGO_N2500.def"
+#include "../FLAMINGO.par2"
+#include "../../../Cosmologies/abacus_cosm303/cosm.def"
+
+# FLAMINGO PlanckNu0p12Var parameters with AbacusAurora's standard CLASS settings (abacus_cosm303: abacus_base.pre, 2011 HyRec, pk_ref
+# precision, YHe = BBN, reio_camb tau = 0.0544; z = 1 P_cb). Partner of AbacusAurora_FLAMINGO_PlanckNu0p12Var_N2500 (abacus_cosm203): same
+# FLAMINGO.par2, phases and outputs, so the pair differs only in the CLASS settings (Cosmologies/README.md, c302-c308).
+
+# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10).
+SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]

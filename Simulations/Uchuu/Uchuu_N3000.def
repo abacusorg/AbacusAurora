@@ -1,0 +1,18 @@
+# Resolution file for the Uchuu box at NP = 3000^3: the LARGE class of "Considerations for Aurora.md" (interparticle spacing
+# 2000/3000 = 0.667 Mpc/h, the PNG Large IPS). Included before ../Uchuu.par2 by boxes/AbacusAurora_Uchuu_N3000.par2.
+# Cost ~15 node-hours (2.7e10 particles at ~2e9 particles/node-hour at Large res), ~1 h on 16 capacity nodes.
+## includes (before ../Uchuu.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first.
+BoxSize = 2000.   # Mpc/h (Uchuu L = 2000 Mpc/h)
+
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large resolution class: softening ell/30, TimeStepAccel x2, Map_AccretionLookahead 1, Large MAP tuning;
+                                   # its PNG FinalRedshift and timeslices are overridden by ../Uchuu.par2
+
+NP = 3000**3
+CPD = 675          # "Considerations for Aurora.md" (675 = 3^3 x 5^2); PPC = 88.8
+NumZRanks = 4      # capacity queue, 16 nodes x 2 ranks = 8 x 4 domain: ~84 slabs per x-rank, ~169 cells per z-column,
+                   # 1.7e9 particles/node (capacity fine up to ~4500^3 on 16 nodes)

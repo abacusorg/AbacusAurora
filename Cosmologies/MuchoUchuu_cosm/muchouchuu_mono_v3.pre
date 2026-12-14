@@ -1,0 +1,47 @@
+# MuchoUchuu CLASS settings for CLASS v3.2.0 (option 4): the exact CLASS that monofonIC uses (wullm/class_public, branch
+# monofonic_compatible_dcdm, commit 6b53c19 = ~/monofonic/build_class/_deps/class-src), built standalone as ~/class_public_v3.2/class
+# with monofonIC's flags (mpicc/icx -fp-model=precise -O3 -march=native -fiopenmp; HyRec 2020). Use INSTEAD of ../abacus_base.pre:
+#   ~/class_public_v3.2/class abacus_cosm400.ini ../MuchoUchuu_cosm/muchouchuu_mono_v3.pre
+# Every setting below is what monofonIC's CLASS plugin passed for the MuchoUchuu ic.conf (its control file input_class_parameters.ini,
+# 2026-11-30, our monofonIC 2de3faa+), minus the cosmology (in the CLASS.ini), with Abacus outputs: output mPk,dTk (plugin: dTk,vTk),
+# P_k_max 50 h/Mpc (plugin: max(20, grid kmax) = 44.6 h/Mpc for GridRes 4096), z_pk adding 1, 3, 7, 49 to the plugin's 24, 2.5, 0,
+# and file-output keys. No recombination line: v3.2's default (HyRec 2020), as in monofonIC.
+# CLASS_power = z3_pk.dat (TOTAL matter, z = 2.5). See ../README.md (abacus_cosm400).
+
+z_max_pk = 238.8
+P_k_max_h/Mpc = 50.
+output = mPk,dTk
+extra_metric_transfer_functions = yes
+gauge = synchronous
+Omega_k = 0
+Omega_scf = 0
+Omega_fld = 0
+P_k_ini type = analytic_Pk
+T_cmb = 2.7255
+YHe = 0.245401
+reio_parametrization = reio_none
+k_per_decade_for_pk = 100
+k_per_decade_for_bao = 100
+compute_damping_scale = yes
+tol_perturbations_integration = 1e-08
+tol_background_integration = 1e-09
+hyper_flat_approximation_nu = 7000
+transfer_neglect_delta_k_S_t0 = 0.17
+transfer_neglect_delta_k_S_t1 = 0.05
+transfer_neglect_delta_k_S_t2 = 0.17
+transfer_neglect_delta_k_S_e = 0.13
+delta_l_max = 1000
+background_verbose = 1
+thermodynamics_verbose = 1
+perturbations_verbose = 0
+transfer_verbose = 0
+primordial_verbose = 0
+harmonic_verbose = 0
+fourier_verbose = 1
+lensing_verbose = 0
+output_verbose = 1
+z_pk = 0.0, 1.0, 2.5, 3.0, 7.0, 24.0, 49.0
+headers = yes
+format = camb
+write parameters = yes
+input_verbose = 1

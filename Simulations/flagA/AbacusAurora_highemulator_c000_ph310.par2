@@ -1,0 +1,11 @@
+# This is a copy of our central emulator, now at Large resolution.
+# We expect this can run in about 3 node-hrs, so using a 9x2 domain on debug-scaling should finish easily.
+
+SimName = "AbacusAurora_highemulator_c000_ph310"
+
+#include "../EmulatorHigh.par2"
+
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+ZD_Seed = @ZD_Seed@+310-300
+
+

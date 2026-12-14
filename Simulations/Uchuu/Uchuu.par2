@@ -1,0 +1,54 @@
+# Shared template for the Uchuu-matched box (2 Gpc/h, Planck 2015, Uchuu's phases). DRAFT 2026-12-03: the phases need Uchuu's 2LPTic seed.
+# Each per-box par2 (boxes/) includes, in this order (as the FLAMINGO and MuchoUchuu boxes):
+#   ../Uchuu_N<NP>.def                 the resolution: site file, BoxSize, base.def, the resolution-class template, NP, CPD, NumZRanks
+#   ../Uchuu.par2                      this file: everything shared (phases, outputs, checkpoints); it overrides the template's outputs
+#   ../../../Cosmologies/Uchuu_cosm/cosm.def   the cosmology (Planck 2015; Uchuu's own CAMB P(k) at z = 0, rescaled to sigma_8 = 0.8159)
+# Resolution ("Considerations for Aurora.md"): Uchuu_N3000.def = Large class (3000/675, IPS 0.667 Mpc/h, LargeTemplate.par2), ~15 node-hours.
+# Their setup (Ishiyama et al. 2021, arXiv:2007.14720, sec. 2): 12800^3 in 2000 Mpc/h, parallel 2LPTic at z = 127, CAMB transfer function,
+# GreeM. Ours: their linear P(k) and (once known) their white noise, with our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift
+# and the other IC parameters from ../base.def). Provenance: Cosmologies/Uchuu_cosm/UCHUU_MATCHING.md.
+# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
+
+# Custom parameters (BoxSize, NP, CPD and NumZRanks are set in Uchuu_N<NP>.def)
+LogVerbosity = -1
+
+# Uchuu's phases: NOT YET AVAILABLE. Uchuu's ICs used 2LPTic's N-GenIC random numbers; with their seed, the noise will be dumped by
+# ~/monofonic-ngenic (generator NGENIC) as k-space slabs, like MuchoUchuu's. The directory below does not exist yet, so a run stops at
+# setup (Zeldovich-MPI checks that the first slab exists) instead of silently drawing random phases from ZD_Seed. Set the real path
+# (and check ZD_WhiteNoiseLayout against their IC particles) before running.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/uchuu_ngenic_SEED_TBD/noise/output_k_space_slab"
+ZD_WhiteNoiseLayout = "zfast"
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners (to be checked against 2LPTic's mode set)
+
+LCOrigins = None   # No light cones
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None
+
+FinalRedshift = 0.0   # (LargeTemplate.par2 sets 0.2997 for PNG; Uchuu runs to z = 0)
+
+# Outputs at Uchuu's 50 snapshot redshifts (Cosmologies/Uchuu_cosm/Uchuu_snapshot_redshift_scalefactor.txt, z = 13.96 ... 0) as DM time
+# slices (2026-12-04), replacing base.def's usual 11:
+#   "all" at z = 0, 0.49, 1.12 (Uchuu's snapshots nearest z = 0, 0.5, 1.1), "subP8" at the other 30 with z <= 3,
+#   "subP64" at the 17 above z = 3. Estimated ~1.6 TB (an "all" slice is ~230 GB).
+# Abacus shortens time steps to land on time slices, and each time slice adds an epoch to every MAP's log, so every Uchuu snapshot is
+# also a MapLog epoch.
+TimeSliceRedshifts_Subsample = [0, 0.022, 0.045, 0.093, 0.14, 0.19, 0.25, 0.3, 0.36, 0.43, 0.49, 0.56, 0.63, 0.7, 0.78, 0.86, 0.94, 1.03, 1.12, 1.22, 1.32, 1.43, 1.54, 1.65, 1.77, 1.9, 2.03, 2.16, 2.3, 2.46, 2.61, 2.78, 2.95, 3.13, 3.31, 3.61, 3.93, 4.27, 4.63, 5.16, 5.73, 6.34, 7.02, 7.76, 8.58, 9.47, 10.44, 11.51, 12.69, 13.96]
+TimeSliceRedshifts_Samplers = ["all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64"]
+
+# MapLog nodes: AbacusAurora's 51 (base.def) minus those within one time step of an Uchuu snapshot (../MuchoUchuu/prune_maplog.py) and minus
+# the snapshots themselves (they are time slices above): 34 nodes ("Considerations for Aurora.md": the AbacusAurora MapLogRedshifts, plus
+# the external simulation's redshifts). Abacus records at most one MapLog node per step and does not shorten steps for them. Every MapLog
+# node and time slice adds an epoch to every MAP's log (uint16 length, see the TNG300 1512^3 failure): 34 + 50 = 84 epochs here vs
+# ~117 in the FLAMINGO 2500^3 boxes (51 nodes + 79 slices, 13 shared).
+MapLogRedshifts = [0.0596, 0.1228, 0.2607, 0.3359, 0.4156, 0.5, 0.5895, 0.6842, 0.8, 0.8911, 1.0039, 1.1, 1.25, 1.4, 1.677, 1.8367, 2, 2.35, 3, 3.255, 3.5, 3.7776, 4, 4.3644, 5.0233, 5.3825, 6.1664, 6.5937, 7.5264, 8.0349, 9.1446, 11.0699, 13.3605, 15.1244]
+
+SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO and MuchoUchuu boxes
+# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
+SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]

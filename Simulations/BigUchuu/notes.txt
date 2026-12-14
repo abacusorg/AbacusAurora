@@ -1,0 +1,21 @@
+# BigUchuu (theirs) (Tomo, 2026-12-10; Cosmologies/BigUchuu_cosm/param_planck2018_12800_4gpc_48): Tomo's modified 2LPTic
+# (2LPTnonlocal_public.modified, binary 2LPTnonlocal_mt64: N-GenIC's seed table and mode loop with the GSL ranlxd1 generator replaced by
+# MT19937-64), Seed 24548, Nmesh = Nsample = 12800, SphereMode 0 (cube), 12800^3 particles on a grid (GlassTileFac 12800) in 4000 Mpc/h,
+# z = 127, Fnl = 0, CAMB transfer function. NOT monofonIC (MuchoUchuu used monofonIC + CLASS).
+
+# AbacusAurora-BigUchuu (ours): their white noise and linear P(k), our own IC setup (embedded Zeldovich-MPI with PLT, InitialRedshift and the other IC parameters
+# from ../base.def), at our Base resolution (14580^3, finer than their 12800^3). The noise is N-GenIC-nested (seed table filled in shells
+# from the centre outwards, each column drawn from k = 0 up; checked: untracked mt64_noise_cube gives identical modes at Nmesh 256 and 512),
+# so every one of their modes is reproduced exactly on our grid; the extra modes (their Nyquist 6400 k_f = 10.05 h/Mpc to ours
+# 7290 k_f = 11.45 h/Mpc) are the draws the same generator gives at Nmesh 14580.
+# Validation of our reimplementation of the mt64 noise (2026-12-10): with Uchuu's Seed 89048 it reproduces Uchuu's own ICs (all 1.05e10
+# particles of their snapdir_000, IDs N^2 x + N y + z): r = 0.9992 at k < 0.006 h/Mpc, identity frame, b^2 = 0.998
+# (Cosmologies/Uchuu_cosm; untracked/mt64_noise/check_uchuu_mt64_seed89048.txt). End to end through Abacus (256^3 Uchuu, jobs 9187666,
+# 9187740): r = 0.9998, amplitude 0.9999 at the lowest k, identity frame. The BigUchuu slabs themselves (2026-12-10, job 9187772): equal to
+# an independent mt64_noise_cube to 1.4e-7 on all |f| < 48 modes, and a 640^3 run from them (job 9187775) matches cube x sqrt(P) D(z) with
+# r = 0.99998-1.00000, b = 1.000-1.004 up to k = 0.074 h/Mpc (Cosmologies/BigUchuu_cosm/mt64_noise/check_abacus_ics_vs_mt64_cube.py).
+
+# BigUchuu's phases: the mt64 white noise of Seed 24548 (Gaussian build), all modes of N0 = 14580, float32 k-space slabs written by
+# Cosmologies/BigUchuu_cosm/mt64_noise/pbs_biguchuu_noise.sh (job 9187772; 7291 x 1.70 GB = 12.4 TB; checksums in ../noise_sha256.txt).
+# Conventions (from Uchuu, made with the same code): delta(k) = +sqrt(-ln u) e^{i phase} (no extra phase), and their particle (x, y, z)
+# = 2LPTic grid (i, j, k) = their positions in [0, L). Our Abacus positions are in [-L/2, L/2), so theirs = ours + L/2 per axis.
