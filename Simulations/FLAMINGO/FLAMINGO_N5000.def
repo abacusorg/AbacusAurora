@@ -15,8 +15,8 @@ BoxSize = 10*@H0@  # FLAMINGO L = 1000 Mpc, expressed in Mpc/h
                             # run overflowed at z = 0.32 with 77).
 
 NP = 5000**3
-CPD = 1215         # PPC = 70; 1215 = 3^5 x 5 does not divide 5000. Derivatives deriv*_1215_* must be generated before the first run.
-NumZRanks = 15     # prod queue, 270 nodes x 2 ranks = 36 x 15 domain: ~34 slabs per x-rank, 81 cells per z-column, 4.6e8 particles/node
+CPD = 1225         # PPC = 68; 1225 = 5^2 x 7^2 does not divide 5000; derivatives deriv32_1225_8_2_8 exist (613 files)
+NumZRanks = 22     # prod queue, 275 nodes x 2 ranks = 25 x 22 domain: 49 slabs per x-rank, ~55.7 cells per z-column, 4.5e8 particles/node
                    # (5000^3 is too big for capacity, <= 16 nodes, fine up to ~4500^3; prod needs >= 256 nodes)
 # White noise: FLAMINGO's N0 = 8192 set (GridRes 5000; the grid must be at least NP^(1/3)). Its modes below |k| ~ 512 grid units
 # match the N0 = 4096 set (FLAMINGO m8's noise) to better than ~1e-3; the smaller scales are beyond any FLAMINGO DMO run.
