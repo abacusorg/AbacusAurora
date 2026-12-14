@@ -1,0 +1,17 @@
+# TNG300 phases at 1512^3, high resolution (HighRes.par2: softening ell/50, Alex's MAP parameters).
+# 17 outputs only: 100 slices overflowed the uint16 MapLog length (job 9141920, z = 0.32).
+SimName = "TNG300_1512_wn1512_camb_z99_PLT_2LPT"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../HighRes.par2"   # includes aurora.def and base.def
+#include "./TNG300.def"
+
+NP = 1512**3
+CPD = 375        # PPC = (1512/375)^3 = 66
+ZD_CornerModes = 1
+
+# TNG snapshot redshifts (snap numbers in the comment) where they lie within 0.01 of an Aurora epoch; Aurora epochs otherwise.
+TimeSliceRedshifts_Subsample = [20.0464909888075, 4.99593346816462, 4.00794511146527, 3.5, 3.00813107163038, 2.35, 2.00202813925285, 1.49551216649556, 1.4, 1.1, 0.99729422578194, 0.8, 0.503047523244883, 0.297717684517447, 0.19728418237601, 0.0994018026302219, 0.0]
+# snaps:                      0                 17                21                Aur  25                Aur   33                40                Aur  Aur  50                Aur  67                 78                 84                91                  99
+TimeSliceRedshifts_Samplers = [ "all" ]
