@@ -81,6 +81,14 @@ raw seed-1 noise to rounding (the Gaussian part) and prints the rms of (w+ - w-)
 
 Outputs: **TBD** (UNIT-PNG snapshot redshifts asked of Adrian); base.def defaults until then.
 
+IC check before production (as MuchoUchuu N3456, job 9176284): the production +100 par2 run z = 99 -> 24 with all particles on 16
+debug-scaling nodes (~3 node-hours), staged in `/flare/Abacus/helenshao/ICs/unitpng_iccheck/` (par2, list, `check_iccheck_unitpng.py`,
+`pbs_check_iccheck.sh`). Particles (1/16, CIC 512^3) vs (F) fastPM's own nc = 256 LinearDensityK x D(24)/D(0): frame search (expected
+identity, no conjugation), r, b^2, and a per-shell fit delta = a G + c NG with fastPM's f_NL = 0 field and f_NL term (c = 1: Abacus carries
+the f_NL term at fastPM's strength); and (B) the same against our noise x sqrt(P_lin) to |k| = 256 per axis. Mock test (a 512^3 field built
+from fastPM's f_NL = 100 field): identity frame, r = 1, a = c = 1 in every shell; the f_NL term is visible (vs the f_NL = 0 field
+1/r^2 - 1 = 1e-4 at |k| < 32).
+
 f_NL set: **+-100 pair** (Daniel, 2026-12-14). +100 matches UNIT-PNG; -100 uses the same fixed, inverted phases. (w+ - w-)/2 isolates
 the f_NL term and (w+ + w-)/2 the Gaussian part, so a mismatch with UNIT-PNG can be split into the two (Daniel: an offset in the amplitude
 of the non-Gaussian part is worth testing, rather than only comparing an f_NL = 0 run). Still ask Adrian whether they ran f_NL = 0 or -100
@@ -127,3 +135,27 @@ orthogonal CMB/LSS, the P^(-1/3) variants); local needs none of it, which is why
 So Charlie's code cannot reproduce UNIT-PNG as it stands: its phases come from the Abacus RNG, and its padding and output mask differ from
 fastPM. The one choice Charlie's design bore on was padding; Daniel decided (2026-12-14) to match fastPM, i.e. no padding.
 Both pipelines end in the same Zeldovich-MPI white-noise read.
+
+### White-noise sets: one per f_NL value, in both pipelines
+
+Zeldovich-MPI reads one finished white-noise field per run (`ZD_WhiteNoise`), with the f_NL term already in it, so every f_NL value needs
+its own set of slabs. For the UNIT-PNG pair that is two sets (513 GB each, 2049 slabs of 4096^2 complex128):
+
+| set | made by | used by |
+| --- | --- | --- |
+| `/flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnl100_N4096/noise/` | monofonIC, `png_fNL_local = 100` (job 9205694, 2026-12-15) | `boxes/AbacusAurora_UNITPNG_fNL100_N3456.par2` (= UNIT-PNG) and its IC check |
+| `/flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnlm100_N4096/noise/` | monofonIC, `png_fNL_local = -100` (job 9205726) | `boxes/AbacusAurora_UNITPNG_fNLm100_N3456.par2` |
+| `/flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_N4096/noise/` | monofonIC, raw NGENIC seed 1 (no fixing, inversion or f_NL) | no box; reference for the checks (W = -u/\|u\|) |
+
+Each monofonIC run redoes the whole chain (NGENIC draw, fixing, inversion, phi, square, add f_NL q/a) for its one f_NL value, about 7 min
+on 4 nodes. Nothing is cached between f_NL values; for local f_NL the squaring is too cheap to be worth caching.
+
+Charlie's pipeline also ends with one white-noise set per f_NL value: `PNG_Combine` writes `phi_<shape>_fNL<f>_divided_y.*` for each value
+in `--set` (e.g. `--set local:10,-10` gives two sets), and each box points `ZD_WhiteNoise` at its own set (as the pngA boxes do). What it
+reuses across f_NL values is the *ingredients*: phi_G (step 1, one per seed) and the kernel K[phi_G] (step 2, one per seed and shape),
+which is the expensive step for the non-local shapes. The per-f_NL combine w = s (phi_G + f_NL K) is cheap. So the difference is where
+the cache sits (Charlie: phi_G and K on disk, combine per f_NL; ours: recompute per f_NL), not the number of white-noise sets a run reads.
+
+Because f_NL enters linearly for fixed phi, any further value with these phases can be made from two existing sets without rerunning
+monofonIC: w(f) = w(0) + (f/100) [w(100) - w(0)], e.g. w(-100) = 2 w(0) - w(+100); w(0) is the f_NL = 0 run (fixed and inverted), or
+(w(+100) + w(-100))/2. `check_pair_N4096.py` uses exactly this: (w+ + w-)/2 must equal the fixed, inverted raw noise to rounding.
