@@ -225,16 +225,19 @@ ax.semilogx(Ns, cum[Ns - 1], "o-", color="C3", label="Tomo's N most massive host
 ax.axhline((rd < RMATCH).mean(), color="0.5", ls="--", label="random points")
 ax.set_xlabel("N (most massive hosts by Mvir)"); ax.set_ylabel(f"fraction with a FoF halo within {RMATCH} Mpc/$h$"); ax.set_ylim(0, 1.02)
 ax.legend(); ax.set_title(f"BigUchuu z = {ZLAB}"); fig.tight_layout(); fig.savefig(OUT + "_rank.png", dpi=120); plt.close(fig)
-# slice
-Z0, DZ, X0, W = 2000.0, 20.0, 1500.0, 500.0
-fig, ax = plt.subplots(figsize=(8.5, 8.5))
+# slice: full box and a zoom, slab Z0 <= z < Z0 + DZ
+Z0, DZ, ZOOM = 2000.0, 100.0, (1500.0, 2500.0)
 hm = (h[:, 2] >= Z0) & (h[:, 2] < Z0 + DZ) & (h[:, 3] > MCUT)
 fm = (fofh[:, 2] >= Z0) & (fofh[:, 2] < Z0 + DZ)
-ax.scatter(fofh[fm, 0], fofh[fm, 1], s=8 + 40 * np.log10(fofh[fm, 3] / fofh[fm, 3].min() + 1), facecolor="none", edgecolor="C0", lw=1.2,
-           label=f"AbacusAurora FoF ({fm.sum()})")
-ax.scatter(h[hm, 0], h[hm, 1], s=10, color="C3", marker="x", label=f"Tomo hosts, Mvir > {MCUT:.1e} ({hm.sum()})")
-ax.set_xlim(X0, X0 + W); ax.set_ylim(X0, X0 + W); ax.set_aspect("equal")
-ax.set_xlabel("x [Mpc/$h$]"); ax.set_ylabel("y [Mpc/$h$]"); ax.legend(loc="upper right", fontsize=9)
-ax.set_title(f"BigUchuu z = {ZLAB}, slab {Z0:g} <= z < {Z0 + DZ:g} Mpc/$h$")
+fig, axs = plt.subplots(1, 2, figsize=(16, 8))
+for a, (lo, hi), big in zip(axs, ((0.0, L), ZOOM), (False, True)):
+    a.scatter(fofh[fm, 0], fofh[fm, 1], s=(60 if big else 14), facecolor="none", edgecolor="C0", lw=1.2, label=f"AbacusAurora FoF, M > {NMIN * MEFF:.1e} ({fm.sum()})")
+    a.scatter(h[hm, 0], h[hm, 1], s=(25 if big else 5), color="C3", marker="x", lw=1.2, label=f"Tomo Rockstar hosts, Mvir > {MCUT:.1e} ({hm.sum()})")
+    a.set_xlim(lo, hi); a.set_ylim(lo, hi); a.set_aspect("equal"); a.set_xlabel("x [Mpc/$h$]"); a.set_ylabel("y [Mpc/$h$]")
+    if not big:
+        a.plot([ZOOM[0], ZOOM[1], ZOOM[1], ZOOM[0], ZOOM[0]], [ZOOM[0], ZOOM[0], ZOOM[1], ZOOM[1], ZOOM[0]], color="0.4", lw=0.8)
+        a.legend(loc="upper right", fontsize=9, framealpha=0.95)
+    a.set_title("full box" if not big else "zoom")
+fig.suptitle(f"BigUchuu z = {ZLAB}: slab {Z0:g} <= z < {Z0 + DZ:g} Mpc/$h$ (circles: our FoF halos; crosses: Tomo's hosts)")
 fig.tight_layout(); fig.savefig(OUT + "_slice.png", dpi=120); plt.close(fig)
 say(f"wrote {OUT}_{{hmf,match,rank,slice}}.png, {OUT}_match.txt, {OUT}_fof.npy")
