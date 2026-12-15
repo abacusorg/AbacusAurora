@@ -81,13 +81,33 @@ raw seed-1 noise to rounding (the Gaussian part) and prints the rms of (w+ - w-)
 
 Outputs: **TBD** (UNIT-PNG snapshot redshifts asked of Adrian); base.def defaults until then.
 
-IC check before production (as MuchoUchuu N3456, job 9176284): the production +100 par2 run z = 99 -> 24 with all particles on 16
-debug-scaling nodes (~3 node-hours), staged in `/flare/Abacus/helenshao/ICs/unitpng_iccheck/` (par2, list, `check_iccheck_unitpng.py`,
-`pbs_check_iccheck.sh`). Particles (1/16, CIC 512^3) vs (F) fastPM's own nc = 256 LinearDensityK x D(24)/D(0): frame search (expected
-identity, no conjugation), r, b^2, and a per-shell fit delta = a G + c NG with fastPM's f_NL = 0 field and f_NL term (c = 1: Abacus carries
-the f_NL term at fastPM's strength); and (B) the same against our noise x sqrt(P_lin) to |k| = 256 per axis. Mock test (a 512^3 field built
-from fastPM's f_NL = 100 field): identity frame, r = 1, a = c = 1 in every shell; the f_NL term is visible (vs the f_NL = 0 field
-1/r^2 - 1 = 1e-4 at |k| < 32).
+IC check before production (as MuchoUchuu N3456, job 9176284): the production +100 par2 run z = 99 -> 24 with all particles
+(job 9205788, 2026-12-15, 12 min on 16 debug-scaling nodes, exit 0; log: `[external noise] reading .../unitpng_ngenic_seed1_fnl100_N4096/noise/
+output_k_space_slab_y.<y>, layout xfast (x fastest), double, N0=4096`; output `/flare/Abacus/helenshao/AbacusAurora_UNITPNG_fNL100_N3456_ICcheck_z24`,
+223 GB, to delete after the checks). Scripts and results in `/flare/Abacus/helenshao/ICs/unitpng_iccheck/`. 1/16 of the particles, CIC 512^3.
+
+1. `check_iccheck_unitpng.py` (job 9205909): vs (F) fastPM's own nc = 256 LinearDensityK x D(24)/D(0) and (B) our noise x sqrt(P_lin).
+   **Orientation PASS**: best frame particle (x, y, z) = fastPM (x, y, z), no conjugation. **Phases PASS**: r = 1.00000 at k < 0.025,
+   0.99997 at 0.025-0.05, 0.99980 at 0.05-0.1, 0.99885 at 0.1-0.2 h/Mpc (MuchoUchuu N3456: 0.99980, 0.99887). **Gaussian amplitude PASS**:
+   a = 0.9997-1.0001 at k < 0.1. F and B agree shell by shell (our noise = fastPM's through Abacus). The particles correlate better with
+   fastPM's f_NL = 100 field than its f_NL = 0 field (1/r^2 - 1 = 0.00168 vs 0.00212 at |k| < 32 k_f): the f_NL term is there.
+   But the 2-template fit delta = a G + c NG gives c = 1.03, 1.21, 1.49, 2.03, 2.92 rising with k.
+2. Cause: second-order gravity. delta2 = F2[G, G] is quadratic in the same Gaussian modes as the local template phi^2 and correlates with
+   it (r = 0.36-0.56 on fastPM's field), so it leaks into c. Mock (G + NG + 0.7 T2): the 2-template c = 1.01, 1.14, 1.35, 1.72, 2.35, as in the
+   data. `check_iccheck_unitpng_d2.py` (job 9206099) adds T2 = EdS delta2 from fastPM's G as a third template: c = 1.018 +- 0.011,
+   1.019 +- 0.008, 1.019 +- 0.006, 1.022 +- 0.005 at k < 0.1, 1.05 at 0.1-0.2 (rising beyond: third order, grid), with e = 0.95-0.98.
+   Using our 4096^3 f_NL term instead of fastPM's 256^3 one changes nothing (the two agree to 1e-4 at k < 0.2). The remaining ~2% is
+   attributed to the template (EdS kernel vs Abacus's LCDM + 2LPT ICs + PLT; e != 1). Abacus's path from the noise to the particles is
+   linear and mode by mode, so it cannot scale the f_NL term differently from the Gaussian part at the same k.
+   (Bug found by the mock and fixed before the run: fastPM's LinearDensityK has DC = 1, which leaks a linear-in-G piece into delta^2.)
+3. Model-free test: the -100 IC check (`UNITPNG_fNLm100_N3456_ICcheck_z24.par2`; analysis `pbs_check_iccheck_m100.sh` ->
+   `check_iccheck_pair.py`). In (delta(+) - delta(-))/2 every term even in f_NL (G, delta2[G], ...) cancels exactly; c from the
+   half-difference needs no gravity model. Mock (D- = D+ - 2 NG): c = 1.0000 in every shell.
+   **Result (job 9207535, 2026-12-15): c = 1 — PASS.** Half-difference vs fastPM's f_NL term: c = 1.005 +- 0.009, 0.994 +- 0.004,
+   0.9995 +- 0.003, 0.9997 +- 0.003, 0.998 +- 0.003, 0.997 +- 0.003 in the shells from k = 0.003 to 0.40 h/Mpc; the half-sum gives
+   a = 1.0000-0.9964 there and c/a = 0.994-1.005. Against our own 4096^3 f_NL term: same to 0.003. Below 1 only past k ~ 0.4
+   (0.98 at 0.4-0.6, 0.94 at 0.6-0.8), tracking a (CIC/interlacing and nonlinear damping at z = 24 act on both parts alike). So the
+   ~2% excess in the one-box fit was the delta2 template, not the ICs. Plot: `unitpng_iccheck/plots/iccheck_5_fnl_amplitude.png`.
 
 f_NL set: **+-100 pair** (Daniel, 2026-12-14). +100 matches UNIT-PNG; -100 uses the same fixed, inverted phases. (w+ - w-)/2 isolates
 the f_NL term and (w+ + w-)/2 the Gaussian part, so a mismatch with UNIT-PNG can be split into the two (Daniel: an offset in the amplitude
@@ -159,3 +179,29 @@ the cache sits (Charlie: phi_G and K on disk, combine per f_NL; ours: recompute 
 Because f_NL enters linearly for fixed phi, any further value with these phases can be made from two existing sets without rerunning
 monofonIC: w(f) = w(0) + (f/100) [w(100) - w(0)], e.g. w(-100) = 2 w(0) - w(+100); w(0) is the f_NL = 0 run (fixed and inverted), or
 (w(+100) + w(-100))/2. `check_pair_N4096.py` uses exactly this: (w+ + w-)/2 must equal the fixed, inverted raw noise to rounding.
+
+### Measured: Charlie's construction vs ours on the same Gaussian part (step 1, Daniel 2026-12-15)
+
+`/flare/Abacus/helenshao/ICs/unitpng_charlie/` (job 9207565 built the fields; job 9207587 ran `compare_1500.py` -> `compare_1500.txt`,
+`compare_1500_fnl_term.png`, `compare_1500_linear_pk.png`). At N = 1500, the f_NL = +100 white noise built by Charlie's own `Kernel_MPI` +
+`PNG_Combine` (91d4139, double) from phi_G = 0.6 sqrt(P_zeta/L^3) x our fixed, inverted seed-1 noise, against ours (the 4096^3 f_NL = +100
+slabs cropped to 1500). Variants: c0 = Charlie's default (padded M = 2252, corners zeroed), c0u = unpadded (M = 1500), c1 = padded with
+corners kept.
+
+| k [h/Mpc] | NG/G (ours) | f_NL-term amplitude ratio, c0u / c0 / c1 | 1 - r(NG) c0 | linear P ratio - 1 (all) |
+|---|---|---|---|---|
+| < 0.6 | 0.4-1.2% | 1.0000 | < 1e-5 | < 1.3e-7 |
+| 1.1 | 1.3% | 0.9997 / 0.9997 / 0.9998 | 3e-4 | < 1e-7 |
+| 2.7 | 1.4% | 0.996 / 0.996 / 0.998 | 4e-3 | < 2e-6 |
+| 4.2 | 1.4% | 0.979 / 0.970 / 0.988 | 0.03 | 0.5-1.3e-5 |
+| 4.55 (just below k_Nyq = 4.71) | 1.4% | 0.94 / 0.92 / 0.98 | 0.08 | 1-3e-5 |
+| 5-7.7 (corners) | 1.5% | zeroed / zeroed / 0.96-0.85 | (c1) 0.04-0.15 | c0, c0u: -1; c1: 2-6e-5 |
+
+- For the padded versions the amplitude ratio equals r(NG): Charlie's f_NL term is our f_NL term minus a piece uncorrelated with it. That
+  piece is the coupling to phi modes between k_Nyq(1500) and k_Nyq(4096), which ours squares on the 4096 mesh (as fastPM did for UNIT-PNG)
+  and Charlie's 1500 grid never has. Padding vs aliasing (c0 vs c0u) is a smaller effect than that, and corners kept (c1) is closest.
+- The field difference is < 1e-4 of w below k = 0.6 h/Mpc and <= 0.6% just below k_Nyq; the linear P(k) changes by <= 3e-5 inside the
+  sphere. Zeroing the corners removes all power above k_Nyq (c0, c0u), as in any Charlie-default box.
+- Starting both from the same 4096 grid and cutting to k < k_Nyq(1500) would remove the gap on the f_NL term only if the square were done
+  on the 4096 grid; the gap measured here is what a box built with Charlie's pipeline at its own resolution would differ by.
+- Late-time effect: step 3 (`Simulations/UNITPNG/boxes/*_N1500.par2`, analysis `compare_sims_1500.py`).

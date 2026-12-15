@@ -1,0 +1,17 @@
+SimName = "AbacusAurora_UNITPNG_fNL100_N1500"
+
+#include "../UNITPNG_N1500.def"
+#include "../UNITPNG.par2"
+#include "../../../Cosmologies/UNIT_cosm/cosm.def"
+
+# 1500^3 construction-comparison box (Daniel, 2026-12-15): OURS. The 4096^3 fastPM-recipe f_NL = +100 noise (the production UNIT-PNG noise) cropped to 1500^3, corners kept.
+# All three boxes (fNL100, fNL100charlieC0, fNL100charlieC1) share the same Gaussian part: N-GenIC seed 1, fixed, inverted.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnl100_N4096/noise/output_k_space_slab"
+ZD_CornerModes = 1
+ZD_f_NL = 100            # metadata only (already in the noise)
+ZD_f_NL_local = 1        # shape switch
+
+# Outputs for the late-time P(k) comparison: subsamples at five redshifts (decreasing z), no MapLog.
+TimeSliceRedshifts_Subsample = [3.0, 2.0, 1.0, 0.5, 0.0]
+TimeSliceRedshifts_Samplers = ["subP8", "subP8", "subP8", "subP8", "subP8"]
+MapLogRedshifts = None
