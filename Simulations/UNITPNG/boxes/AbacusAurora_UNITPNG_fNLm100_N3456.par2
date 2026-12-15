@@ -1,0 +1,12 @@
+SimName = "AbacusAurora_UNITPNG_fNLm100_N3456"
+
+#include "../UNITPNG_N3456.def"
+#include "../UNITPNG.par2"
+#include "../../../Cosmologies/UNIT_cosm/cosm.def"
+
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnlm100_N4096/noise/output_k_space_slab"   # f_NL = -100; files _y.0..2048, N0 = 4096
+ZD_f_NL = -100           # metadata only (already in the noise), as the pngA boxes
+ZD_f_NL_local = 1        # shape switch
+
+# UNIT-PNG cosmology (UNIT_cosm): Planck 2015, Omega_m = 0.3089, h = 0.6774, n_s = 0.9667, sigma_8 = 0.8147; their CAMB table at z = 0
+# (includes the 0.06 eV neutrino step) x 0.99638063, all matter in particles. Local f_NL = -100 is in the white noise: the minus partner of the UNIT-PNG box (same phases; +-100 pair, Daniel 2026-12-14).

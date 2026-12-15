@@ -16,12 +16,13 @@ Omega_DE = 1.0-@Omega_M@   # 0.6911
 # Informational (not used by Abacus):
 n_s = 0.9667
 Omega_b = 0.048206
-sigma_8 = 0.8147        # as quoted; the table below integrates to 0.8162 (TBD whether fastPM renormalised it, see UNITPNG_MATCHING.md)
+sigma_8 = 0.8147        # fastPM renormalises the raw table (sigma_8 = 0.8162) to this; UNIT_power_z0 includes that factor
 
-# Spectrum: their file as received (k [h/Mpc], P [(Mpc/h)^3], z = 0 assumed: TBD), Delta ln k = 0.02, k = 1e-4 .. 206 h/Mpc.
+# Spectrum: their table Planck2015Table4LastColumn_matterpower.dat (z = 0; k [h/Mpc], P [(Mpc/h)^3], Delta ln k = 0.02, k = 1e-4 .. 206 h/Mpc)
+# x 0.99638063, fastPM's renormalisation to sigma_8 = 0.8147, by make_unit_power.py (factor measured from fastPM's own LinearDensityK).
 # abacus.py sets ZD_Pk_sigma_ratio = D(InitialRedshift)/D(0) and Zeldovich-MPI multiplies the table by its square.
-ZD_Pk_filename = "$PAR2_DIR$/Planck2015Table4LastColumn_matterpower.dat"
+ZD_Pk_filename = "$PAR2_DIR$/UNIT_power_z0"
 ZD_Pk_file_redshift = 0.0
 
 # Recorded in the output headers; not used by Abacus:
-CLASS_settings = "UNIT-PNG input P(k) Planck2015Table4LastColumn_matterpower.dat (not CLASS)"
+CLASS_settings = "UNIT-PNG input P(k) Planck2015Table4LastColumn_matterpower.dat x 0.99638063 (sigma_8 = 0.8147; not CLASS)"
