@@ -1,0 +1,26 @@
+# Abacus cosmology parameters for the BigUchuu-matched box (4 Gpc/h, Planck 2018 = the MuchoUchuu parameters), written by hand (2026-12-10).
+# No CLASS run: the spectrum is rebuilt from BigUchuu's 2LPTic inputs (Tomo Ishiyama's CAMB transfer file), so make_cosm_def.py does not
+# apply. The parameters are MuchoUchuu's (abacus_cosm400; Tomo, 2026-12-10: "the cosmology is the same as in MuchoUchuu"), but MuchoUchuu
+# used monofonIC + CLASS and BigUchuu 2LPTic + CAMB, so the spectrum is not abacus_cosm400's CLASS_power.
+
+w0 = -1.0
+wa = 0.0
+
+H0 = 67.66
+Omega_M = 0.3111        # total matter (2LPTic Omega = 0.3111); BigUchuu is dark-matter only, all of Omega_M in particles
+Omega_Smooth = 0.0
+Omega_K = 0.0
+Omega_DE = 1.0-@Omega_M@   # 0.6889 (2LPTic OmegaLambda)
+
+# Informational (param_planck2018_12800_4gpc_48; not used by Abacus):
+n_s = 0.9665
+Omega_b = 0.048975
+
+# Spectrum: 2LPTic's, k^0.9665 T(k)^2 from camb_planck2018_tf_z0.dat normalised to sigma_8 = 0.8102, by make_biguchuu_power.py.
+# abacus.py sets ZD_Pk_sigma_ratio = D(InitialRedshift)/D(0) and Zeldovich-MPI multiplies the table by its square (Abacus's growth
+# factor: no radiation, Omega_Smooth = 0, scale independent; 2LPTic's GrowthFactor is the same Lambda-CDM integral).
+ZD_Pk_filename = "$PAR2_DIR$/BigUchuu_power_z0"
+ZD_Pk_file_redshift = 0.0
+
+# Recorded in the output headers; not used by Abacus:
+CLASS_settings = "BigUchuu 2LPTic CAMB transfer function (not CLASS)"

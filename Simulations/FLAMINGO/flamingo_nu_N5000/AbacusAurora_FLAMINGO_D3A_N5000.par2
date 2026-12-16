@@ -5,7 +5,18 @@ SimName = "AbacusAurora_FLAMINGO_D3A_N5000"
 #include "../../../Cosmologies/abacus_cosm207/cosm.def"
 
 # FLAMINGO D3A cosmology (abacus_cosm207), FLAMINGO-matched linear input (CLASS v2.9 + flamingo_prod.pre, z = 1 P_cb; FLAMINGO_MATCHING.md).
-# Same as flamingo_nu_N2500/AbacusAurora_FLAMINGO_D3A_N2500.par2 except the template (NP = 5000^3).
+# Same as flamingo_nu_N2500/AbacusAurora_FLAMINGO_D3A_N2500.par2 except the template (NP = 5000^3) and the outputs below.
+
+# Fewer outputs than FLAMINGO.par2 (79 time slices + 51 MapLog nodes = 117 MapLog epochs), because every subsample time slice
+# and every MapLog node adds an epoch to every MAP's log, and the per-MAP log length is uint16 (mapforest.cpp: total_space < 0xffff).
+# The TNG300 1512^3 run (same High resolution class, a 205 Mpc/h box) overflowed at z = 0.32 after 77 epochs; this 1 Gpc box has
+# more massive clusters, so it overflows at fewer. Here: 30 epochs = 30 FLAMINGO snapshot redshifts, all particles at the 13 where
+# FLAMINGO kept L1_m8 particle data (z = 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5), subP8 at 17 more; no MapLog-only
+# nodes (MapLogs are still written at z = 0, with an epoch node at each of the 30 slices). Must stay here, after the includes:
+# FLAMINGO_N5000.def is included before FLAMINGO.par2, which would overwrite it.
+TimeSliceRedshifts_Subsample = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 0.85, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.04, 7.26, 8.7, 10.38, 12.26, 15.0]
+TimeSliceRedshifts_Samplers = ["all", "all", "all", "all", "all", "all", "subP8", "all", "subP8", "all", "subP8", "subP8", "all", "subP8", "all", "subP8", "subP8", "subP8", "all", "subP8", "all", "subP8", "all", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8"]
+MapLogRedshifts = None
 
 # SCR flush pinned to PTHREAD, as in the 2500^3 boxes.
 SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]
