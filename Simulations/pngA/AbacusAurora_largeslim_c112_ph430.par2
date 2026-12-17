@@ -1,6 +1,6 @@
-SimName = "AbacusAurora_large_c112_ph430"
+SimName = "AbacusAurora_largeslim_c112_ph430"
 
-#include "../Large.par2"
+#include "../LargeSlim.par2"
 #include "../PNG.par2"
 #include "../../Cosmologies/abacus_cosm112/cosm.def"
 
