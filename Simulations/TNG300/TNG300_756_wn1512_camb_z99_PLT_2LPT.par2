@@ -1,0 +1,17 @@
+# TNG300 phases at 756^3 (between TNG300-3, 625^3, and TNG300-2, 1250^3); Base class (Considerations for Aurora (new).md).
+# Outputs: base.def defaults (FinalRedshift 0, 11 time slices, 51 MapLog redshifts), via TNG300.def. Rerun of
+# the 100-snapshot run (all 100 TNG snapshots, no MapLogs; job 9141781) under the default-outputs rule. That run's output dir was
+# renamed to TNG300_756_wn1512_camb_z99_PLT_2LPT_100snap on flare (2026-12-17), freeing this SimName.
+# Noise: the 1512^3 files cropped to 756^3; ZD_CornerModes = 0 keeps |k| < 378 and drops only the |k| = 378 shell
+# (~1e-10 of the power), which TNG keeps; no current setting keeps it when cropping.
+# Softening: base.def ell/40 = 205/756/40 = 6.78 kpc/h. The 100snap run took ~0.4 h on 2 nodes.
+SimName = "TNG300_756_wn1512_camb_z99_PLT_2LPT"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./TNG300.def"
+
+NP = 756**3
+CPD = 175        # PPC = (756/175)^3 = 81
+ZD_CornerModes = 0

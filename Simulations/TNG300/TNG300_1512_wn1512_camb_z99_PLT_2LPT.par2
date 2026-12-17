@@ -1,0 +1,20 @@
+# TNG300 phases at 1512^3 (between TNG300-2, 1250^3, and TNG300-1, 2500^3); HighRes class (Considerations for Aurora (new).md).
+# Outputs: HighRes.par2 defaults (base.def's FinalRedshift 0, 11 time slices as subP8, 51 MapLog redshifts), via TNG300.def.
+# Rerun under the default-outputs rule. Earlier output dirs on flare: TNG300_1512_..._100snap (job 9141920) and the 17-slice run,
+# renamed to TNG300_1512_wn1512_camb_z99_PLT_2LPT_17snap (2026-12-17), freeing this SimName. Job 9141920 (100 snapshots, base.def settings) stopped at step 920, z = 0.32, on the uint16
+# MapLog length limit (HighRes.par2 header); job 9202925 ran the 100-snapshot list with HighRes settings, ~3.8 h on 4 nodes.
+# Noise read at its native size (N0 = N = 1512); ZD_CornerModes = 1 keeps the |k| = 756 shell, as the noise and TNG do.
+# High resolution (IPS 205/1512 = 0.1356 Mpc/h; Considerations for Aurora.md): HighRes.par2 settings, softening ell/50 = 2.71 kpc/h,
+# MapForestSize = 0.7, Map_AccretionLookahead = 1. (Job 9141920 ran with base.def, ell/40 = 3.39 kpc/h, before this change.)
+# Storage: the 11 subP8 slices are ~1/8 of an all-particle slice (~25-30 GB) each, plus the MapLogs.
+# Memory: ~40 GiB + 0.17 GiB per 1e6 particles per rank (fit to the 756^3 and 1280^3 runs): ~115 GiB/rank on 4 nodes.
+SimName = "TNG300_1512_wn1512_camb_z99_PLT_2LPT"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../HighRes.par2"   # High resolution class; includes aurora.def and base.def
+#include "./TNG300.def"
+
+NP = 1512**3
+CPD = 375        # PPC = (1512/375)^3 = 66
+ZD_CornerModes = 1
