@@ -5,7 +5,9 @@
 #                                            run tuning, and the white-noise slab set
 #   ../BigUchuu.par2                         this file: everything shared (phases, light cones, checkpoints)
 #   ../../../Cosmologies/BigUchuu_cosm/cosm.def    the cosmology (MuchoUchuu's parameters, BigUchuu's CAMB spectrum)
-# Outputs: the usual AbacusAurora time slices and MapLog redshifts of ../base.def (2026-12-09 decision), not BigUchuu's snapshots.
+# Outputs: FinalRedshift, time slices and MapLog redshifts are NOT set here: each box inherits its resolution class's AbacusAurora
+# defaults (../base.def; ../LargeTemplate.par2 or ../HighRes.par2 where the class has its own), not BigUchuu's snapshots
+# (Daniel, 2026-12-16; the rule for all external-matched boxes).
 # Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys), from a clean checkout:
 #   job/hashrun.sh -nps 2079 -n 2089 -t 04:00 <code hash> <list with boxes/AbacusAurora_BigUchuu_N14580.par2> -q prod
 
@@ -33,12 +35,6 @@ LCZMax2 = [4.0, 4.0]
 LCSamplerOuter = ["subP64", "subP64"]
 LCDoHealpix = [1, 1]
 LCHealpixZMax = [2.0, 1.1]
-
-# Final redshift and time slices: the usual AbacusAurora set (../base.def's), restated here so that a resolution class with its own
-# (LargeTemplate.par2: FinalRedshift 0.2997, 6 slices) does not apply to BigUchuu. MapLog redshifts: ../base.def's 51 nodes.
-FinalRedshift = 0.00
-TimeSliceRedshifts_Subsample = [0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 2.0, 2.35, 3.0, 3.5, 4.0]
-TimeSliceRedshifts_Samplers = [ "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
 
 SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the MuchoUchuu and FLAMINGO boxes
 # SCR flush: aurora.def's (SCR_FLUSH_TYPE=DFS, SCR_FILE_BUF_SIZE=8MB), as in AuroraDemiflagSlim. The MuchoUchuu and FLAMINGO boxes pin

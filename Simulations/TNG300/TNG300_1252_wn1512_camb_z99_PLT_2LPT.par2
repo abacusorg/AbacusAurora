@@ -4,7 +4,8 @@
 # plus the sliver 625 < |k| < 626; particle mass 0.5% below TNG300-2's.
 # Softening: 4.0 kpc/h = TNG300-2-Dark SofteningComovingType1 (snapshot header; max physical 2.0), the same convention
 # the 640^3 port used for TNG300-3 (8.0). base.def ell/40 would give 205/1252/40 = 4.1 kpc/h.
-# Outputs: 5 TNG snapshots, as in the 640^3 comparisons: snaps 0, 17, 25, 50, 99 (TNG API redshifts).
+# Outputs: 5 TNG snapshots, as in the 640^3 comparisons: snaps 0, 17, 25, 50, 99 (TNG API redshifts). A P(k) comparison test, not
+# a production box, so it keeps its own outputs (set here in full since TNG300.def no longer sets any).
 # Run on debug-scaling, 4 nodes, chained 1 h jobs (each halts cleanly and the next resumes).
 SimName = "TNG300_1252_wn1512_camb_z99_PLT_2LPT"
 
@@ -19,3 +20,6 @@ ZD_CornerModes = 0
 SofteningLength = 0.004
 
 TimeSliceRedshifts_Subsample = [20.0464909888075, 4.99593346816462, 3.00813107163038, 0.99729422578194, 0.0]
+TimeSliceRedshifts_Samplers = [ "all" ]
+MapLogRedshifts = None
+FinalRedshift = 0.0

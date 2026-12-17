@@ -11,8 +11,8 @@
 BoxSize = 4000.   # Mpc/h (BigUchuu)
 
 #include "../base.def"
-#include "../LargeTemplate.par2"   # Large resolution class: softening ell/30, TimeStepAccel x2, Large MAP tuning; its FinalRedshift and
-                                   # time slices are overridden by ../BigUchuu.par2 (the usual AbacusAurora outputs)
+#include "../LargeTemplate.par2"   # Large resolution class: softening ell/30, TimeStepAccel x2, Large MAP tuning, and the Large
+                                   # outputs (FinalRedshift 0.2997, 6 subP8 slices), inherited as for every external-matched box
 
 NP = 6000**3
 CPD = 1215         # = 3^5 x 5 (spec); NP^(1/3)/CPD = 4.94, PPC = 120.6. Does not divide 6000.
