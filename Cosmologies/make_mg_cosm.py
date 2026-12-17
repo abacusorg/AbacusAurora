@@ -4,9 +4,11 @@
     python make_mg_cosm.py BASE NEW --mu0 MU0 --sigma8 S8_NEW --sigma8-base S8_BASE [--readme]
 
 BASE and NEW may be written cosmNNN, NNN, or abacus_cosmNNN; directories are
-always abacus_cosmNNN.  BASE must be a GR cosmology (no MG_mu0) normalized
-by its CLASS_power file (ZD_Pk_file_redshift, no sigma_8).  NEW must not
-exist yet.
+always abacus_cosmNNN.  BASE must be a GR cosmology (MG_mu0 absent or 0)
+with its own CLASS_power, normalized either by that file
+(ZD_Pk_file_redshift) or by a sigma_8 line (as abacus_cosm313/334, made by
+make_cosm_def.py from '# cosm.def:' lines).  In the sigma_8 case z_f is read
+from the CLASS_power header ("at redshift z=1").  NEW must not exist yet.
 
 What is written to abacus_cosmNEW/:
 
@@ -30,12 +32,20 @@ file grown to z = 0 with Abacus's D, in which the neutrinos are smooth.
 That is CLASS's sigma8_cb, not sigma8_m (cosm000: 0.8114 vs 0.8080).  The
 script computes the base's value from its file and refuses if S8_BASE
 differs by more than --sigma8-tol (default 0.2%); --force-sigma8-base
-overrides.  It then re-reads the new file and checks that it implies
-S8_NEW * (computed base sigma_8 / S8_BASE).
+overrides.  For a sigma_8 base, S8_BASE is checked against its sigma_8
+line instead, which is exactly what the base simulations realize.
+
+Precisely, the target realized sigma_8 of NEW is S8_NEW * (realized base
+sigma_8 / S8_BASE), and A rescales the file to hit it.  The realized base
+value is the sigma_8 line if there is one, else the file's own grown value.
+So a sigma_8 base given its own sigma_8 as S8_BASE gives exactly S8_NEW.
+The script re-reads the new file and checks that it implies the target.
 
 cosm.def deliberately gets no sigma_8 line: with one, Abacus would discard
 CLASS_power's amplitude and renormalize, and the two would silently have to
 agree.  Here the file carries the normalization, as for every GR cosmology.
+A base's sigma_8 line is commented out, its MG_mu0 = 0 line dropped, and
+ZD_Pk_file_redshift = z_f added.
 
 D comes from abacus.cosmo (the C++ Cosmology through its Python binding),
 so run this where Abacus is built (Aurora, with the MG-capable build on
@@ -53,6 +63,7 @@ Example:
 """
 
 import argparse
+import ast
 import csv
 import datetime
 import io
@@ -132,14 +143,13 @@ def growth_python(params, zs):
         return [gp, -gp * (2. + 2. * n + 0.5 * h) - g * (n * n + 2. * n + 0.5 * n * h - src)]
 
     lna = np.log(1. / (1. + np.asarray(zs, dtype=np.float64)))
-    order = np.argsort(lna)
-    sol = solve_ivp(rhs, (np.log(1e-6), lna.max()), [1., 0.], t_eval=lna[order],
+    # solve_ivp wants strictly increasing t_eval, so evaluate each distinct epoch once
+    ulna, inverse = np.unique(lna, return_inverse=True)
+    sol = solve_ivp(rhs, (np.log(1e-6), ulna[-1]), [1., 0.], t_eval=ulna,
                     rtol=1e-11, atol=1e-13, method='DOP853')
     if not sol.success:
         raise RuntimeError(f'growth integration failed: {sol.message}')
-    D = np.empty(len(lna))
-    D[order] = sol.y[0] * np.exp(n * sol.t)
-    return D
+    return (sol.y[0] * np.exp(n * sol.t))[inverse]
 
 
 def abacus_version():
@@ -249,6 +259,35 @@ def append_line(path, row):
     path.write_text(text + row + '\n')
 
 
+def eval_arith(expr):
+    """Value of a plain arithmetic expression such as '0.801*1.07': numbers, + - * / **, parentheses."""
+    ops = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b,
+           ast.Div: lambda a, b: a / b, ast.Pow: lambda a, b: a ** b}
+
+    def ev(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return float(node.value)
+        if isinstance(node, ast.BinOp) and type(node.op) in ops:
+            return ops[type(node.op)](ev(node.left), ev(node.right))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            return ev(node.operand) if isinstance(node.op, ast.UAdd) else -ev(node.operand)
+        raise ValueError(f'not plain arithmetic: {ast.unparse(node)!r}')
+
+    try:
+        return ev(ast.parse(expr.strip(), mode='eval').body)
+    except (SyntaxError, ValueError, ZeroDivisionError) as e:
+        raise argparse.ArgumentTypeError(f'cannot evaluate {expr!r}: {e}')
+
+
+def show_value(expr, value):
+    """'0.856570' for a plain number; '0.801*1.07 = 0.856570' for an expression."""
+    try:
+        float(expr)
+        return f'{value:.6f}'
+    except ValueError:
+        return f'{expr.strip()} = {value:.6f}'
+
+
 # --------------------------------------------------------------------- main
 
 def main(argv=None):
@@ -257,8 +296,9 @@ def main(argv=None):
     ap.add_argument('base', help='GR cosmology to clone: cosmNNN, NNN or abacus_cosmNNN')
     ap.add_argument('new', help='new cosmology number, same forms')
     ap.add_argument('--mu0', type=float, required=True, help='MG_mu0 of the new cosmology')
-    ap.add_argument('--sigma8', type=float, required=True,
-                    help='sigma_8(z=0) of the new cosmology, Abacus/cb convention')
+    ap.add_argument('--sigma8', required=True,
+                    help='sigma_8(z=0) of the new cosmology, Abacus/cb convention; a number or '
+                         'plain arithmetic such as 0.801*1.07 (the expression is recorded too)')
     ap.add_argument('--sigma8-base', type=float, required=True,
                     help='sigma_8(z=0) of the base cosmology, Abacus/cb convention (its sigma8_cb)')
     ap.add_argument('--sigma8-tol', type=float, default=2e-3,
@@ -273,6 +313,12 @@ def main(argv=None):
     ap.add_argument('--cosmologies-dir', type=Path, default=here,
                     help='where the abacus_cosmNNN directories live (default: this script\'s)')
     args = ap.parse_args(argv)
+    s8_expr = args.sigma8
+    try:
+        args.sigma8 = eval_arith(s8_expr)
+    except argparse.ArgumentTypeError as e:
+        ap.error(f'--sigma8: {e}')
+    s8_show = show_value(s8_expr, args.sigma8)
 
     base, new = cosm_name(args.base), cosm_name(args.new)
     cosmodir = args.cosmologies_dir.resolve()
@@ -293,11 +339,9 @@ def main(argv=None):
     params = parse_cosm_def(bdir / 'cosm.def', use_gen_param=not test_only)
     if params.get('MG_mu0', 0.):
         raise SystemExit(f'{base} has MG_mu0 = {params["MG_mu0"]}; the base must be GR')
-    if params.get('sigma_8'):
-        raise SystemExit(f'{base}/cosm.def sets sigma_8; the base must be normalized by its file')
-    if params.get('ZD_Pk_file_redshift') is None:
-        raise SystemExit(f'{base}/cosm.def has no ZD_Pk_file_redshift')
-    zf = float(params['ZD_Pk_file_redshift'])
+    s8_def = float(params['sigma_8']) if params.get('sigma_8') else None
+    if s8_def is not None and params.get('ZD_Pk_file_redshift') is not None:
+        raise SystemExit(f'{base}/cosm.def sets both sigma_8 and ZD_Pk_file_redshift')
     pkname = Path(params['ZD_Pk_filename']).name
     if pkname != 'CLASS_power' or Path(params['ZD_Pk_filename']).parent.resolve() != bdir.resolve():
         raise SystemExit(f'{base}/cosm.def points ZD_Pk_filename at {params["ZD_Pk_filename"]}, '
@@ -308,6 +352,19 @@ def main(argv=None):
     for f in copied_files + ['CLASS_power']:
         if not (bdir / f).is_file():
             raise SystemExit(f'{bdir / f} is missing')
+    header, kstr, k, p = read_power(bdir / 'CLASS_power')
+    if s8_def is None:
+        if params.get('ZD_Pk_file_redshift') is None:
+            raise SystemExit(f'{base}/cosm.def has neither sigma_8 nor ZD_Pk_file_redshift')
+        zf = float(params['ZD_Pk_file_redshift'])
+    else:
+        m = re.search(r'at redshift z\s*=\s*([-+.0-9eE]+)', header[0] if header else '')
+        if not m:
+            raise SystemExit(f'{base} is sigma_8-normalized and its CLASS_power header does not give '
+                             f'the redshift ("at redshift z=..." on the first line)')
+        zf = float(m.group(1))
+        print(f'{base}: sigma_8-normalized (sigma_8 = {s8_def:g}); CLASS_power is at z_f = {zf:g} '
+              f'(from its header)')
     extra = sorted(p.name for p in bdir.iterdir() if p.name not in copied_files + ['CLASS_power', 'cosm.def'])
     if extra:
         print(f'note: not copied from {base}: {", ".join(extra)}')
@@ -321,20 +378,27 @@ def main(argv=None):
     source = 'Python ODE copy (TEST ONLY; regenerate with abacus.cosmo before use)' if test_only \
         else abacus_version()
 
-    # --- the base sigma_8 check
-    header, kstr, k, p = read_power(bdir / 'CLASS_power')
+    # --- the base sigma_8 check.  s8b_real is what the base simulations realize.
     sig_bf = sigma_r(k, p, R)
     s8b_calc = sig_bf / gb
-    rel = args.sigma8_base / s8b_calc - 1
+    s8b_real = s8b_calc if s8_def is None else s8_def
+    what = 'the base file\'s own sigma_8' if s8_def is None else f'{base}\'s sigma_8 line'
+    rel = args.sigma8_base / s8b_real - 1
     print(f'{base}: sigma(8) of CLASS_power at z = {zf:g} is {sig_bf:.6f}; grown to z = 0 '
-          f'with D_b: {s8b_calc:.6f}; --sigma8-base {args.sigma8_base:.6f} ({rel:+.2e})')
+          f'with D_b: {s8b_calc:.6f}; --sigma8-base {args.sigma8_base:.6f} ({rel:+.2e} vs {what})')
+    if s8_def is not None:
+        rel_file = s8b_calc / s8_def - 1
+        print(f'{base}: its file grown to z = 0 vs its sigma_8 line: {rel_file:+.2e}')
+        if abs(rel_file) > args.sigma8_tol:
+            print(f'warning: {base}\'s CLASS_power amplitude disagrees with its sigma_8 line by '
+                  f'{rel_file:+.2%}; harmless here (A uses the file\'s own amplitude), but check it')
     if abs(rel) > args.sigma8_tol and not args.force_sigma8_base:
-        raise SystemExit(f'--sigma8-base differs from the base file\'s own sigma_8 by {rel:+.2%} '
+        raise SystemExit(f'--sigma8-base differs from {what} by {rel:+.2%} '
                          f'(> {args.sigma8_tol:.1%}).  Is it sigma8_m rather than sigma8_cb?  '
                          '--force-sigma8-base to proceed anyway.')
 
-    A = (args.sigma8 / args.sigma8_base)**2 * (gn / gb)**2
-    s8_target = args.sigma8 * s8b_calc / args.sigma8_base
+    s8_target = args.sigma8 * s8b_real / args.sigma8_base
+    A = (s8_target / s8b_calc)**2 * (gn / gb)**2
     date = datetime.date.today().isoformat()
     bshort, nshort = base.replace('abacus_', ''), new.replace('abacus_', '')
 
@@ -342,9 +406,13 @@ def main(argv=None):
     # abacus.post.history reads column names from the last '# N:name' line.
     math = [
         f'P_new(k, z_f) = A * P_base(k, z_f), z_f = ZD_Pk_file_redshift = {zf:g}',
-        f'A = (sigma8_new/sigma8_base)^2 * [ (D_n(z_f)/D_n(0)) / (D_b(z_f)/D_b(0)) ]^2 = {A:.12g}',
-        f'sigma8_new  = {args.sigma8:.6f}  (adopted z=0 value, MG growth; Abacus/cb convention)',
-        f'sigma8_base = {args.sigma8_base:.6f}  (supplied; from the base file {s8b_calc:.6f})',
+        f'A = (sigma8_target/sigma8_file)^2 * [ (D_n(z_f)/D_n(0)) / (D_b(z_f)/D_b(0)) ]^2 = {A:.12g}',
+        f'sigma8_target = sigma8_new * sigma8_base_realized / sigma8_base = {s8_target:.6f}',
+        f'sigma8_new  = {s8_show}  (adopted z=0 value, MG growth; Abacus/cb convention)',
+        f'sigma8_base = {args.sigma8_base:.6f}  (supplied)',
+        f'sigma8_base_realized = {s8b_real:.6f}  ('
+        + ('the base file grown with D_b' if s8_def is None else f'the sigma_8 line of {base}/cosm.def') + ')',
+        f'sigma8_file = {s8b_calc:.6f}  (sigma(8) of the base CLASS_power, grown to z = 0 with D_b)',
         f'D_b(0) = {Db0:.12g}  D_b(z_f) = {Dbf:.12g}  ratio {gb:.12g}  (base, MG_mu0 = 0)',
         f'D_n(0) = {Dn0:.12g}  D_n(z_f) = {Dnf:.12g}  ratio {gn:.12g}  (MG_mu0 = {args.mu0:g})',
         f'growth: {source}',
@@ -356,7 +424,7 @@ def main(argv=None):
         f'# CLASS_power for {new}, the one of {base} rescaled for modified gravity by make_mg_cosm.py ({date}).',
         f'# Base cosmology {base} (GR); new cosmology {new} with MG_mu0 = {args.mu0:g}.',
         '# Rescaled so that Abacus, growing this z_f spectrum with the MG growth function, reaches',
-        f'# sigma_8(z=0) = {args.sigma8:.6f}.  k is unchanged; P is multiplied by A:',
+        f'# sigma_8(z=0) = {s8_show}.  k is unchanged; P is multiplied by A:',
     ] + [f'#   {m}' for m in math] + ['# The original header of the base file follows.']
     if test_only:
         pk_lines.insert(0, '# TEST ONLY: growth from the Python ODE copy, not abacus.cosmo.')
@@ -376,7 +444,17 @@ def main(argv=None):
     if test_only:
         def_lines.insert(0, '# TEST ONLY: growth from the Python ODE copy, not abacus.cosmo.')
     def_lines += ['# The base file\'s header was:'] + [f'#   {l.lstrip("#").strip()}' for l in base_def[:nhead]]
-    def_lines += base_def[nhead:]
+    for l in base_def[nhead:]:
+        key = l.split('=')[0].strip() if '=' in l and not l.lstrip().startswith('#') else None
+        if key == 'MG_mu0' or re.match(r"#\s*(sigma_8|MG_mu0) set by a '# cosm\.def:' line", l):
+            continue      # MG_mu0 is appended below; CLASS.ini's '# cosm.def:' lines are the base's
+        if key == 'sigma_8':
+            def_lines.append(f'# {base} had (removed by make_mg_cosm.py; CLASS_power carries the amplitude):')
+            def_lines.append(f'#   {l.strip()}')
+            continue
+        def_lines.append(l)
+        if key == 'ZD_Pk_filename' and s8_def is not None:
+            def_lines.append(f'ZD_Pk_file_redshift = {zf!r}   # from the CLASS_power header')
     while def_lines and not def_lines[-1].strip():
         def_lines.pop()
     def_lines += [
@@ -386,14 +464,14 @@ def main(argv=None):
         '',
         f'# Normalization.  CLASS_power is {base}\'s CLASS spectrum at z_f, rescaled, so that the usual',
         '# ZD_Pk_file_redshift route (Abacus grows the file with its own D(z), here the MG one) gives',
-        f'# sigma_8(z=0) = {args.sigma8:.6f}.  CLASS.ini and CLASS_transfer are {base}\'s, unchanged (GR).',
+        f'# sigma_8(z=0) = {s8_show}.  CLASS.ini and CLASS_transfer are {base}\'s, unchanged (GR).',
         '# There is deliberately no sigma_8 line: one would make Abacus discard the file\'s amplitude.',
     ] + [f'#   {m}' for m in math]
     def_text = '\n'.join(def_lines) + '\n'
 
     # catalog rows now, so a duplicate row stops us before anything is written
     notes = (f'MG clone of {bshort} by make_mg_cosm.py: MG_mu0 = {args.mu0:g}, sigma8_cb(z=0) = '
-             f'{args.sigma8:.6f} with MG growth; CLASS params and sigma8 columns are {bshort}\'s (GR); '
+             f'{s8_show} with MG growth; CLASS params and sigma8 columns are {bshort}\'s (GR); '
              f'CLASS_power rescaled by A = {A:.6f}')
     rows = catalog_rows(cosmodir, base, new, notes)
 
