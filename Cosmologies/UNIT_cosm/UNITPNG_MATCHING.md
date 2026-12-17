@@ -17,7 +17,7 @@ Sources: Santi Avila and Adrian Gutierrez Adame (Slack, 2026-12-11 and 12-14); a
 | PNG | local, **f_NL = +100**, `scalar_amp = 2.1352e-9`, `scalar_pivot = 0.05` (Mpc^-1), `kmax_primordial_over_knyquist = 1.0` (the default 0.25 removed most of the signal; aliasing of the square is negligible for most uses, 2506.06200) |
 | cosmology | Omega0 0.3089, OmegaLambda 0.6911, OmegaBaryon 0.048206, HubbleParam 0.6774, sigma8 0.8147, ns 0.9667 (the setup of the Gaussian UNIT sims) |
 | linear P(k) | `Planck2015Table4LastColumn_matterpower.dat` at z = 0 (k [h/Mpc], P [(Mpc/h)^3], 728 rows, Delta ln k = 0.02, k = 1e-4 .. 206 h/Mpc), **renormalised by fastPM to sigma8 = 0.8147** |
-| particles, snapshots | **TBD** |
+| particles, snapshots | 4096^3 (m_p = 1.24e9 Msun/h; Gutierrez Adame et al. 2024); 129 snapshots log-spaced in a from z = 99 to 0 (scale factors: ~/InitialConditions/UNIT-PNG-redshifts.txt); baseline-paper snapshot a = 0.5032 (z = 0.98728) |
 | check fields | fastPM nc = 256 WhiteNoiseK and LinearDensityK for seed 1, inverted, f_NL = 0 and 100: `/flare/Abacus/helenshao/external/UNIT-PNG_256/` (bigfile blocks: complex64, shape (256, 256, 129) = (k_x, k_y, k_z >= 0); WhiteNoiseK is the same file for both f_NL) |
 
 ## 2. Linear P(k)
@@ -79,7 +79,9 @@ single-rank (fastPM-verified) slabs. Each job writes its 4096^3 W_NG and checks 
 from the single-rank tests). `check_pair_N4096.py` (run by whichever job finishes second, or by hand) checks (w+ + w-)/2 = -u/|u| of the
 raw seed-1 noise to rounding (the Gaussian part) and prints the rms of (w+ - w-)/2 (the f_NL term) by |k|/k_Nyq. Read with `ZD_WhiteNoiseLayout = "xfast"`.
 
-Outputs: **TBD** (UNIT-PNG snapshot redshifts asked of Adrian); base.def defaults until then.
+Outputs (2026-12-17): base.def's MapLog (51 nodes, inherited) and all 11 base.def subsample slices, plus four UNIT-PNG snapshots for
+direct comparison: z = 0.98728 (a = 0.5032, the baseline-paper snapshot), and z = 0.19389, 0.66445, 1.71003 (a = 0.8376, 0.6008,
+0.3690: the UNIT snapshots best separated from the defaults). 15 slices in total; set in `Simulations/UNITPNG/UNITPNG.par2`.
 
 IC check before production (as MuchoUchuu N3456, job 9176284): the production +100 par2 run z = 99 -> 24 with all particles
 (job 9205788, 2026-12-15, 12 min on 16 debug-scaling nodes, exit 0; log: `[external noise] reading .../unitpng_ngenic_seed1_fnl100_N4096/noise/

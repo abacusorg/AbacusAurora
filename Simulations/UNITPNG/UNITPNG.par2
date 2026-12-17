@@ -38,9 +38,15 @@ LCHealpixZMax = None
 
 FinalRedshift = 0.0
 
-# Outputs: TBD. Waiting on UNIT-PNG's snapshot redshifts (asked Adrian); until then base.def's 11 subsample time slices
-# and 51 MapLog nodes. When their list arrives, set MapLogRedshifts / TimeSliceRedshifts_Subsample as in ../MuchoUchuu/MuchoUchuu.par2
-# (slices listed in DEcreasing z; keep the MapLog under ~100 epochs).
+# Outputs: base.def's MapLog (unchanged, inherited) and all 11 base.def subsample time slices (0.1 ... 4.0, same samplers), PLUS four
+# UNIT-PNG snapshots for direct comparison with their outputs (user decision, 2026-12-17). UNIT-PNG has 129 snapshots log-spaced in a
+# (list: ~/InitialConditions/UNIT-PNG-redshifts.txt, scale factors); z = 1/a - 1 of:
+#   a = 0.5032 (snap  97, z = 0.98728): the PNG-UNIT baseline-paper snapshot (Gutierrez Adame et al. 2024, "z = 1")
+#   a = 0.8376 (snap 120, z = 0.19389),  a = 0.6008 (snap 105, z = 0.66445),  a = 0.3690 (snap 83, z = 1.71003):
+#   the UNIT snapshots best separated from the base.def slices (dln a = 0.08-0.10 from the nearest default; defaults are 0.10-0.22 apart).
+# This list replaces base.def's (par2 assignment does not append), so the defaults are written out here; keep them in sync with base.def.
+TimeSliceRedshifts_Subsample = [0.1, 0.19389, 0.3, 0.5, 0.66445, 0.8, 0.98728, 1.1, 1.4, 1.71003, 2.0, 2.35, 3.0, 3.5, 4.0]
+TimeSliceRedshifts_Samplers = [ "subP8", "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
 
 SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO and MuchoUchuu boxes
 # SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
