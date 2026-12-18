@@ -110,8 +110,30 @@ def parse_cosm_def(fn, use_gen_param):
 # ------------------------------------------------------------------ growth
 
 def growth_abacus(params, zs):
+    """D(z) from abacus.cosmo.  Refuses an Abacus build without MG support: its
+    from_params silently ignores MG_mu0 and would return the GR growth."""
     import abacus.cosmo
+    from abacus.cosmo import cosmo_bind
+    if float(params.get('MG_mu0', 0.)) != 0. and not hasattr(cosmo_bind.CosmoParams(), 'mu0'):
+        raise SystemExit(f'the abacus imported from {Path(abacus.cosmo.__file__).resolve().parent} has no '
+                         'MG support (CosmoParams has no mu0), so it would ignore MG_mu0.  Put the '
+                         'aurora-mg build first on PYTHONPATH.')
     return np.array([abacus.cosmo.from_params(params, float(z)).current.growth for z in zs])
+
+
+def check_growth(params, mgparams, zs, ratios, tol=1e-5):
+    """Cross-check abacus.cosmo's D(z_f)/D(0), base and MG, against the Python ODE copy."""
+    try:
+        py = [growth_python(p, zs) for p in (params, mgparams)]
+    except ImportError:
+        print('warning: scipy not importable; abacus.cosmo growth not cross-checked against the Python ODE')
+        return
+    for label, r, (d0, df) in zip(('base', 'MG'), ratios, py):
+        rel = r / (df / d0) - 1
+        print(f'growth cross-check, {label}: abacus D(z_f)/D(0) = {r:.10f}, Python ODE {df / d0:.10f} ({rel:+.1e})')
+        if abs(rel) > tol:
+            raise SystemExit(f'abacus.cosmo and the Python ODE disagree on the {label} growth by {rel:+.1e}; '
+                             'is the imported abacus the aurora-mg build?')
 
 
 def growth_python(params, zs):
@@ -163,7 +185,11 @@ def abacus_version():
                                capture_output=True, text=True).stdout.strip()
         return f'abacus {h}{"+dirty" if dirty else ""} ({d})'
     except Exception:
-        return 'abacus (version unknown)'
+        try:
+            import abacus
+            return f'abacus (not a git checkout: {Path(abacus.__file__).resolve().parent})'
+        except Exception:
+            return 'abacus (version unknown)'
 
 
 # ---------------------------------------------------------------- spectrum
@@ -375,6 +401,9 @@ def main(argv=None):
     Db0, Dbf = growth(params, [0., zf])
     Dn0, Dnf = growth(mgparams, [0., zf])
     gb, gn = Dbf / Db0, Dnf / Dn0
+    if not test_only:
+        check_growth(params, mgparams, [0., zf], (gb, gn))
+    print(f'growth D(z_f)/D(0): base {gb:.10f}, MG {gn:.10f}; D_n(0)/D_b(0) = {Dn0 / Db0:.6f}')
     source = 'Python ODE copy (TEST ONLY; regenerate with abacus.cosmo before use)' if test_only \
         else abacus_version()
 
