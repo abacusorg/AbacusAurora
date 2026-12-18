@@ -54,7 +54,8 @@ testing only; it requires --cosmologies-dir pointing elsewhere, and marks
 the files TEST ONLY.
 
 --readme appends the new rows to README.md and cosmologies.csv: copies of
-the base's rows (so the base must have them) with mu_0 = MU0, sigma8_cb =
+the base's rows, notes included (so the base must have them), with the new
+root, mu_0 = MU0, sigma8_cb =
 S8_NEW, and sigma8_m = the base's x S8_NEW/S8_BASE (not computed with MG
 growth; neutrinos are smooth on 8 Mpc/h, so the m/cb ratio barely changes).
 The CLASS parameters stay the base's.  Without --readme, the rows are
@@ -68,7 +69,6 @@ import argparse
 import ast
 import csv
 import datetime
-import io
 import re
 import shutil
 import subprocess
@@ -236,10 +236,10 @@ def sigma_r(k, p, R, kmax=10.):
 
 # ------------------------------------------------------------------ catalog
 
-def catalog_rows(cosmodir, base, new, notes, columns):
+def catalog_rows(cosmodir, base, new, columns):
     """{filename: (path, new row text or None, reason)} for README.md and cosmologies.csv.
 
-    The new row is the base's with root and notes replaced, and each column named in
+    The new row is the base's (notes included, verbatim) with root replaced, and each column named in
     `columns` set to columns[name](the base's cell, stripped).  A missing column is warned about.
     """
     out = {}
@@ -250,7 +250,7 @@ def catalog_rows(cosmodir, base, new, notes, columns):
                 j = names.index(name) - offset
                 cells[j] = f' {f(cells[j].strip()):>{width}s}' + (' ' if width else '')
             else:
-                print(f'warning: {where} has no {name} column; left as the base\'s (see the notes)')
+                print(f'warning: {where} has no {name} column; left as the base\'s')
 
     readme = cosmodir / 'README.md'
     row = None
@@ -264,7 +264,6 @@ def catalog_rows(cosmodir, base, new, notes, columns):
                 raise SystemExit(f'{readme} already has a row for {new}')
             if len(cells) > 3 and cells[1].strip() == base:
                 cells[1] = f' {new} '
-                cells[2] = f' {notes} '
                 fill(names, cells, 0, 5, readme)
                 row = '|'.join(cells)
     out['README.md'] = (readme, row, None if row else f'no {base} row in {readme}')
@@ -274,7 +273,8 @@ def catalog_rows(cosmodir, base, new, notes, columns):
     if table.is_file():
         lines = table.read_text().splitlines()
         # The numeric columns are the last ones; count them from the header, since some
-        # rows' notes fields are irregularly quoted and parse into several fields.
+        # rows' notes fields are irregularly quoted and parse into several fields.  The row
+        # is rebuilt from the raw text (numbers hold no commas), so the notes stay verbatim.
         header = [h.strip() for h in next(csv.reader(lines[:1]))]
         nvals = len(header) - 2
         for line in lines:
@@ -282,11 +282,10 @@ def catalog_rows(cosmodir, base, new, notes, columns):
             if fields and fields[0].strip() == new:
                 raise SystemExit(f'{table} already has a row for {new}')
             if fields and fields[0].strip() == base:
-                buf = io.StringIO()
-                vals = fields[-nvals:]
+                raw = line.split(',')
+                vals = raw[-nvals:]
                 fill(header, vals, 2, 0, table)
-                csv.writer(buf, lineterminator='').writerow([new, notes] + vals)
-                row = buf.getvalue()
+                row = ','.join([new] + raw[1:-nvals] + vals)
     out['cosmologies.csv'] = (table, row, None if row else f'no {base} row in {table}')
     return out
 
@@ -450,7 +449,6 @@ def main(argv=None):
     s8_target = args.sigma8 * s8b_real / args.sigma8_base
     A = (s8_target / s8b_calc)**2 * (gn / gb)**2
     date = datetime.date.today().isoformat()
-    bshort, nshort = base.replace('abacus_', ''), new.replace('abacus_', '')
 
     # --- documentation shared by both files.  No digit followed by a colon:
     # abacus.post.history reads column names from the last '# N:name' line.
@@ -523,10 +521,7 @@ def main(argv=None):
     # sigma8_cb is S8_NEW; sigma8_m (not computed with MG growth) is the base's scaled by the
     # same factor: neutrinos are smooth on 8 Mpc/h, so sigma8_m/sigma8_cb ~ 1 - f_nu either way.
     s8_ratio = args.sigma8 / args.sigma8_base
-    notes = (f'MG clone of {bshort} by make_mg_cosm.py: MG_mu0 = {args.mu0:g}, sigma8_cb(z=0) = '
-             f'{s8_show} with MG growth; CLASS params are {bshort}\'s (GR), sigma8_m = {bshort}\'s x {s8_ratio:.6f}; '
-             f'CLASS_power rescaled by A = {A:.6f}')
-    rows = catalog_rows(cosmodir, base, new, notes, {
+    rows = catalog_rows(cosmodir, base, new, {
         'mu_0': lambda old: f'{args.mu0:g}',
         'sigma8_cb': lambda old: f'{args.sigma8:.6f}',
         'sigma8_m': lambda old: f'{float(old) * s8_ratio:.6f}',
