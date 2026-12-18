@@ -16,4 +16,5 @@ ZD_Seed = @ZD_Seed@+430-430
 ZD_WhiteNoise = "$ABACUS_RESOURCE_ROOT$/PNGNoise/LargePsK_L" + str(int(@BoxSize@)) + "_N" + str(round(@NP@**(1/3.))) + "_seed" + str(@ZD_Seed@) + "/phi_spin2_PNG_fNL-100_divided"   # files phi_spin2_PNG_fNL-100_divided_y.<y>
 
 ZD_f_NL = -100
-ZD_f_NL_spin2_PNG = 1
+# No shape flag: Abacus 25e7b5d9 has no ZD_f_NL_spin2_PNG key and its IC code rejects unknown ZD_* keys.
+# ZD_f_NL is a record only (never applied); the shape is in SimName and the ZD_WhiteNoise stem.
