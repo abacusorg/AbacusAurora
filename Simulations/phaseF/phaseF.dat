@@ -1,0 +1,326 @@
+# columns: SSS BBB CCC PPP
+# SimName (with replacables)     BBB.par2         CCC PPP
+# 
+# MuchuUchuu cosmology
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     400 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  400 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  400 312
+
+# Remaining massive neutrino cases 
+# c262..267 are already in phaseC directory
+# Running all neutrino cases on 311 and 312
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     300 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  300 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  300 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     301 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  301 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  301 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     307 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  307 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  307 312
+
+# AbacusSummit cases for Neff and running, plus EuclidFlagship
+# The ph310 items are in phaseE, so don't regenerate
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     003 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  003 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  003 312
+#
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     013 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  013 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  013 312
+#  For the linear derivatives, match the rest of the grid
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     106 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  106 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  106 312
+#
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     107 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  107 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  107 312
+#
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     114 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  114 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  114 312
+#
+#AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     115 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  115 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  115 312
+
+
+# LCDM modified gravity progress, 7 steps in mu0, 3 steps in sigma8
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     310 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  310 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  310 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     311 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  311 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  311 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     312 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  312 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  312 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     313 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  313 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  313 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     314 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  314 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  314 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     315 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  315 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  315 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     316 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  316 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  316 312
+# Starting low sigma8
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     317 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  317 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  317 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     318 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  318 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  318 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     319 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  319 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  319 312
+
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     320 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  320 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  320 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     321 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  321 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  321 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     322 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  322 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  322 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     323 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  323 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  323 312
+# Starting high sigma8
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     324 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  324 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  324 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     325 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  325 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  325 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     326 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  326 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  326 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     327 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  327 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  327 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     328 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  328 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  328 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     329 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  329 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  329 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     330 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  330 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  330 312
+
+# Modified gravity w0wa progression
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     331 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  331 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  331 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     332 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  332 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  332 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     333 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  333 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  333 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     334 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  334 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  334 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     335 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  335 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  335 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     336 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  336 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  336 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     337 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  337 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  337 312
+# Starting low sigma8
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     338 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  338 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  338 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     339 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  339 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  339 312
+
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     340 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  340 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  340 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     341 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  341 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  341 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     342 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  342 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  342 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     343 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  343 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  343 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     344 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  344 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  344 312
+# Starting high sigma8
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     345 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  345 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  345 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     346 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  346 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  346 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     347 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  347 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  347 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     348 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  348 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  348 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     349 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  349 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  349 312
+
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     350 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  350 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  350 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     351 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  351 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  351 312
+
+
+# Additional AbacusSummit LCDM cosmologies; cycle the 0p5's around 4 phases
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     136 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  136 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  136 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     137 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  137 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  137 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     138 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  138 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  138 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     139 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  139 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  139 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     140 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  140 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  140 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     141 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  141 313
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  141 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     142 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  142 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  142 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     143 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  143 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  143 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     144 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  144 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  144 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     145 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  145 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  145 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     146 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  146 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  146 314
+
+# Additional AbacusSummit w0waCDM cosmologies
+# AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     147 310    # This one was in phaseE
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  147 313
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  147 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     148 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  148 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  148 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     149 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  149 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  149 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     150 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  150 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  150 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     151 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  151 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  151 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     152 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  152 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  152 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     153 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  153 313
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  153 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     154 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  154 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  154 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     155 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  155 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  155 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     156 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  156 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  156 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     157 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  157 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  157 313
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     158 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  158 312
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  158 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     159 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  159 313
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  159 314
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     160 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  160 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  160 312
+#
+AbacusAurora_emulatorslim_cCCC_phPPP    EmulatorSlim     161 310
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  161 311
+AbacusAurora_emulatorslim0p5_cCCC_phPPP EmulatorSlim0p5  161 313

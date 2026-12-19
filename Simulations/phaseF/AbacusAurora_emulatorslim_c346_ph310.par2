@@ -1,0 +1,6 @@
+SimName = "AbacusAurora_emulatorslim_c346_ph310"
+
+#include "../EmulatorSlim.par2"
+#include "../../Cosmologies/abacus_cosm346/cosm.def"
+
+ZD_Seed = @ZD_Seed@+310-300
