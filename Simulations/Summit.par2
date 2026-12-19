@@ -1,0 +1,34 @@
+# These are the parameters for matching the AbacusSummit 2 Gpc/h ph000 boxes
+# These should run on 405 nodes in a 45x18 domain.
+# Don't forget the cosm.def file and a ZD_Seed
+
+#include "aurora.def"
+#include "base.def"
+
+BoxSize = 2000.
+NP = 7280**3   # 16% lighter than AbacusSummit, but 4% heavier than Flagship
+CPD = 1755
+NumZRanks = 18
+
+ZD_Seed = 12321    # This is the base phase from AbacusSummit
+
+# We're turning off most of the subsamples, because they exist in AbacusSummit
+# Note that AbacusSummit wrote 10% of the particles, while we write 12.5% here.  Including the mass difference, this is 1.46 as many particles.
+# The P64 redaction will have 0.61 as many particles as the 3% AbacusSummit subsample (but reduced shot noise).
+# We might add z=2.5 to c000 by hand, so that one can compare Lya skewers more directly.
+TimeSliceRedshifts = [ "0.5" ]
+TimeSliceRedshifts_Samplers = [ "subP8" ]
+
+# This version has one lightcone, matching that of AbacusSummit.
+# An octant to z=2, offset from the corner by 10 Mpc.
+# This creates 3x average replication of the particles, so 3x the output volume of the one timeslice
+
+LCOrigins = (-990.,-990.,-990.)
+LCIsOctant = [1]
+LCZMax1 = [2.0]
+LCZMax2 = [2.0]
+LCBoxRepeats = 3    
+LCSamplerInner = ["subP8"]
+LCSamplerOuter = ["subP8"]
+LCDoHealpix = [1]
+LCHealpixZMax = [2.0, 0.0]
