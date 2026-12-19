@@ -12,6 +12,7 @@ CPD = 675
 NumZRanks = 2
 
 ZD_Seed = 12321    # This is the base phase from AbacusSummit
+FinalRedshift = 0.2  # Run a little longer, to support massive BGS galaxies at z=0.2
 
 # We're turning off most of the subsamples, because they exist in AbacusSummit
 # Note that AbacusSummit wrote 10% of the particles, while we write 12.5% here.  Including the mass difference, this is 1.46 as many particles.
@@ -21,9 +22,8 @@ TimeSliceRedshifts = [ "0.5" ]
 TimeSliceRedshifts_Samplers = [ "subP8" ]
 
 # This version has one lightcone, matching that of AbacusSummit.
-# An octant to z=2, offset from the corner by 10 Mpc.
+# An octant to z=2, offset from the corner by 10 Mpc.  P8 with HP.
 # This creates 3x average replication of the particles, so 3x the output volume of the one timeslice
-# Turning off the quadrupoles
 
 LCOrigins = (-990.,-990.,-990.)
 LCIsOctant = [1]
