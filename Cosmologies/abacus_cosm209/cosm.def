@@ -1,0 +1,31 @@
+# abacus_cosm209 is the same cosmology as cosm000, but we have altered the CLASS_power file
+# to impose a "no-wiggle" alternative.  This was NOT identical to the EH98 no-wiggle form, 
+# since that whole transfer function differs from the more modern transfer function.
+# Instead, we make our own: we convert the CLASS P to xi, then replace the region between 30 and 210
+# with a spline that matches the value and slope at both ends and uses a two extra knots
+# to force the moments of r^2 xi and r^4 xi (equiv to the k^0 and k^2 limit as k->0)
+# to match.  We then transform back and force the same sigma8 normalization as cosm000.
+
+# Abacus cosmology parameters for abacus_cosm000, converted from CLASS.ini
+
+# Renamed from CLASS w0_fld / wa_fld:
+w0 = -1.0
+wa = 0.0
+
+# Derived from h and the omega_* densities:
+H0 = 67.36
+Omega_M = 0.315192
+Omega_Smooth = 0.001420
+Omega_K = 0.0
+Omega_DE = 1.0-@Omega_M@
+
+# Copied straight from CLASS.ini:
+N_ur = 2.0328
+N_ncdm = 1.0
+n_s = 0.9649
+omega_b = 0.02237
+omega_cdm = 0.12
+omega_ncdm = 0.0006442
+
+ZD_Pk_filename = "$PAR2_DIR$/CLASS_power"
+ZD_Pk_file_redshift = 1.0
