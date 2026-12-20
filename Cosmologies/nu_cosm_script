@@ -1,0 +1,2 @@
+python ./make_mg_cosm.py cosm019 cosm300 --mu0 0.0 --sigma8-base 0.811727 --sigma8 "0.811727*0.93" --readme
+python ./make_mg_cosm.py cosm019 cosm301 --mu0 0.0 --sigma8-base 0.811727 --sigma8 "0.811727*1.07" --readme
