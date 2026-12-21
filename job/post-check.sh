@@ -159,13 +159,19 @@ setup_daos() {
 setup_daos
 
 # `lfs find` answers from the MDS instead of stat()ing every file, which is what
-# makes this affordable on a slice directory of tens of thousands of files.  GNU
-# find is the fallback for a sim sitting on something other than Lustre.
-if command -v lfs >/dev/null 2>&1; then
-    findsizes() { lfs find "$1" -type f --printf '%s\t%p\n'; }
-else
-    findsizes() { find "$1" -type f -printf '%s\t%p\n'; }
-fi
+# makes this affordable on a slice directory of tens of thousands of files.  It only
+# works on Lustre: on a DAOS dfuse mount (fuseblk) it fails with "Operation not
+# permitted", and inside check_root's diff <(...) that failure is silent -- the
+# on-disk list just comes back empty and every file reads as missing.  So decide per
+# directory by asking its filesystem, not by whether lfs is installed; GNU find
+# covers dfuse and anything else.
+findsizes() {
+    if [[ $(stat -f -c %T -- "$1") == lustre ]] && command -v lfs >/dev/null 2>&1; then
+        lfs find "$1" -type f --printf '%s\t%p\n'
+    else
+        find "$1" -type f -printf '%s\t%p\n'
+    fi
+}
 
 # run_one() sets these per item, and process_sim() and its helpers read them:
 #   record  the in-progress record, relative to the SimDirectory: postprocess.checking
