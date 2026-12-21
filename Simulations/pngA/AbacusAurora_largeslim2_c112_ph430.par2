@@ -1,11 +1,10 @@
-SimName = "AbacusAurora_large_c000_ph430inv"
+SimName = "AbacusAurora_largeslim2_c112_ph430"
 
-#include "../Large.par2"
+#include "../LargeSlim2.par2"
 #include "../PNG.par2"
-#include "../../Cosmologies/abacus_cosm000/cosm.def"
+#include "../../Cosmologies/abacus_cosm112/cosm.def"
 
 ZD_Seed = @ZD_Seed@+430-430
-FlipZelDisp = 1   # This inverts the zeldovich displacements, doing so in the abacus particle initialization, after reading the displacements from zeldovich.
 
 # White noise made for this box, grid and seed; the file stem is named after the f_NL shape and value (built from BoxSize, NP and ZD_Seed, so it always
 # matches the seed in the header). Using ZD_Seed = 3943 so this is
