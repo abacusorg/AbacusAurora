@@ -1,0 +1,18 @@
+# Resolution file for the COLIBRE box at NP = 1000^3: the BASE class of "Considerations for Aurora" (interparticle spacing
+# 272.4/1000 = 0.2724 Mpc/h ~ Flagship's 0.2713). Included before ../COLIBRE.par2 by boxes/AbacusAurora_COLIBRE_N1000.par2.
+# Cost ~2 node-hours (5e8 particles/node-hour). Outputs: 13 all-particle slices x ~8.5 GB = ~110 GB.
+## includes (before ../COLIBRE.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first. H0 comes from cosm.def.
+BoxSize = 4*@H0@   # COLIBRE L = 400 Mpc, expressed in Mpc/h: 272.4
+
+#include "../base.def"
+
+NP = 1000**3
+CPD = 225          # = 3^2 x 5^2, does not divide 1000; PPC = 87.8. Needs deriv32_225_8_2_8 (not in /flare/Abacus/Derivatives on 2026-12-23)
+NumZRanks = 1      # 2 nodes x 2 ranks = 4 x 1 domain: ~56 slabs per x-rank, 2.5e8 particles/rank
+
+# All particles at every slice (Daniel, 2026-12-23, as for the MTNG base box)
+TimeSliceRedshifts_Samplers = [ "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all" ]
