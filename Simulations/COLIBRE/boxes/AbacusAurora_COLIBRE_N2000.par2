@@ -1,0 +1,8 @@
+SimName = "AbacusAurora_COLIBRE_N2000"
+
+#include "../COLIBRE_N2000.def"
+#include "../COLIBRE.par2"
+#include "../../../Cosmologies/abacus_cosm307/cosm.def"
+
+# COLIBRE cosmology = FLAMINGO D3A (h = 0.681, Omega_m = 0.306, Omega_b = 0.0486, 1 x 0.06 eV, A_s = 2.099e-9, n_s = 0.967), with the
+# standard AbacusAurora CLASS settings (abacus_cosm307; Daniel, 2026-12-23). abacus_cosm207 has the same parameters with FLAMINGO's CLASS settings.
