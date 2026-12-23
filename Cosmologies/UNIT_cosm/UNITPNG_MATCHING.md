@@ -111,6 +111,17 @@ output_k_space_slab_y.<y>, layout xfast (x fastest), double, N0=4096`; output `/
    (0.98 at 0.4-0.6, 0.94 at 0.6-0.8), tracking a (CIC/interlacing and nonlinear damping at z = 24 act on both parts alike). So the
    ~2% excess in the one-box fit was the delta2 template, not the ICs. Plot: `unitpng_iccheck/plots/iccheck_5_fnl_amplitude.png`.
 
+4. Low-noise re-measurement (2026-12-18; IC-check box rerun as job 9232303, analysis `check_iccheck_full.py`, job 9232417 ->
+   `check_iccheck_full_N1024.txt`). All 4.13e10 particles (not every 16th), TSC + interlacing on 1024^3, out to k = 3.2 h/Mpc. Phases and
+   amplitude are unchanged below k ~ 0.8 (1/r^2 - 1 = 2e-7, 6e-6, 6e-5, 4e-4, 2e-3 at k = 0.008, 0.02, 0.04, 0.07, 0.15; b^2 = 1 +- 0.1% for
+   k < 0.15); above k ~ 0.8 the decorrelation vs the linear field drops by up to 7x (1/r^2 - 1 = 0.21 vs 1.54 at k = 1.2-1.6).
+   A Zel'dovich test (256^3 particles displaced from fastPM's own field, measured the same way) shows that the rise of 1 - r below
+   k ~ 0.8 is the nonlinear part of a particle density (delta depends nonlinearly on the displacements), not discreteness noise: a linear
+   reference cannot have it. Against Zel'dovich particles of our own field (third reference Z; reproduces the test box to 1e-7):
+   1/r^2 - 1 = 1e-7 at k < 0.013, 2e-5 at 0.05-0.1, 2e-4 at 0.2-0.4, 9e-4 at 1, 3e-3 at 2.4; b^2 = 1.000 at k < 0.1, rising to 1.025 at
+   k ~ 2.5 (N-body growth beyond Zel'dovich). The remainder is 2LPT + evolution from z = 99 to 24. Plots:
+   `unitpng_iccheck/plots/adrian/unitpng_iccheck_{phases,amplitude,summary}_full.{png,pdf}` (`make_adrian_plots.py full`).
+
 f_NL set: **+-100 pair** (Daniel, 2026-12-14). +100 matches UNIT-PNG; -100 uses the same fixed, inverted phases. (w+ - w-)/2 isolates
 the f_NL term and (w+ + w-)/2 the Gaussian part, so a mismatch with UNIT-PNG can be split into the two (Daniel: an offset in the amplitude
 of the non-Gaussian part is worth testing, rather than only comparing an f_NL = 0 run). Still ask Adrian whether they ran f_NL = 0 or -100
@@ -206,4 +217,48 @@ corners kept.
   sphere. Zeroing the corners removes all power above k_Nyq (c0, c0u), as in any Charlie-default box.
 - Starting both from the same 4096 grid and cutting to k < k_Nyq(1500) would remove the gap on the f_NL term only if the square were done
   on the 4096 grid; the gap measured here is what a box built with Charlie's pipeline at its own resolution would differ by.
-- Late-time effect: step 3 (`Simulations/UNITPNG/boxes/*_N1500.par2`, analysis `compare_sims_1500.py`).
+- Late-time effect: step 3 (`Simulations/UNITPNG/boxes/*_N1500.par2`). The three boxes are ours, c0 and c1, all with f_NL = +100.
+  Matter P(k) is measured from the subP8 particles (750^3) at z = 3, 2, 1, 0.5 and 0. The final measurement (`compare_sims_1500_mesh.py
+  2048`) uses TSC + interlacing on a 2048^3 mesh, which is clean to the mesh Nyquist of 6.4 h/Mpc, beyond k_Nyq(1500) = 4.71. The 1024^3
+  and 2048^3 interlaced results agree to 1e-5 in the ratios up to k = 3 at z = 0.
+
+  | | k < 0.1 | k = 0.1-1 | k = 2-6 | 1 - r at k = 1 / 5 |
+  |---|---|---|---|---|
+  | c0 / ours - 1 | < 2.5e-5 | 1e-5 to 5e-4 | z = 0.5-2: +0.06% to +1%; z = 0: +0.01% at 2 to -0.35% at 6 | 3e-4 / 3.5e-2 |
+  | c1 / ours - 1 | < 5e-6 | < 3e-5 (z >= 0.5); 3e-4 at z = 0 | < 3e-5 (z >= 2); < 4e-4 (z = 0.5-1); 0.14% at 2 to 0.9% at 6 (z = 0) | 2e-5 / 3e-3 (z = 0) |
+
+  Corners kept (c1) is closest to ours at every z. The c1 difference grows only through non-linear evolution of the small-scale
+  f_NL-term difference. Zeroing the corners (c0) changes power and lowers the correlation above k ~ 1 at all z. The construction choice
+  does not matter for k < 0.1. At z = 3, P above k ~ 2 is below the subP8 shot noise (2.4 (Mpc/h)^3), so the c0 values there
+  (-0.4% at 2-3, +1-2.5% at 4-6) are approximate.
+  The first measurement (`compare_sims_1500.py`, CIC on a 1024^3 mesh, no interlacing) agrees with this below k ~ 1. Above k ~ 1.5 it
+  was dominated by aliasing at high z: P was 4% too high at k = 1.8 and 3x too high at k = 3 at z = 3, so its c0 ratios there were
+  wrong. Plots: `compare_sims_1500_pk_ratio_fresco_N2048.{png,pdf}` (final) and `compare_sims_1500_pk_ratio_fresco.{png,pdf}` (CIC
+  1024^3). Numbers: `compare_sims_1500_N2048.txt` / `.npz` (also `_N1024`, and the CIC `compare_sims_1500.txt` / `.npz`).
+- The subsample files also hold MapLog MAP records (`is_map = True`), which are halo-centre nodes and not particles. Drop them before
+  measuring P(k). Keeping them adds a clustered tracer whose abundance depends on the small-scale structure, which gave a spurious
+  uniform P offset of about -5e-4 for c0 (about +1.5e-4 for c1).
+
+## 6. Production boxes vs the public UNIT / PNG-UNIT data at z = 0.987 (2026-12-23)
+Data: https://opendata.pic.es/unitsim/ snapshot 97 (a = 0.5032), `UNIT_1Gpc` (f_NL = 0) and `PNGUNIT_1Gpc` (f_NL = +100): 0.5% particle
+subsamples and ROCKSTAR halos. Ours: subP8 particles of the +-100 boxes, MAP records dropped. TSC + interlacing, 1024^3 mesh, k <= 3.
+There is no lattice offset between the +100 boxes (0.001 Mpc/h per axis).
+
+| k [h/Mpc] | P(+100) / PNG-UNIT | mean P(+-100) / UNIT | P(+100)/P(0) - 1: UNIT | ours (+100 / mean) |
+|---|---|---|---|---|
+| 0.12 | 1.002 | 1.002 | +0.0042 | +0.0044 |
+| 0.44 | 1.004 | 1.003 | +0.0146 | +0.0148 |
+| 1.15 | 1.008 | 1.007 | +0.0244 | +0.0253 |
+| 2.2 | 1.012-1.014 | 1.010-1.011 | +0.023 | +0.025 |
+| 3.0 | 1.013-1.018 | 1.011-1.014 | +0.020 | +0.022 |
+
+- Phases: no decorrelation is detected for k <= 1; 1 - r <= 2.5e-3 (+100) and <= 1.7e-3 (mean field vs UNIT) at k = 3.
+- M200b of PNG-UNIT's ROCKSTAR halos re-measured at the same positions in our +100 particles (574,677 halos > 5e12, those inside a larger
+  halo dropped): median ours / ROCKSTAR = 1.010 at 7e12, 1.006 at 2e13, 1.004-1.005 above 6e13; 16-84% scatter +-5% falling to +-1%.
+  The same code on PNG-UNIT's own particles (> 1e14 only, 0.5% subsample) gives 0.991-1.011, so the method is good to about 1% there and is
+  untested below 1e14. This is not a halo mass function of our box: that needs a halo finder run on it.
+- Noise: UNIT's subsample is Poisson. PNG-UNIT's is quieter than Poisson for k < 0.2 and has 0.6% more particles (uniform, no duplicates),
+  so subtracting 1/n there gives r > 1. Our subP8 is a lattice, so its noise is below 1/n; the UNIT residual bounds it at <= 0.38/n at
+  k = 3 and near zero at k ~ 1. The ranges above are that bound. "mean of +-100" stands in for f_NL = 0 and keeps the f_NL^2 term.
+- Files: `/flare/Abacus/helenshao/ICs/unitpng_z0p987/` (`compare_unit.py`, `check_noise.py`, `plot_z0p987.py`, `compare_z0p987_fresco.{png,pdf}`; separate
+  figures: `plot_z0p987_single.py`, `plots/`).
