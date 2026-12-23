@@ -1,0 +1,36 @@
+# These are the parameters for matching the AbacusSummit 2 Gpc/h ph000 boxes
+# These should run on 15 nodes in a 15x2 domain.  Expect to run in about 1 hr.
+# Don't forget the cosm.def file and a ZD_Seed
+
+# This is for MAP variations, so we've already output the DM separately.  We want to keep this very light!
+
+#include "aurora.def"
+#include "base.def"
+#include "LargeTemplate.par2"
+
+BoxSize = 2000.
+NP = 3000**3   
+CPD = 675
+NumZRanks = 2
+
+ZD_Seed = 12321    # This is the base phase from AbacusSummit
+FinalRedshift = 0.2  # Run a little longer, to support massive BGS galaxies at z=0.2
+
+# We're turning off all subsamples, because they exist in another sim.
+TimeSliceRedshifts = None
+TimeSliceRedshifts_Samplers = None
+
+# This version has one lightcone, matching that of AbacusSummit.
+# An octant to z=2, offset from the corner by 10 Mpc.
+# This creates 3x average replication of the particles, so 3x the output volume of the one timeslice
+# It's easiest to do this with P64; the data volume will be smaller than the MapLogs.
+
+LCOrigins = (-990.,-990.,-990.)
+LCIsOctant = [1]
+LCZMax1 = [2.0]
+LCZMax2 = [2.0]
+LCBoxRepeats = 3    
+LCSamplerInner = ["subP64"]
+LCSamplerOuter = ["subP64"]
+LCDoHealpix = [0]
+LCHealpixZMax = [2.0, 0.0]

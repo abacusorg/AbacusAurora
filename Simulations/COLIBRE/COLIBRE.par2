@@ -1,0 +1,40 @@
+# Shared template for the COLIBRE-matched boxes: the 400 cMpc volume (COLIBRE L400), any resolution.
+# Each per-box par2 (boxes/) includes, in this order (as the MuchoUchuu and FLAMINGO boxes):
+#   ../COLIBRE_N<NP>.def                     the resolution: site file, BoxSize, resolution class, NP, CPD, NumZRanks, output samplers
+#   ../COLIBRE.par2                          this file: everything shared (phases, output redshifts, no light cones)
+#   ../../../Cosmologies/abacus_cosm307/cosm.def   the cosmology
+# COLIBRE (Schaye et al., arXiv:2508.21126, Sec. 2.2 and Table B1): monofonIC 2LPT from z = 63, Panphasia phases (the version FLAMINGO
+# used), modes with (kL)^2 < 1025 fixed to the mean amplitude. Ours: the same white noise, but embedded Zeldovich-MPI with PLT and the IC
+# parameters of ../base.def (InitialRedshift 99), so phases and linear amplitudes match, not particle positions.
+# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
+
+LogVerbosity = -1
+
+# Phases: monofonIC white noise from COLIBRE's descriptor for the 400 cMpc volume,
+#   [Panph6,L18,(200557,163876,161484),S1,KK1025,CH3518244376,COLIBRE400]
+# (job 9190912, 2026-12-11; config and scripts next to the slabs). KK1025 is the mode fixing: checked in the slabs, |w| = 1 for k^2 < 1025.
+# GridRes 3008 -> N0 = 4096, cropped in k-space to NP^(1/3). COLIBRE does not publish its GridRes; for FLAMINGO's descriptor N0 = 4096
+# and 8192 agree to 6e-4 at |k| < 512 grid units, i.e. for all modes along the axes of the 1000^3 box.
+# The log must show "[external noise] reading .../output_k_space_slab_y.<y>, layout xfast (x fastest), double, N0=4096".
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/colibre400_panphasia_N4096/noise/output_k_space_slab"   # files _y.0..2048
+# monofonIC writes the slabs z fastest; reading them as "xfast" ON PURPOSE transposes k_x and k_z, so that Abacus (x, y, z) =
+# monofonIC (x, y, z), as for MuchoUchuu (MuchoUchuu.par2). "zfast" (the FLAMINGO boxes) would give monofonIC (z, y, x).
+ZD_WhiteNoiseLayout = "xfast"
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners, as monofonIC does
+ZD_f_cluster = 1 - @Omega_Smooth@/@Omega_M@   # smooth neutrinos are not displaced (as FLAMINGO.par2)
+
+# Output redshifts (Daniel, 2026-12-23): the 11 of ../base.def plus z = 1.5 and 2.5, to cover the Lya set z = 4, 3, 2.5, 2, 1.5.
+# COLIBRE's output_list.txt (supplement of the paper): of these, all are full snapshots except 1.1, 1.4 and 2.35, which are not
+# COLIBRE outputs (nearest to 2.35: snapshot 2.25, snipshot 2.375). This replaces base.def's list (par2 assignment does not append): keep it in sync. The samplers are set per resolution in COLIBRE_N<NP>.def. MapLogRedshifts and FinalRedshift are inherited.
+TimeSliceRedshifts_Subsample = [0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 1.5, 2.0, 2.35, 2.5, 3.0, 3.5, 4.0]
+
+LCOrigins = None   # No light cones (base.def has a test LC)
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None

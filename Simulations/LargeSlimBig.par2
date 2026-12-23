@@ -1,0 +1,98 @@
+# These are the parameters for our large boxes with coarse (15x) particles, intended to support PNG applications.
+# Don't forget the cosm.def file and a ZD_Seed
+
+
+#include "aurora.def"
+#include "base.def"
+
+MapForestSize = 0.8
+#ACJ: PNG needs different parameters because of the time-step differences and because we're using the
+Map_Aaccrete=0.8198
+Map_Amerge=50
+Map_bmerge_proper=0.0384 
+#accretion lookahead option
+Map_AccretionLookahead=1
+
+BoxSize = 12288.
+NP = 18432**3
+CPD = 4095    # PPC = 91
+NumZRanks = 36
+# Invoke on 2106 nodes, 117x36 ranks, to make 35 by 113.75 cells per rank.
+# This is 1.5G particles/socket
+
+
+# We are using a coarser softening, even as a function of the interparticle spacing, because coarser scales go non-linear at a lower redshift.
+SofteningLength = @BoxSize@/@NP@**(1/3)/30  # Plummer-equivalent
+Map_bmerge_max_ips= @Map_bmerge_proper@*@SofteningMax@/@SofteningLength@/@BoxSize@*@NP@**(1/3.)   # Scale the same as softening, convert to IPS
+
+# We're explicitly going to sample the time evolution less well; about half as many timesteps as in our normal sims.  
+# This means that the inner parts of clusters will be a little under-resolved.  But these sims aren't meant for lensing applications.
+TimeStepAccel = @TimeStepAccel@*2
+
+
+ZD_Seed = 3943    # This will be the most common phase
+
+FinalRedshift = 0.2997  # We are supporting the full DESI LRG range, but there's not enough volume to make PNG viable at low redshifts.
+
+# An abridged set of timeslices, because we're supporting only heavier tracers:
+# For the Slim set we are trimming down to 2 views of the dark matter; of course the MAPs are available.
+TimeSliceRedshifts_Subsample = [0.5, 1.1 ]
+TimeSliceRedshifts_Samplers = [ "subP8", "subP8"]
+
+# Lightcones: There are 16 light cones, all full-sky.  All P8.
+# The zeroth is full-sky from the center to z=7.  HP to z=2.  This is non-replicating 
+# The first is full-sky from the corner to z=4.  HP to z=2.  This is non-replicating to 5.32 Gpc, not overlapping the center.
+# 2-4 are the edges to z=3, these are non replicating to 4.34 Gpc, z~2.4, but we extend mildly.  HP to z=2
+# 5-7 are at the remaining 6.444 Gpc/h spaced points.  These are non-replicating to 3.08 Gpc/h, z~1.3, but we extend to z=2.  HP to 1.1
+# 8-15 are the centers relative to that 8-point lattice.  These are non-replicating to 2.66 Gpc/h, z~1.1.  HP to 1.1
+
+LCBoxRepeats = 2    
+LCOrigins = [ 0.,     0.,     0., 6144.,  6144.,  6144., 0.,  6144.,  6144., 6144.,     0.,  6144., 6144.,  6144.,     0. , 6144.,     0.,     0., 0.,  6144.,     0., 0.,     0.,  6144., 3072., 3072., 3072., 9216., 3072., 3072., 3072., 9216., 3072., 9216., 9216., 3072., 3072., 3072., 9216., 9216., 3072., 9216., 3072., 9216., 9216., 9216., 9216., 9216.  ]
+
+#[   0.,     0.,     0., \
+# 6144.,  6144.,  6144., \
+#    0.,  6144.,  6144., \
+# 6144.,     0.,  6144., \
+# 6144.,  6144.,     0. 
+# 6144.,     0.,     0., \
+#    0.,  6144.,     0., \
+#    0.,     0.,  6144., \
+# 3072., 3072., 3072., \
+# 9216., 3072., 3072., \
+# 3072., 9216., 3072., \
+# 9216., 9216., 3072., \
+# 3072., 3072., 9216., \
+# 9216., 3072., 9216., \
+# 3072., 9216., 9216., \
+# 9216., 9216., 9216. \
+# ]
+
+LCIsOctant = [0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0  ]
+
+#[ 0, 0, \
+#0, 0, 0, 0, 0, 0  \
+#]
+
+LCZMax1 = [ 7.0, 4.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1 ]
+
+#[ 7.0, \
+#4.0, \
+#3.0, 3.0, 3.0, 2.0, 2.0, 2.0,
+# 1.1, 1.1., 1.1, 1.1, 
+# 1.1, 1.1., 1.1, 1.1 ]
+
+LCSamplerInner = [ "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8" ]
+
+#[ "subP8", "subP8", \
+#"subP8", "subP8", "subP8", "subP8", "subP8", "subP8" ]
+
+# Turn this off
+LCZMax2 = [ 7.0, 4.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1 ]
+
+LCSamplerOuter = [ "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8" ]
+
+LCDoHealpix = [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 ]
+
+LCHealpixZMax = [ 2.0, 2.0, 2.0, 2.0,   2.0, 1.1, 1.1, 1.1,   1.1, 1.1, 1.1, 1.1,   1.1, 1.1, 1.1, 1.1]
+
+

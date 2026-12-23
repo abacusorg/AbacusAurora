@@ -1,0 +1,19 @@
+# Resolution file for the COLIBRE box at NP = 2000^3: the HIGH class of "Considerations for Aurora" (interparticle spacing
+# 272.4/2000 = 0.1362 Mpc/h ~ 0.1356). Included before ../COLIBRE.par2 by boxes/AbacusAurora_COLIBRE_N2000.par2.
+# Spec: 2000/495, 11 x 2 ranks, 11 nodes, ~4 h. Outputs: 6 all-particle slices x ~68 GB + 7 subP8 x ~10 GB = ~480 GB.
+## includes (before ../COLIBRE.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first. H0 comes from cosm.def.
+BoxSize = 4*@H0@   # COLIBRE L = 400 Mpc, expressed in Mpc/h: 272.4
+
+#include "../HighRes.par2"   # High class: includes aurora.def and base.def; softening ell/50, MapForestSize 0.7, Map_AccretionLookahead 1
+
+NP = 2000**3
+CPD = 495          # = 3^2 x 5 x 11, does not divide 2000; PPC = 66. deriv32_495_8_2_8 exists
+NumZRanks = 2      # 11 nodes x 2 ranks = 11 x 2 domain: 45 slabs per x-rank, 3.6e8 particles/rank
+
+# All particles at the Lya redshifts z = 1.5, 2, 2.5, 3, 4 and at our usual 2.35; subP8 at the rest (Daniel, 2026-12-23)
+#              z =               0.1      0.3      0.5      0.8      1.1      1.4      1.5    2.0    2.35   2.5    3.0    3.5      4.0
+TimeSliceRedshifts_Samplers = [ "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "all", "all", "all", "all", "subP8", "all" ]

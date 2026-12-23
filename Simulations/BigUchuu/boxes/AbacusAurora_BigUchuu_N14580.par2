@@ -1,0 +1,9 @@
+SimName = "AbacusAurora_BigUchuu_N14580"
+
+#include "../BigUchuu_N14580.def"
+#include "../BigUchuu.par2"
+#include "../../../Cosmologies/BigUchuu_cosm/cosm.def"
+
+# BigUchuu cosmology (Cosmologies/BigUchuu_cosm): the MuchoUchuu parameters (H0 = 67.66, Omega_m = 0.3111, Omega_b = 0.048975,
+# n_s = 0.9665, sigma_8 = 0.8102), with BigUchuu's own spectrum: 2LPTic's k^n_s T(k)^2 from their CAMB transfer file
+# (camb_planck2018_tf_z0.dat, Tomo Ishiyama 2026-12-10), sigma_8-normalised at z = 0. Its shape is within 1% of abacus_cosm400's CLASS_power.

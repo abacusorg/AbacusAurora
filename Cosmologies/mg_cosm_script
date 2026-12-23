@@ -1,0 +1,55 @@
+#python ./make_mg_cosm.py cosm313 cosm999 --sigma8-base 0.818609 --mu0 -0.4 --sigma8 0.778400 --readme
+
+
+
+python ./make_mg_cosm.py cosm313 cosm310 --sigma8-base 0.818609 --mu0 -0.4 --sigma8 0.778400 --readme
+python ./make_mg_cosm.py cosm313 cosm311 --sigma8-base 0.818609 --mu0 -0.2 --sigma8 0.798338 --readme
+python ./make_mg_cosm.py cosm313 cosm312 --sigma8-base 0.818609 --mu0 -0.1 --sigma8 0.808429 --readme
+# BASE #python ./make_mg_cosm.py cosm313 cosm313 --sigma8-base 0.818609 --mu0  0.0 --sigma8 0.818609
+python ./make_mg_cosm.py cosm313 cosm314 --sigma8-base 0.818609 --mu0  0.1 --sigma8 0.828859 --readme
+python ./make_mg_cosm.py cosm313 cosm315 --sigma8-base 0.818609 --mu0  0.2 --sigma8 0.839200 --readme
+python ./make_mg_cosm.py cosm313 cosm316 --sigma8-base 0.818609 --mu0  0.4 --sigma8 0.860131 --readme
+
+
+python ./make_mg_cosm.py cosm313 cosm317 --sigma8-base 0.818609 --mu0 -0.4 --sigma8 '0.778400*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm318 --sigma8-base 0.818609 --mu0 -0.2 --sigma8 '0.798338*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm319 --sigma8-base 0.818609 --mu0 -0.1 --sigma8 '0.808429*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm320 --sigma8-base 0.818609 --mu0  0.0 --sigma8 '0.818609*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm321 --sigma8-base 0.818609 --mu0  0.1 --sigma8 '0.828859*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm322 --sigma8-base 0.818609 --mu0  0.2 --sigma8 '0.839200*0.93' --readme
+python ./make_mg_cosm.py cosm313 cosm323 --sigma8-base 0.818609 --mu0  0.4 --sigma8 '0.860131*0.93' --readme
+
+
+python ./make_mg_cosm.py cosm313 cosm324 --sigma8-base 0.818609 --mu0 -0.4 --sigma8 '0.778400*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm325 --sigma8-base 0.818609 --mu0 -0.2 --sigma8 '0.798338*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm326 --sigma8-base 0.818609 --mu0 -0.1 --sigma8 '0.808429*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm327 --sigma8-base 0.818609 --mu0  0.0 --sigma8 '0.818609*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm328 --sigma8-base 0.818609 --mu0  0.1 --sigma8 '0.828859*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm329 --sigma8-base 0.818609 --mu0  0.2 --sigma8 '0.839200*1.07' --readme
+python ./make_mg_cosm.py cosm313 cosm330 --sigma8-base 0.818609 --mu0  0.4 --sigma8 '0.860131*1.07' --readme
+
+# But is 0.93 and 1.07 the right numbers?
+
+python ./make_mg_cosm.py cosm334 cosm331 --sigma8-base 0.820786 --mu0 -0.4 --sigma8 0.784826 --readme
+python ./make_mg_cosm.py cosm334 cosm332 --sigma8-base 0.820786 --mu0 -0.2 --sigma8 0.802812 --readme
+python ./make_mg_cosm.py cosm334 cosm333 --sigma8-base 0.820786 --mu0 -0.1 --sigma8 0.811940 --readme
+# BASE #python ./make_mg_cosm.py cosm334 cosm334 --sigma8-base 0.820786 --mu0  0.0 --sigma8 0.820786
+python ./make_mg_cosm.py cosm334 cosm335 --sigma8-base 0.820786 --mu0  0.1 --sigma8 0.830294 --readme
+python ./make_mg_cosm.py cosm334 cosm336 --sigma8-base 0.820786 --mu0  0.2 --sigma8 0.839537 --readme
+python ./make_mg_cosm.py cosm334 cosm337 --sigma8-base 0.820786 --mu0  0.4 --sigma8 0.858386 --readme
+
+python ./make_mg_cosm.py cosm334 cosm338 --sigma8-base 0.820786 --mu0 -0.4 --sigma8 '0.784826*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm339 --sigma8-base 0.820786 --mu0 -0.2 --sigma8 '0.802812*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm340 --sigma8-base 0.820786 --mu0 -0.1 --sigma8 '0.811940*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm341 --sigma8-base 0.820786 --mu0  0.0 --sigma8 '0.820786*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm342 --sigma8-base 0.820786 --mu0  0.1 --sigma8 '0.830294*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm343 --sigma8-base 0.820786 --mu0  0.2 --sigma8 '0.839537*0.93' --readme
+python ./make_mg_cosm.py cosm334 cosm344 --sigma8-base 0.820786 --mu0  0.4 --sigma8 '0.858386*0.93' --readme
+
+python ./make_mg_cosm.py cosm334 cosm345 --sigma8-base 0.820786 --mu0 -0.4 --sigma8 '0.784826*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm346 --sigma8-base 0.820786 --mu0 -0.2 --sigma8 '0.802812*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm347 --sigma8-base 0.820786 --mu0 -0.1 --sigma8 '0.811940*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm348 --sigma8-base 0.820786 --mu0  0.0 --sigma8 '0.820786*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm349 --sigma8-base 0.820786 --mu0  0.1 --sigma8 '0.830294*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm350 --sigma8-base 0.820786 --mu0  0.2 --sigma8 '0.839537*1.07' --readme
+python ./make_mg_cosm.py cosm334 cosm351 --sigma8-base 0.820786 --mu0  0.4 --sigma8 '0.858386*1.07' --readme

@@ -19,8 +19,9 @@
 
 MapForestSize = 0.7
 
-# TODO: Adjust the MAP hyperparameters
-
+#Fix the merger IPS to be constant and adjust the A_merge scaling accordingly. 
+Map_bmerge_proper = 0.007 # Mpc/h 0.014/2
+Map_Amerge = 37.76 #18.88*2  
 Map_AccretionLookahead=1    # We are turning on the interpolation option to find closest approach
 
 

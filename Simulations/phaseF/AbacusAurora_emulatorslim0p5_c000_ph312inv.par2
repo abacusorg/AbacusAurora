@@ -1,0 +1,9 @@
+SimName = "AbacusAurora_emulatorslim0p5_c000_ph312inv"
+
+#include "../EmulatorSlim0p5.par2"
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+
+# This sim uses the usual CPD = 1125.  Test for timing, but it is a full output set, matched to a phaseA phase.
+
+ZD_Seed = @ZD_Seed@+312-300
+FlipZelDisp = 1    # Invert the zeldovich displacements

@@ -1,0 +1,13 @@
+SimName = "AbacusAurora_largeslim2_c112_ph430"
+
+#include "../LargeSlim2.par2"
+#include "../PNG.par2"
+#include "../../Cosmologies/abacus_cosm112/cosm.def"
+
+ZD_Seed = @ZD_Seed@+430-430
+
+
+# This is the Gaussian base case
+ZD_f_NL = 0
+ZD_f_NL_local = 1
+
