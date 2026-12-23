@@ -1,0 +1,8 @@
+SimName = "AbacusAurora_largeslimbig_c000_ph410"
+# Gaussian partner of the 12.288 Gpc/h local f_NL = +-5 boxes. No white noise file: ZD_Seed = 3843 gives
+# the same Gaussian field as the PNG noise (Demiflag_L5000_N18432_seed3843).
+
+#include "../LargeSlimBig.par2"
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+
+ZD_Seed = 3843+410-410
