@@ -1,4 +1,6 @@
 # These are the parameters for matching the AbacusSummit 2 Gpc/h ph000 boxes
+# Here we're looking at MAP variations.  Expecting around 40 GB of output.
+
 # These should run on 15 nodes in a 15x2 domain.  Expect to run in about 1 hr.
 # Don't forget the cosm.def file and a ZD_Seed
 
@@ -24,6 +26,7 @@ TimeSliceRedshifts_Samplers = None
 # An octant to z=2, offset from the corner by 10 Mpc.
 # This creates 3x average replication of the particles, so 3x the output volume of the one timeslice
 # It's easiest to do this with P64; the data volume will be smaller than the MapLogs.
+# Turning off HP for this, to save space.
 
 LCOrigins = (-990.,-990.,-990.)
 LCIsOctant = [1]

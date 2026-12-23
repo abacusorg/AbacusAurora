@@ -1,4 +1,7 @@
-# These are the parameters for matching the AbacusSummit 2 Gpc/h ph000 boxes
+# These are the parameters for matching the AbacusSummit 2 Gpc/h ph000 boxes, at Large resolution.
+# Large res is 12x worse mass resolution than those sims.  Of course, the motivation is to get MAPs for these boxes, for masses >1e12 Musn.
+# Estimating about 150 GB/sim of output.
+
 # These should run on 15 nodes in a 15x2 domain.  Expect to run in about 1 hr.
 # Don't forget the cosm.def file and a ZD_Seed
 
@@ -14,10 +17,7 @@ NumZRanks = 2
 ZD_Seed = 12321    # This is the base phase from AbacusSummit
 FinalRedshift = 0.2  # Run a little longer, to support massive BGS galaxies at z=0.2
 
-# We're turning off most of the subsamples, because they exist in AbacusSummit
-# Note that AbacusSummit wrote 10% of the particles, while we write 12.5% here.  Including the mass difference, this is 1.46 as many particles.
-# The P64 redaction will have 0.61 as many particles as the 3% AbacusSummit subsample (but reduced shot noise).
-# We might add z=2.5 to c000 by hand, so that one can compare Lya skewers more directly.
+# We're turning off most of the subsamples, because they exist in AbacusSummit.
 TimeSliceRedshifts = [ "0.5" ]
 TimeSliceRedshifts_Samplers = [ "subP8" ]
 
