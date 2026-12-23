@@ -30,7 +30,7 @@ Map_bmerge_max_ips= @Map_bmerge_proper@*@SofteningMax@/@SofteningLength@/@BoxSiz
 TimeStepAccel = @TimeStepAccel@*2
 
 
-ZD_Seed = 3943    # This will be the most common phase
+ZD_Seed = 3843    # This will be the most common phase
 
 FinalRedshift = 0.2997  # We are supporting the full DESI LRG range, but there's not enough volume to make PNG viable at low redshifts.
 
