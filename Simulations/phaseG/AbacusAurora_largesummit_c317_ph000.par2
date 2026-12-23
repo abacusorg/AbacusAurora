@@ -1,0 +1,6 @@
+SimName = "AbacusAurora_largesummit_c317_ph000"
+
+#include "../LargeSummit.par2"
+#include "../../Cosmologies/abacus_cosm317/cosm.def"
+
+ZD_Seed = @ZD_Seed@+000

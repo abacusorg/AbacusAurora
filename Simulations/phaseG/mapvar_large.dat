@@ -1,5 +1,5 @@
-# columns: SSS BBB CCC PPP_mMMM MMM
-# SimName (with replacables)          BBB.par2       CCC PPP_mMMM MMM
+# columns: SSS BBB CCC PPP MMM
+# SimName (with replacables)          BBB.par2       CCC PPP MMM
 # Base cosmology, with variations
 # univariates
 AbacusAurora_largesummitMAP_cCCC_phPPP_mMMM  LargeSummitMAP      000 000 041

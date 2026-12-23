@@ -1,0 +1,7 @@
+SimName = "AbacusAurora_largesummitMAP_c313_ph000_m046"
+
+#include "../LargeSummitMAP.par2"
+#include "../../Cosmologies/abacus_cosm313/cosm.def"
+#include "../../MapVariations/mapvar046.def"
+
+ZD_Seed = @ZD_Seed@+000
