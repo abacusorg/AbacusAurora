@@ -1,0 +1,17 @@
+SimName = "AbacusAurora_largeslimbig_c000_ph410_pnglocal_p5"
+# Local f_NL = 5 in the 12.288 Gpc/h box, reusing the white noise of the 5 Gpc/h DemiFlag box (c200, ph410).
+# NP is the same (18432^3), so the noise fits this grid; it needs ZD_Seed = 3843 to match the Gaussian box.
+
+#include "../LargeSlimBig.par2"
+#include "../PNG.par2"
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+
+ZD_Seed = 3843+410-410
+
+# The directory is named after the box the noise was made for (L5000), not this BoxSize, so the path is
+# written out: /tmp/AbacusAurora/Resources/PNGNoise/Demiflag_L5000_N18432_seed3843 (DAOS pool AbacusAurora)
+ZD_WhiteNoise = "$ABACUS_RESOURCE_ROOT$/PNGNoise/Demiflag_L5000_N18432_seed3843/phi_local_fNL5.09_divided"   # files phi_local_fNL5.09_divided_y.<y>
+
+# Effective value in this box; the noise was combined at 5.09 (made for 5 Gpc/h, c200)
+ZD_f_NL = 5
+ZD_f_NL_local = 1
