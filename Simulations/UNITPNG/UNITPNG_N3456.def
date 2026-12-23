@@ -1,0 +1,16 @@
+# Resolution file for the UNIT-PNG-matched box at NP = 3456^3, the BASE class of "Considerations for Aurora.md"
+# (interparticle spacing 1000/3456 = 0.289 Mpc/h). Same layout as ../MuchoUchuu/MuchoUchuu_N3456.def (resolution confirmed by Daniel, 2026-12-14).
+# Included before ../UNITPNG.par2 by boxes/AbacusAurora_UNITPNG_*_N3456.par2. Noise: the N0 = 4096 f_NL slabs (UNITPNG.par2), cropped to 3456^3,
+# i.e. modes up to 0.84 k_Nyq of the 4096 mesh. Cost ~65-70 node-hours (the MuchoUchuu 3456^3 runs took 65 and 66), ~4-5 h on 16 capacity nodes.
+## includes (before ../UNITPNG.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first.
+BoxSize = 1000.   # Mpc/h (UNIT-PNG BoxSize = 1000 Mpc/h)
+
+#include "../base.def"   # Base resolution class
+
+NP = 3456**3
+CPD = 819          # = 3^2 x 7 x 13; PPC = 80.6
+NumZRanks = 4      # 16 capacity nodes x 2 ranks = 8 x 4 domain, as MuchoUchuu N3456

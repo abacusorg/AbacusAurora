@@ -1,0 +1,16 @@
+# Resolution file for 1500^3 UNIT-PNG test boxes: the LARGE class of "Considerations for Aurora.md" (interparticle spacing 0.667 Mpc/h),
+# as ../MuchoUchuu/MuchoUchuu_N1500.def. Used for the construction comparison of the f_NL noise (ours = fastPM's recipe vs Charlie's
+# Kernel_MPI + PNG_Combine with padding and corner masking; Daniel, 2026-12-15). Cost ~1.7 node-hours per box on 4 capacity nodes.
+## includes (before ../UNITPNG.par2)
+#include "../$ABACUS_SITE$.def"
+
+# Must precede base.def. Deferred @BoxSize@ lines in base.def are resolved in
+# source order, so this assignment has to be registered first.
+BoxSize = 1000.
+
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large resolution class; its PNG FinalRedshift is overridden by ../UNITPNG.par2, its time slices by the box par2
+
+NP = 1500**3
+CPD = 343          # 343 = 7^3; PPC = 82.0
+NumZRanks = 2      # 4 capacity nodes x 2 ranks = 4 x 2 domain, as MuchoUchuu N1500

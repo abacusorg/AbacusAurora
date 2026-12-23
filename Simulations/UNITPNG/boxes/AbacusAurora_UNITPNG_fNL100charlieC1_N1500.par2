@@ -1,0 +1,17 @@
+SimName = "AbacusAurora_UNITPNG_fNL100charlieC1_N1500"
+
+#include "../UNITPNG_N1500.def"
+#include "../UNITPNG.par2"
+#include "../../../Cosmologies/UNIT_cosm/cosm.def"
+
+# 1500^3 construction-comparison box (Daniel, 2026-12-15): CHARLIE, CORNERS KEPT. As fNL100charlieC0 but ZD_CornerModes = 1 in phi and output; vs C0 isolates the corners, vs fNL100 the construction (cut before squaring + padding).
+# All three boxes (fNL100, fNL100charlieC0, fNL100charlieC1) share the same Gaussian part: N-GenIC seed 1, fixed, inverted.
+ZD_WhiteNoise = "/flare/Abacus/helenshao/ICs/unitpng_charlie/c1/phi_local_fNL100_divided"
+ZD_CornerModes = 1
+ZD_f_NL = 100            # metadata only (already in the noise)
+ZD_f_NL_local = 1        # shape switch
+
+# Outputs for the late-time P(k) comparison: subsamples at five redshifts (decreasing z), no MapLog.
+TimeSliceRedshifts_Subsample = [3.0, 2.0, 1.0, 0.5, 0.0]
+TimeSliceRedshifts_Samplers = ["subP8", "subP8", "subP8", "subP8", "subP8"]
+MapLogRedshifts = None

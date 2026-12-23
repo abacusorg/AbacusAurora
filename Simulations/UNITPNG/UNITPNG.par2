@@ -1,0 +1,53 @@
+# Shared template for the UNIT-PNG-matched boxes (1 Gpc/h, UNIT-PNG phases and local f_NL, any resolution).
+# Each per-box par2 (boxes/) includes, in this order (as MuchoUchuu):
+#   ../UNITPNG_N<NP>.def                     the resolution: site file, BoxSize, base.def, NP, CPD, NumZRanks
+#   ../UNITPNG.par2                          this file: everything shared (phases, outputs, checkpoints)
+#   ../../../Cosmologies/UNIT_cosm/cosm.def  the cosmology (Planck 2015, their input P(k) renormalised to sigma_8 = 0.8147)
+# Their setup (Santi Avila / Adrian Gutierrez Adame, 2026-12-11): fastPM 2LPT ICs at z = 99, evolved with L-Gadget2; N-GenIC white noise
+# seed 1 on a 4096^3 mesh, fixed amplitudes and inverted phases, local f_NL = +100 added to the inverted Gaussian potential, no k-cut,
+# kmax_primordial_over_knyquist = 1. Ours: the same non-Gaussian white noise and linear P(k), embedded Zeldovich-MPI with PLT and the
+# IC parameters of ../base.def (InitialRedshift 99), so phases, linear amplitudes and the f_NL term match, not particle positions.
+# Provenance and the N = 256 checks against Adrian's fastPM fields: Cosmologies/UNIT_cosm/UNITPNG_MATCHING.md.
+# Launch with hashrun (code aurora 25e7b5d9 or later for the ZD_WhiteNoise keys).
+
+LogVerbosity = -1
+
+# UNIT-PNG phases + f_NL: fastPM's non-Gaussian white noise W_NG, made by ~/monofonic-ngenic-png (branch ngenic-png-local):
+# NGENIC seed 1 (GridRes 4096) -> fixed -> inverted -> + f_NL (phi^2 - <phi^2>) / sqrt(P_Phi/V), squared on the 4096^3 mesh without padding,
+# as fastPM (Daniel, 2026-12-14: match them). Each box par2 sets ZD_WhiteNoise to its f_NL set (+-100 pair, Daniel 2026-12-14):
+#   /flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnl100_N4096/noise/output_k_space_slab    f_NL = +100 (= UNIT-PNG)
+#   /flare/Abacus/helenshao/ICs/unitpng_ngenic_seed1_fnlm100_N4096/noise/output_k_space_slab   f_NL = -100 (same phases)
+# Zeldovich-MPI crops it in k-space to NP^(1/3) and multiplies by sqrt(P_lin), exactly as for Gaussian noise, so no PNG keys are
+# needed (ZD_f_NL* are metadata only). The log must show
+# "[external noise] reading .../output_k_space_slab_y.<y>, layout xfast (x fastest), double, N0=4096".
+# Read as "xfast" as for MuchoUchuu: Abacus (x, y, z) = monofonIC (x, y, z), and monofonIC's NGENIC axes are fastPM's (identity axes,
+# check_unit_256.py), so the box has UNIT-PNG's orientation.
+ZD_WhiteNoiseLayout = "xfast"
+ZD_Seed = 0                 # unused with ZD_WhiteNoise (required by the parameter parser)
+ZD_CornerModes = 1          # keep |k| >= N/2 cube corners: fastPM has no k-cut
+
+LCOrigins = None   # No light cones for this box
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None
+
+FinalRedshift = 0.0
+
+# Outputs: base.def's MapLog (unchanged, inherited) and all 11 base.def subsample time slices (0.1 ... 4.0, same samplers), PLUS four
+# UNIT-PNG snapshots for direct comparison with their outputs (user decision, 2026-12-17). UNIT-PNG has 129 snapshots log-spaced in a
+# (list: ~/InitialConditions/UNIT-PNG-redshifts.txt, scale factors); z = 1/a - 1 of:
+#   a = 0.5032 (snap  97, z = 0.98728): the PNG-UNIT baseline-paper snapshot (Gutierrez Adame et al. 2024, "z = 1")
+#   a = 0.8376 (snap 120, z = 0.19389),  a = 0.6008 (snap 105, z = 0.66445),  a = 0.3690 (snap 83, z = 1.71003):
+#   the UNIT snapshots best separated from the base.def slices (dln a = 0.08-0.10 from the nearest default; defaults are 0.10-0.22 apart).
+# This list replaces base.def's (par2 assignment does not append), so the defaults are written out here; keep them in sync with base.def.
+TimeSliceRedshifts_Subsample = [0.1, 0.19389, 0.3, 0.5, 0.66445, 0.8, 0.98728, 1.1, 1.4, 1.71003, 2.0, 2.35, 3.0, 3.5, 4.0]
+TimeSliceRedshifts_Samplers = [ "subP8", "subP8", "subP64", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "subP64", "subP8", "subP64", "subP64", "subP64" ]
+
+SCR_Checkpoint_Seconds = 2700    # every 45 min, as for the FLAMINGO and MuchoUchuu boxes
+# SCR flush pinned to PTHREAD (aurora.def switched to SCR_FLUSH_TYPE=DFS on 2026-11-10), as for the FLAMINGO boxes.
+SCR_ConfigLines = ["SCR_COPY_TYPE=SINGLE", "SCR_SET_SIZE=8", "SCR_CACHE_SIZE=1", "SCR_FLUSH=1", "SCR_FLUSH_ASYNC=1", "SCR_FLUSH_TYPE=PTHREAD", "SCR_PREFIX_SIZE=0", "SCR_COPY_METADATA=0", "SCR_ASSIGN_OWNERSHIP=NONE"]

@@ -36,6 +36,13 @@ Planck 2015 (A&A 594, A13), Table 4, rightmost column (TT,TE,EE+lowP+lensing+ext
 Planck's base model includes one 0.06 eV neutrino inside Omega_m (0.02230 + 0.1188 + 0.00064 = 0.14174 = Omega_m h^2). Uchuu is dark-matter
 only, so all of Omega_m = 0.3089 is in the particles: in Abacus `Omega_M = 0.3089`, `Omega_Smooth = 0` (ZD_f_cluster = 1).
 
+The spectrum Uchuu actually used has no massive-neutrino suppression, despite the listed 0.06 eV (checked 2026-12-11): at equal sigma_8,
+`Uchuu_power_z0` matches our massless-neutrino CLASS spectrum in this cosmology (`../tng_planck2015_class`) to <= 0.4% at k = 1e-3 .. 3 h/Mpc,
+while the CLASS spectrum with one 0.06 eV neutrino (`../tng_planck2015_nu`) is 2.7% / 2.0% higher at k = 1e-3 / 1e-2 and 0.3% lower at
+k >= 0.3 (the ~8 f_nu = 3.6% free-streaming step). So the CAMB run behind `camb_planck2016_tf_z0.dat` most likely had m_nu = 0 (or counted the
+neutrino density as CDM); not confirmed with Tomo. Our box reproduces Uchuu's spectrum either way, since it is built from their transfer file.
+The UNIT-PNG spectrum (`../UNIT_cosm`, same listed cosmology) does contain the neutrino step: UNIT / Uchuu = 1.04 at k = 1e-3, 1.03 at 1e-2.
+
 ## 3. Linear P(k)
 
 No CLASS run (so no CLASS-version question): we rebuild 2LPTic's own spectrum from its inputs.
