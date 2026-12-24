@@ -1,0 +1,42 @@
+# Shared settings for Aurora boxes run with MillenniumTNG's initial phases (500 Mpc/h boxes, MTNG740; realization A).
+# White noise from Ralf Konietzka (float32 complex, N0/2+1 files wn_y.<y>, index z*N0 + x as ZD_WhiteNoiseLayout "xfast"),
+# in /flare/Abacus/eisenste/wn_MTNG_L500_A_N<N0>[_no_shift], N0 = 540, 3600, 3688, 3696. Checked on sampled planes, 2026-12-24:
+#   |w| = 1 for every mode with |k| <= N0/2 (fixed amplitudes), zero outside that sphere;
+#   the four N0 agree exactly inside the 540^3 sphere, so the 540^3 tests decide for all of them;
+#   shift = no_shift * (-i)^k along the slow file index. Read as "xfast", that index is x of the Abacus OUTPUT positions
+#   (the code's internal k labels are swapped): the shifted box is the unshifted one moved by +L/4 = +125 Mpc/h along x.
+# Tests (job 9257936, 2026-12-24; scripts and figure in /flare/Abacus/helenshao/ICs/mtng_shift_test):
+#   the two 540^3 runs agree at r = 1.0000 after a +125 Mpc/h move in x (z = 3.99 and 0.5), as Ralf describes the shift;
+#   the 10 Mpc slice through the MTNG hydro box in Pakmor et al. (arXiv:2210.10060) Fig. 1 is found in our box at r = 0.93 (chance: 0.13),
+#   projected along z with x to the right: phases, sign and axis order match MTNG with "xfast".
+# We use the SHIFTED files (Ralf: closest to the MTNG hydro run). That figure is centred on a cluster, so it does not test the absolute
+# x origin; if it were wrong, the outputs would only need a 125 Mpc/h translation in x.
+# Realization B is A with all phases flipped (w -> -w); there are no B files.
+# Include order in each par2: site file, cosm.def, base.def (or the class file), then this file; then set SimName, ZD_WhiteNoise, NP,
+# CPD, ZD_CornerModes and TimeSliceRedshifts_Samplers. Needs abacus 25e7b5d9b4044456c549a4f695dfe2839ed93f45 or later.
+# Cosmology: tng_planck2015. MTNG has the same parameters and the same linear power spectrum as IllustrisTNG
+# (Hernandez-Aguayo et al., arXiv:2210.10059, Sec. 2; the massive-neutrino MTNG runs differ, these boxes do not match them).
+# MTNG starts at z = 63 with 2LPT (new N-GenIC in Gadget-4). Ours, as the other external-matched boxes: z_init = 99, PLT, 2LPT
+# (base.def), so phases and linear amplitudes match, not particle positions.
+
+BoxSize = 500
+NumZRanks = 1
+LogVerbosity = -1
+
+ZD_Seed = 0      # required by the parser; unused with ZD_WhiteNoise
+ZD_WhiteNoiseLayout = "xfast"
+
+# Output redshifts (Daniel, 2026-12-23): the 11 of ../base.def, with z = 2, 3 and 4 snapped to the MTNG snapshots Ralf wants for the
+# Lya forest comparison, and his z = 1.50397 added: Lya set z = 3.9944, 2.9784, 1.99391, 1.50397. This replaces base.def's list (par2
+# assignment does not append): keep it in sync. The samplers are set per box. MapLogRedshifts and FinalRedshift are inherited.
+TimeSliceRedshifts_Subsample = [0.1, 0.3, 0.5, 0.8, 1.1, 1.4, 1.50397, 1.99391, 2.35, 2.9784, 3.5, 3.9944]
+
+LCOrigins = None   # No light cones (base.def has a test LC)
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 0
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None

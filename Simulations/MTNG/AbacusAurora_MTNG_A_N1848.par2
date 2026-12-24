@@ -1,0 +1,16 @@
+# MTNG phases (realization A) at 1848^3: BASE class (Considerations for Aurora (new).md, with 1848 instead of 1800: closer to the
+# Flagship mass resolution; Daniel, 2026-12). ~13 node-hours at 5e8 particles/node-hour.
+# Phases and axis order checked against MTNG with the 540^3 tests (MTNG.def).
+SimName = "AbacusAurora_MTNG_A_N1848"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./MTNG.def"
+
+ZD_WhiteNoise = "/flare/Abacus/eisenste/wn_MTNG_L500_A_N3696/wn"   # shifted version; files wn_y.0 .. wn_y.1848
+NP = 1848**3
+CPD = 405            # PPC = (1848/405)^3 = 95
+ZD_CornerModes = 0   # 3696^3 noise cropped to |k| < 924 (as the TNG300 756^3 box)
+# All particles at every slice (Daniel, 2026-12-23): 12 slices x ~54 GB = ~650 GB
+TimeSliceRedshifts_Samplers = [ "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all" ]
