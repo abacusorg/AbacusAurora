@@ -1,0 +1,16 @@
+# MTNG phases (realization A) at 3696^3: HIGH-RES class (Considerations for Aurora (new).md, with 3696 instead of 3600; Daniel,
+# 2026-12). ~250 node-hours at 2e8 particles/node-hour. HighRes.par2 includes aurora.def and base.def.
+# Do NOT run before the 540^3 tests have settled the noise shift and axis order (MTNG.def).
+SimName = "AbacusAurora_MTNG_A_N3696"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../HighRes.par2"
+#include "./MTNG.def"
+
+ZD_WhiteNoise = "/flare/Abacus/eisenste/wn_MTNG_L500_A_N3696/wn"   # shifted version; files wn_y.0 .. wn_y.1848
+NP = 3696**3
+CPD = 945            # PPC = (3696/945)^3 = 60
+ZD_CornerModes = 1   # N0 = N: keeps the |k| = 1848 shell, as the noise does
+# All particles at the four Lya redshifts (~430 GB each), subP8 elsewhere (Daniel, 2026-12-23)
+TimeSliceRedshifts_Samplers = [ "subP8", "subP8", "subP8", "subP8", "subP8", "subP8", "all", "all", "subP8", "all", "subP8", "all" ]

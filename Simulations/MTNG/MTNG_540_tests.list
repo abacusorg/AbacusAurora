@@ -1,0 +1,3 @@
+# MTNG 540^3 shift test: both runs in one job, 1 node each
+Simulations/MTNG/MTNG_A_540_wn540_shift.par2
+Simulations/MTNG/MTNG_A_540_wn540_no_shift.par2

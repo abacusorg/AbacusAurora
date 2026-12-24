@@ -1,0 +1,17 @@
+# MTNG realization A, noise WITHOUT the quarter-box shift.
+# Test of the MTNG noise shift and axis order: 540^3, compared by Ralf with his MTNG data. Not a production box (spacing 0.93 Mpc/h,
+# coarser than the Large class); base.def settings, all particles at every slice (~1.4 GB each).
+# Its partner is MTNG_A_540_wn540_shift; the two noises differ only by a
+# quarter-box translation (135 particle spacings), so the two runs should be translated copies of each other.
+SimName = "MTNG_A_540_wn540_no_shift"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "./MTNG.def"
+
+ZD_WhiteNoise = "/flare/Abacus/eisenste/wn_MTNG_L500_A_N540_no_shift/wn"   # files wn_y.0 .. wn_y.270
+NP = 540**3
+CPD = 125            # PPC = (540/125)^3 = 81
+ZD_CornerModes = 1   # N0 = N: keeps the |k| = 270 shell, as the noise does (corners are zero in the noise)
+TimeSliceRedshifts_Samplers = [ "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all" ]
