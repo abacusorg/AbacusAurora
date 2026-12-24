@@ -3,9 +3,14 @@
 # in /flare/Abacus/eisenste/wn_MTNG_L500_A_N<N0>[_no_shift], N0 = 540, 3600, 3688, 3696. Checked on sampled planes, 2026-12-24:
 #   |w| = 1 for every mode with |k| <= N0/2 (fixed amplitudes), zero outside that sphere;
 #   the four N0 agree exactly inside the 540^3 sphere, so the 540^3 tests decide for all of them;
-#   shift = no_shift * (-i)^kz, a displacement by +L/4 along the SLOW file index, which "xfast" reads as Abacus z.
-# Ralf recommends the SHIFTED files (Daniel, 2026-12). OPEN: he describes the shift as along x. The 540^3 tests must settle the
-# shift AND the axis order before the N1848 and N3696 boxes are run.
+#   shift = no_shift * (-i)^k along the slow file index. Read as "xfast", that index is x of the Abacus OUTPUT positions
+#   (the code's internal k labels are swapped): the shifted box is the unshifted one moved by +L/4 = +125 Mpc/h along x.
+# Tests (job 9257936, 2026-12-24; scripts and figure in /flare/Abacus/helenshao/ICs/mtng_shift_test):
+#   the two 540^3 runs agree at r = 1.0000 after a +125 Mpc/h move in x (z = 3.99 and 0.5), as Ralf describes the shift;
+#   the 10 Mpc slice through the MTNG hydro box in Pakmor et al. (arXiv:2210.10060) Fig. 1 is found in our box at r = 0.93 (chance: 0.13),
+#   projected along z with x to the right: phases, sign and axis order match MTNG with "xfast".
+# We use the SHIFTED files (Ralf: closest to the MTNG hydro run). That figure is centred on a cluster, so it does not test the absolute
+# x origin; if it were wrong, the outputs would only need a 125 Mpc/h translation in x.
 # Realization B is A with all phases flipped (w -> -w); there are no B files.
 # Include order in each par2: site file, cosm.def, base.def (or the class file), then this file; then set SimName, ZD_WhiteNoise, NP,
 # CPD, ZD_CornerModes and TimeSliceRedshifts_Samplers. Needs abacus 25e7b5d9b4044456c549a4f695dfe2839ed93f45 or later.

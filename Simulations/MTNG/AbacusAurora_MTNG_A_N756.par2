@@ -1,0 +1,18 @@
+# MTNG phases (realization A) at 756^3: LARGE class (Considerations for Aurora (new).md; spacing 500/756 = 0.661 Mpc/h, class value 0.667).
+# Under 1 node-hour at 2e9 particles/node-hour. Phases and axis order checked against MTNG with the 540^3 tests (MTNG.def).
+SimName = "AbacusAurora_MTNG_A_N756"
+
+#include "../$ABACUS_SITE$.def"
+#include "../../Cosmologies/tng_planck2015/cosm.def"
+#include "../base.def"
+#include "../LargeTemplate.par2"   # Large class: softening ell/30, TimeStepAccel x2, Large MAP tuning, FinalRedshift 0.2997
+#include "./MTNG.def"
+
+ZD_WhiteNoise = "/flare/Abacus/eisenste/wn_MTNG_L500_A_N3696/wn"   # shifted version
+NP = 756**3
+CPD = 175            # PPC = (756/175)^3 = 81
+ZD_CornerModes = 0   # 3696^3 noise cropped to |k| < 378 (as the N1848 box)
+# MTNG.def's slices without z = 0.1: the Large class stops at FinalRedshift 0.2997. All particles at every slice, as the N1848 box
+# (11 x ~4 GB). Our choice: Daniel's 2026-12-23 output advice covers only the Base and High boxes. (LargeTemplate's own: 6 subP8 slices.)
+TimeSliceRedshifts_Subsample = [0.3, 0.5, 0.8, 1.1, 1.4, 1.50397, 1.99391, 2.35, 2.9784, 3.5, 3.9944]
+TimeSliceRedshifts_Samplers = [ "all", "all", "all", "all", "all", "all", "all", "all", "all", "all", "all" ]

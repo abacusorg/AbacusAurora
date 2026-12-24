@@ -1,6 +1,6 @@
 # MTNG phases (realization A) at 1848^3: BASE class (Considerations for Aurora (new).md, with 1848 instead of 1800: closer to the
 # Flagship mass resolution; Daniel, 2026-12). ~13 node-hours at 5e8 particles/node-hour.
-# Do NOT run before the 540^3 tests have settled the noise shift and axis order (MTNG.def).
+# Phases and axis order checked against MTNG with the 540^3 tests (MTNG.def).
 SimName = "AbacusAurora_MTNG_A_N1848"
 
 #include "../$ABACUS_SITE$.def"
