@@ -1,7 +1,7 @@
 SimName = "AbacusAurora_largeslim2_c113_ph430"
 
 #include "../LargeSlim2.par2"
-#include "../PNG.par2"
+ZD_CornerModes = 0   # not PNG.par2: it sets ZD_WhiteNoiseLayout, an error without ZD_WhiteNoise
 #include "../../Cosmologies/abacus_cosm113/cosm.def"
 
 ZD_Seed = @ZD_Seed@+430-430
