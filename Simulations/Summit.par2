@@ -16,7 +16,7 @@ ZD_Seed = 12321    # This is the base phase from AbacusSummit
 # Note that AbacusSummit wrote 10% of the particles, while we write 12.5% here.  Including the mass difference, this is 1.46 as many particles.
 # The P64 redaction will have 0.61 as many particles as the 3% AbacusSummit subsample (but reduced shot noise).
 # We might add z=2.5 to c000 by hand, so that one can compare Lya skewers more directly.
-TimeSliceRedshifts = [ "0.5" ]
+TimeSliceRedshifts_Subsample = [ 0.5 ]
 TimeSliceRedshifts_Samplers = [ "subP8" ]
 
 # This version has one lightcone, matching that of AbacusSummit.
@@ -31,4 +31,4 @@ LCBoxRepeats = 3
 LCSamplerInner = ["subP8"]
 LCSamplerOuter = ["subP8"]
 LCDoHealpix = [1]
-LCHealpixZMax = [2.0, 0.0]
+LCHealpixZMax = [2.0]

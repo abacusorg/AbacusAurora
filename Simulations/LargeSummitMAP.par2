@@ -19,7 +19,7 @@ ZD_Seed = 12321    # This is the base phase from AbacusSummit
 FinalRedshift = 0.2  # Run a little longer, to support massive BGS galaxies at z=0.2
 
 # We're turning off all subsamples, because they exist in another sim.
-TimeSliceRedshifts = None
+TimeSliceRedshifts_Subsample = None
 TimeSliceRedshifts_Samplers = None
 
 # This version has one lightcone, matching that of AbacusSummit.
@@ -36,4 +36,4 @@ LCBoxRepeats = 3
 LCSamplerInner = ["subP64"]
 LCSamplerOuter = ["subP64"]
 LCDoHealpix = [0]
-LCHealpixZMax = [2.0, 0.0]
+LCHealpixZMax = [0.0]
