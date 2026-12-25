@@ -1,0 +1,18 @@
+SimName = "AbacusAurora_largeslim2_c000_ph430_pngcollider_nu0p2_p200"
+# Cosmological-collider PNG (massive triple exchange), light field: Hankel index nu = 0.2, i.e. m = 1.49 H; f_NL = 200
+# (K = 1 for equilateral triangles). Same box, grid and phase as the other c000 ph430 PNG boxes (8 Gpc/h, 12000^3, ZD_Seed = 3943).
+# White noise: Collider_MPI (github.com/araina1906/Zeldovich-Collider, collider-png 2e30861; Nb = 40, extrapolate) + PNG_Combine,
+# from the Phi_gaussian of Large_L8000_N12000_seed3943; made with PNG_noise/collider_noise_run.sh.
+
+#include "../LargeSlim2.par2"
+#include "../PNG.par2"
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+
+ZD_Seed = @ZD_Seed@+430-430
+
+# One folder per white-noise set. /tmp/AbacusAurora_run/Resources/PNGNoise/Collider_L8000_N12000_seed3943 (DAOS pool AbacusAurora_run)
+ZD_WhiteNoise = "$ABACUS_RESOURCE_ROOT$/PNGNoise/Collider_L" + str(int(@BoxSize@)) + "_N" + str(round(@NP@**(1/3.))) + "_seed" + str(@ZD_Seed@) + "/nu0.2_fNL200/phi_collider_nu0.2_fNL200_divided"   # files phi_collider_nu0.2_fNL200_divided_y.<y>
+
+ZD_f_NL = 200
+# No shape flag: the Abacus IC code rejects unknown ZD_* keys. ZD_f_NL is a record only (never applied); the shape is in
+# SimName and the ZD_WhiteNoise stem.
