@@ -1,4 +1,4 @@
-# AbacusSummit/Cosmologies
+# AbacusAurora/Cosmologies
 
 This directory contains the specification of the Cosmologies and the CLASS
 parameters that they define.
