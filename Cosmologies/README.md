@@ -4,26 +4,43 @@ This directory contains the specification of the Cosmologies and the CLASS
 parameters that they define.
 
 We have given the cosmologies numbers, so that the simulations will refer to c123.
+Cosmology enumeration is consistent between AbacusSummit and AbacusAurora; cosmologies new to AbacusAurora start their numbering with c200.
+To our knowledge, any differences between the versions of CLASS then and now are well below the detectable level.
 
 The cosmologies and their parameters are enumerated in this file, which we parse to 
 make the CLASS input files and parameter files.
 
-There are various sets of cosmologies in this list.
+We start with an orientation about the cosmologies from the AbacusAurora point of view.  Discussion regarding AbacusSummit can be found in that documentation.
 
-1) The primary cosmology (c000) is a Planck2018 LCDM version, specifically the mean of base_plikHM_TTTEEE_lowl_lowE_lensing.
-This cosmology has 25 base boxes, plus other mass resolution options.  c009 is the same cosmology, but with massless neutrinos.
+1) AbacusAurora is built around the primary cosmology (c000), which is the same as that of AbacusSummit.  This is a Planck2018 LCDM version, specifically the mean of base_plikHM_TTTEEE_lowl_lowE_lensing.  This cosmology has the flagship simulation (50 trillion particles in a 10 Gpc/h box) and numerous other realizations and MAP hyperparameter variations.
 
-2) There are 4 secondary cosmologies (c001-4), each with 6 base boxes.  There is a low-omega_c choice based on WMAP7,
-a wCDM choice, a high-Neff choice, and a low-sigma8 choice.
+2) There are seven secondary cosmologies, c200 (best-fit DESI w0wa), c201 (best-fit DESI high-tau), c001 (WMAP), c002 (thawing dark energy), c004 (low sigma8), c116 (high sigma8), and c210 (best-fit DESI LCDM).  Best-fit DESI refers to the DR2 BAO results, with CMB and Dovekie SNe.  The first six of these have extra emulator simulations, while c200, c201, and c200 all have DemiFlag simulations (6.3 trillion particles in 5 Gpc/h boxes).
 
-3) There are about ten reference cosmologies (c010-c018) that match the choices employed in flagship runs from
-other groups, so ease comparisons between code bases.
+3) There is a linear derivative grid (c100-c115) that provides 8 matched pairs, with small positive and negative steps
+in an 8-dimensional parameter space.  We also note that the secondary cosmologies c004 and c116 are another matched pair in sigma8, larger than the c112 and c113 pairing.
 
 4) There is a linear derivative grid (c100-c116) that provides 8 matched pairs, with small positive and negative steps
-in an 8-dimensional parameter space, plus one additional simulation that is the high-sigma8 partner to the low-sigma8
-secondary cosmology.
+in the AbacusSummit 8-dimensional parameter space, plus one additional simulation that is the high-sigma8 partner to the low-sigma8
+secondary cosmology.  Further matched pairs are available in c220..225, with steps in theta_* and a larger step in omega_b.
 
-5) There is a larger unstructured emulator grid (c130-c181) that provides a wider coverage of this 8-dimensional space.
+5) There is a larger emulator grid (c230..261) that provides coverage of a 5-dimensional LCDM parameter space, varying
+omega_c, n_s, sigma_8bc, theta_*, and omega_b.  This is done with points on two hyperspheres, particularly using 24 point for variations in omega_c, n_s, sigma_8, and theta_*, varying two at a time.  This method provides additional opposing pairs around c000.
+
+6) There is an emulator grid (c270..298) that provides coverage of evolving dark energy, using the w0wa model.  Like AbacusSummit, we parameterize this with a w_pivot at a=0.75 and w_a.  c270..290 are a simple lattice in this space, while c291..298 provide paired offsets in omega_c, n_s, sigma_8, and theta_* around c200 (w0=-0.824, wa=0.641).
+We then reprise c147..c160 from AbacusSummit to provide general variations in a 6-d w0waCDM space (varying omega_b, but fixing theta_*).
+
+7) There is a grid of modified gravity simulations using the mu_0 model, in which the force of gravity on the perturbations is rescaled as 1+mu_0 Omega_DE(z)/Omega_DE(z=0).
+In our simplified treatment, there is no small-scale screening, so halo sizes will contract or dilate at low redshift, as the large-scale modification enters.  This may not be realistic for small-scale weak lensing or galaxy clustering.  The grid is based on a lattice of mu_0 values, holding A_S fixed, and then adding variations in A_S at each.
+c310..330 uses LCDM for the background cosmology; c331..361 use the DESI best-fit w0wa for the background cosmology.
+
+8) There are a number of variations in massive neutrinos, all using LCDM.  These include seven cosmologies from FLAMINGO (c202..c208) with their CLASS settings, and then repeated (c302..308) with our AbacusAurora choices for CLASS.  We then also include variations around c000, changing the neutrino masses and sigma8: c019..020, c211..218, c262..268, c300..301.
+
+9) There are various other LCDM-varient cosmologies to match to the choices of other external simulations.  We also repeat the c003 N_eff secondary cosmology from AbacusSummit.
+
+10) c209 provides a no-wiggle version of c000, to isolate the effects of the acoustic peak.
+
+In total, there are 177 different cosmologies in the suite.  
+
 
 Further details are below the table.
 
