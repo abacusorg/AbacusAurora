@@ -311,20 +311,22 @@ neutrinos as a smooth component.
 
 Further details about the cosmology choices:
 
-Beyond the Planck2018 LCDM primary cosmology, we chose 4 other secondary cosmologies.
+Beyond the Planck2018 LCDM primary cosmology, AbacusSummit chose 4 other secondary cosmologies.
 One was WMAP7, to have a large change in omega_m, H0, and sigma8.
 Others were one wCDM, one high Neff, and one low S8.
 
-wCDM: Chose w0=-0.7, wa=-0.5 to be an extreme thawing model.
+The wCDM case selected w0=-0.7, wa=-0.5 to be an extreme thawing model.
 
 Neff=3.70 cosmology: Took the chains from base_nnu_plikHM_TT_lowl_lowE_Riess18_post_BAO and averaged those in 3.595 < nnu < 3.90, chosen so that the weighted mean was 3.70.  Also standardized As to tau=0.0544.
 
 Low sigma8: Opted to drop the amplitude by about 7.7%, to make sigma8(matter)=0.75.  This is a sizeable shift, but there's lots of ways to damp power.
 
-Then we are doing a large grid of cosmologies to provide control of first and second
-derivatives around the primary LCDM model.
+For the broader suite of cosmological models, in AbacusAurora, we chose to de-emphasize Neff and running of the spectral tilt, using them only in a few boxes.  Instead, we decided to focus on dark energy, massive neutrinos, a simple form of modified gravity, and primordial non-Gaussianity.
 
-For the grid of positive/negative excursions for linear derivatives around the baseline LCDM, we opted for the simplicity of 
+
+
+For the AbacusSummit grid:
+to define the grid of positive/negative excursions for linear derivatives around the baseline LCDM, we opted for the simplicity of 
 rectalinear derivatives in ln(omega_b), ln(omega_c), ns, nrun, sigma8_m, w0.  Note that we treat sigma8_m, not As, as the independent variable,
 in the expectation that this will keep large-scale structure closer to constant.  
 For wa, we opt to hold w(z=0.333)=w0+0.25\*wa fixed, close to the mirage model.  
@@ -397,6 +399,14 @@ This last subspace has 4 new second derivatives to measure.
 
 The randomness of the starting point was subjected to some patterns on the sign of certain coordinates
 in order to encourage a glass with better balance in 2-d projections.  This was judged simply by eye.
+
+----
+
+For the AbacusAurora cosmology, [describe the rest of the grid in more detail.]
+
+----
+
+
 
 FLAMINGO-matched cosmologies (c202-c208, regenerated 2026-11-17; c208 added 2026-11-20):
 These reproduce the linear inputs of the FLAMINGO simulations (Schaye et al. 2023) so that Abacus boxes with FLAMINGO's phases can be
@@ -497,23 +507,6 @@ MuchoUchuu_cosm/MUCHOUCHUU_MATCHING.md.
 
 ------
 
-TODOs:
-
-We need to define the re-blindable sample.
-
-We plan to run fixed-amplitude sims, probably in 1 Gpc/h boxes, for the primary and secondary cosmologies.
-
-Could run the cosmologies of the recent ANL big runs as abacus_cosm019..021.
-
-We are considering doing one or more large scale-free runs.
-
-We could add more emulator sims, e.g., to the interior of the sphere.
-
-We would like to include a BDE model; needs mild code development.  
-
-We'd like to include one or more runs with neutrinos treated in the LRA; needs substantial code development.
-
-We'd like to consider an f_NL!=0 run; needs moderate code development.
 
 Three-degenerate-neutrino versions of the c000-based neutrino progressions (c262-c267, 2026-11-20):
 c262-c267 are c211, c212, c214, c215, c217 and c218 with the same total neutrino mass split into three equal-mass species
