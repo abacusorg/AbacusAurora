@@ -110,7 +110,23 @@ It is possible that some simulations were finished with the post-bug-fix code; t
 
 ## Older equil and orthoCMB kernels
 
-Eight sims used the first kernel, which is exact only for n_s = 1: large_c000_ph430_pngequil_{p,m}{150,50} and pngorthoCMB_{p,m}{75,25}. The corrected kernel changes the kernel power by about 1–3%. Sims ending in _psk use the corrected version.
+
+The first set of equilateral and orthogonal (CMB) non-Gaussian simulations was run with an early version of the kernels used to generate the initial conditions.  Those kernels are exact only for a scale-invariant primordial spectrum, n_s=1, whereas our cosmology has n_s=0.9649.  As a result, the primordial bispectrum in these simulations differs slightly from the intended template.  We corrected the kernels before running the later simulations.
+
+The size of the error depends on the shape.  For equil, it is small: the median error in the bispectrum is about 0.2%, and we expect less than a 0.5% effect on the scale-dependent bias.  For orthoCMB, it is more noticeable: the median error is about 4%, and we expect the scale-dependent bias to be about 4-7% too large.  The local simulations are not affected.
+
+These 8 simulations used the original kernels:
+
+- AbacusAurora_large_c000_ph430_pngequil_p150
+- AbacusAurora_large_c000_ph430_pngequil_m150
+- AbacusAurora_large_c000_ph430_pngequil_p50
+- AbacusAurora_large_c000_ph430_pngequil_m50
+- AbacusAurora_large_c000_ph430_pngorthoCMB_p75
+- AbacusAurora_large_c000_ph430_pngorthoCMB_m75
+- AbacusAurora_large_c000_ph430_pngorthoCMB_p25
+- AbacusAurora_large_c000_ph430_pngorthoCMB_m25
+
+Simulations with names ending in "_psk" used the corrected kernels, and we recommend these when the exact amplitude or shape matters.  We did not repeat all of the original f_NL values: the corrected set has equil at f_NL=+-300 and orthoCMB at f_NL=+-150 and +-75.  Only orthoCMB +-75 was run with both kernels.  The original simulations are otherwise valid, and we have kept them in the suite.
 
 ## ZD_f_NL in the headers
 

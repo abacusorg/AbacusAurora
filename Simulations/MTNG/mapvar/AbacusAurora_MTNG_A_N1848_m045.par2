@@ -1,0 +1,21 @@
+# AbacusAurora_MTNG_A_N1848 (../) rerun with different MAP settings; same initial conditions.
+SimName = "AbacusAurora_MTNG_A_N1848_m045"
+
+#include "../../$ABACUS_SITE$.def"
+#include "../../../Cosmologies/tng_planck2015/cosm.def"
+#include "../../base.def"
+#include "../MTNG.def"
+
+ZD_WhiteNoise = "/flare/Abacus/eisenste/wn_MTNG_L500_A_N3696/wn"   # shifted version; files wn_y.0 .. wn_y.1848
+NP = 1848**3
+CPD = 405
+ZD_CornerModes = 0   # as the default-MAP run
+
+# MAP variation m045: Map_bmerge_proper x 0.8. Must come after base.def, which sets the defaults.
+#include "../../../MapVariations/mapvar045.def"
+
+# We don't need the DM output for these mapvar runs: it is the same as in the default-MAP run.
+TimeSliceRedshifts_Subsample = None
+TimeSliceRedshifts_Samplers = None
+# base.def's list plus the four MTNG slice redshifts it lacks.
+MapLogRedshifts = [0.0000, 0.0596, 0.1000, 0.1228, 0.1898, 0.2607, 0.3000, 0.3359, 0.4156, 0.5000, 0.5895, 0.6842, 0.8000, 0.8911, 1.0039, 1.1000, 1.2500, 1.4000, 1.50397, 1.5264, 1.6770, 1.8367, 1.99391, 2.0000, 2.1851, 2.3500, 2.5763, 2.7895, 2.9784, 3.0000, 3.2550, 3.5000, 3.7776, 3.9944, 4.0000, 4.3644, 4.6843, 5.0233, 5.3825, 5.7631, 6.1664, 6.5937, 7.0466, 7.5264, 8.0349, 8.5737, 9.1446, 9.7496, 10.3906, 11.0699, 11.7897, 12.5524, 13.3605, 14.2169, 15.1244]
