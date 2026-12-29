@@ -1,0 +1,35 @@
+# columns: SSS BBB CCC PPP MMM
+# SimName (with replacables)     BBB.par2         CCC PPP MMM
+# 
+# We want to run MAP variations.  We've already run these boxes, so we don't need DM particle outputs.
+#
+# high omega_c, perturbing around c134
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     134 310 045
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     134 310 048
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     134 310 049
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     134 310 052
+
+# low omega_c, perturbing around c131
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     131 310 045
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     131 310 048
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     131 310 049
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     131 310 052
+
+# perturbing around demiflag c200
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     200 310 045
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     200 310 048
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     200 310 049
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     200 310 052
+
+# perturbing around demiflag c201
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     201 310 045
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     201 310 048
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     201 310 049
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     201 310 052
+
+# perturbing around demiflag c210
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     210 310 045
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     210 310 048
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     210 310 049
+AbacusAurora_emulatorMAP_cCCC_phPPP_mMMM    EmulatorMAP     210 310 052
+
