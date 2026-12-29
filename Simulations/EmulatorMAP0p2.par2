@@ -1,0 +1,39 @@
+# These are the parameters for our standard 1.2 Gpc/h boxes.
+# Using 25 splits in X makes 45 cells/rank.  E.g. 25x6 would be 75 nodes, and would finish in ~2 hrs.
+# Could put 32 of these in a 2400-node job.
+# Don't forget the cosm.def file and a ZD_Seed
+
+# This is for the cases where we have already run the same simulation and are only re-running to change the MAP parameters.
+# We turn off timeslice outputs; we already have them, and the MAPs include those redshifts.
+# In this version, we're not saving the LightCones either, in order to minimize disk space, down to around 1.25 bytes/particle.
+
+# Finishing at z=0.2 probably means that these sims will take around 150 node-hrs each.
+
+#include "aurora.def"
+#include "base.def"
+
+BoxSize = 1215.
+NP = 4480**3
+CPD = 1125
+NumZRanks = 3
+
+ZD_Seed = 243    # This will be the most common phase
+
+FinalRedshift = 0.2
+
+# We're turning off subsample off, because we have all of the timesteps in the MapLogs
+TimeSliceRedshifts_Subsample = None
+TimeSliceRedshifts_Samplers  = None
+
+# Turning off the LightCones
+
+LCOrigins = None
+LCIsOctant = None
+LCZMax1 = None
+LCZMax2 = None
+LCBoxRepeats = 4    
+LCSamplerInner = None
+LCSamplerOuter = None
+LCDoHealpix = None
+LCHealpixZMax = None
+

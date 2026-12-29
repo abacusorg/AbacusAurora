@@ -1,0 +1,53 @@
+# columns: SSS BBB CCC PPP MMM
+# SimName (with replacables)     BBB.par2         CCC PPP MMM
+# 
+# We want to run MAP variations.  We've already run these boxes, so we don't need DM particle outputs.
+#
+# high sigma8, perturbing around c112
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     112 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     112 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     112 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     112 310 052
+
+# low sigma8, perturbing around c113
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     113 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     113 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     113 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     113 310 052
+
+# low ns, perturbing around c132
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     132 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     132 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     132 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     132 310 052
+
+# high ns, perturbing around c135
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     135 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     135 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     135 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     135 310 052
+
+# mu_0 = -0.2, c311
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     311 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     311 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     311 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     311 310 052
+
+# mu_0 = +0.2, c315
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     315 310 045
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     315 310 048
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     315 310 049
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     315 310 052
+
+# Finer perturbations around c200
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 046
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 047
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 050
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 051
+
+# Expanded perturbations around c200
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 068
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 069
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 070
+AbacusAurora_emulatorMAP0p2_cCCC_phPPP_mMMM    EmulatorMAP0p2     200 310 071
+
