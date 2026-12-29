@@ -16,7 +16,7 @@ NP = 17920**3
 CPD = 4375    # 63*35
 NumZRanks = 32     # 125x32 on 2000 nodes
 
-FinalRedshift = 2.34
+FinalRedshift = 3.49
 ZD_Seed = 243    # This will be the most common phase
 
 TimeStepAccel = 0.28  # These big sims overreact to the largest halos
