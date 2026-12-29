@@ -1,0 +1,7 @@
+SimName = "AbacusAurora_emulatorMAP0p2_c113_ph310_m048"
+
+#include "../EmulatorMAP0p2.par2"
+#include "../../Cosmologies/abacus_cosm113/cosm.def"
+#include "../../MapVariations/mapvar048.def"
+
+ZD_Seed = @ZD_Seed@+310-300
