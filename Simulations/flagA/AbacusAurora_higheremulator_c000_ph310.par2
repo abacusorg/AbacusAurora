@@ -1,0 +1,11 @@
+# This is a copy of our central emulator, now at Higher resolution.
+# We expect this can run in about 3 nrs, using 2000 nodes.
+
+SimName = "AbacusAurora_higheremulator_c000_ph310"
+
+#include "../EmulatorHigher.par2"
+
+#include "../../Cosmologies/abacus_cosm000/cosm.def"
+ZD_Seed = @ZD_Seed@+310-300
+
+
