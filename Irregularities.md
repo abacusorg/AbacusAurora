@@ -28,6 +28,27 @@ In other cases, the bundle of simulations crashed just before a simulation finis
 - AbacusAurora_rockV2_c000_ph390_n1600/status.log:      1010 z=0.297  
 - AbacusAurora_highemulator_c000_ph310/status.log:       956 z=0.730  
 
+## MAPs at the maximum recorded multiplicity
+
+MAP multiplicity is stored in 18 bits, so the largest value is 262,143 particles
+(about 5.6e13 Msun/h in the sims below). When a MAP grows past that, its recorded
+multiplicity stays at 262,143 while it keeps absorbing particles. A multiplicity of
+exactly 262,143, in the MapLogs or the subsamples, should be read as a lower limit.
+The particles are still in the simulation; only the recorded MAP mass is too low. These sims were resumed from a checkpoint with new build 01d772f0, which allows the overflow without aborting. 
+
+One can check the total multiplicity of all MAPs (`total_MAP_mass`) versus number of particles that belong to a MAP (`total_unshadowed_DM`) by looking in the state file at the last step, which is inside the archived log zip of each simulation. `total_unshadowed_DM - total_MAP_mass` gives the missing particles, which are recorded in the table below for the affected simulations. Note that `total_unshadowed_DM` plus the unattached particles (N_singlets) must equal the total of PPD^3.
+
+| Simulation | first capped | capped MAPs at z=0 | particles not counted at z=0 |
+|---|---|---|---|
+| AbacusAurora_FLAMINGO_D3A_N5000      | z=0.59 | 42 | 1,765,168 |
+| TNG300_1512_wn1512_camb_z99_PLT_2LPT | z=0.14 | 1  | 20,602 (7% of that MAP) |
+| AbacusAurora_COLIBRE_N2000           | z=0.05 | 1  | 2,041 (0.8% of that MAP) |
+
+For D3A_N5000 the missing mass averages 14% of the true mass per capped MAP; the count
+of capped MAPs is 1 at z=0.5, 8 at z=0.3, 18 at z=0.2 and 31 at z=0.1.
+
+MTNG_A_N3696 will join this table. It hit the cap at z≈0.446.
+
 ## Irregular handling of derivative files
 
 These sims in parfiles_D2 were run with Derivatives that were generated at run-time, not the usual set of pre-generated files.  The irregularity is that they were being generated 8-fold in parallel, so the files were overwriting.  But comparing to the usual files, the values in the files seemed fine.
@@ -87,4 +108,11 @@ The following emulmed sims were in progress when the bug was discovered, but had
 
 It is possible that some simulations were finished with the post-bug-fix code; this needs to be checked.
 
+## Older equil and orthoCMB kernels
 
+Eight sims used the first kernel, which is exact only for n_s = 1: large_c000_ph430_pngequil_{p,m}{150,50} and pngorthoCMB_{p,m}{75,25}. The corrected kernel changes the kernel power by about 1–3%. Sims ending in _psk use the corrected version.
+
+## ZD_f_NL in the headers
+
+- 12.288 Gpc/h boxes: the header says +-5, but the noise was combined at +-5.09. It was made for a different box and cosmology, so 5.09 there gives an effective +-5.
+- Parity sims (when finished): +-8.62e6 and +-4.31e6 correspond to g = +-5e6 and +-2.5e6 in Sijin's convention.
