@@ -1,4 +1,5 @@
-SimName = "AbacusAurora_emulatorslim0p5_c209_ph311"
+SimName = "AbacusAurora_emulatorslim0p5_c209_ph312"
+# This file incorrectly said ph311 when the sim was run.
 
 #include "../EmulatorSlim0p5.par2"
 #include "../../Cosmologies/abacus_cosm209/cosm.def"

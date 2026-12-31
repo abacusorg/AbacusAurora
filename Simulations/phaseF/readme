@@ -1,1 +1,4 @@
 c146 was done in emulatorslim0p5 by mistake; it was supposed to be skipped as an LCDM case.  Not done in emulatorslim z=0.
+
+
+The c209_ph312 file incorrectly gave the SimDirectory name as ph311.  The directory name was corrected afterwards, but the headers will still say ph311.  ZD_Seed confirms the ph312 choice.
