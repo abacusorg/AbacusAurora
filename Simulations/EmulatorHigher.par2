@@ -16,6 +16,8 @@ NP = 17920**3
 CPD = 4375    # 63*35
 NumZRanks = 32     # 125x32 on 2000 nodes
 
+InitialRedshift = 199.    # Need to move this up because the z=99 displacements overwhelm the finer cell size
+
 FinalRedshift = 3.49
 ZD_Seed = 243    # This will be the most common phase
 
