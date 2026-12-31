@@ -14,10 +14,11 @@ FinalRedshift = 2.0
 TimeSliceRedshifts_Subsample = [2.35]
 TimeSliceRedshifts_Samplers = [ "subP8" ]
 
-# Light cones: only the zeroth, an octant from the center to z = 4 with 1/8 of the particles. No healpix maps.
-LCZMax1 = [ 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]
-LCZMax2 = [ 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]
-LCSamplerInner = [ "subP8", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64" ]
+# Light cones: only LC1, full-sky from the center to z = 3.5 (so 2 < z < 3.5 here) with 1/8 of the particles, a subset in z of
+# the Gaussian box's LC1 (z < 4). About two box volumes. No healpix maps.
+LCZMax1 = [ 0.0, 3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]
+LCZMax2 = [ 0.0, 3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]
+LCSamplerInner = [ "subP64", "subP8", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64", "subP64" ]
 LCDoHealpix = [0, 0, 0, 0, 0, 0, 0, 0, 0 ]
 LCHealpixZMax = [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]
 
